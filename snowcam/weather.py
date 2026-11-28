@@ -137,6 +137,35 @@ def summary(con, resort_id: str, now: datetime | None = None) -> dict | None:
             "hours_past": len(past), "hours_next": len(nxt)}
 
 
+FEED_MAX_AGE_H = 12
+
+
+def forecast(con, resort_id: str, resort: dict, now: datetime | None = None) -> dict | None:
+    """The feed's forecast block (owner 11-29: show expected snow on the resort pages). Inches, from
+    the NWS gridpoint forecast for the resort's map point (a 2.5 km cell; base and summit can differ).
+    None when the latest fetch is older than FEED_MAX_AGE_H hours, so a page never shows a stale one."""
+    ensure(con)
+    now = (now or datetime.now(timezone.utc))
+    row = con.execute("select fetched from weather_fetch where resort=? and ok=1", (resort_id,)).fetchone()
+    if not row or datetime.fromisoformat(row[0]) < now - timedelta(hours=FEED_MAX_AGE_H):
+        return None
+    h0 = now.replace(minute=0, second=0, microsecond=0)
+    rows = con.execute("select hour, snow_mm, pop from weather_hours where resort=? and hour>=? and hour<?",
+                       (resort_id, h0.isoformat(), (h0 + timedelta(hours=72)).isoformat())).fetchall()
+    if len(rows) < 60:  # need (nearly) the whole 3 days
+        return None
+    inch = lambda mm: round(mm / 25.4, 1)
+    nxt24 = [r for r in rows if r[0] < (h0 + timedelta(hours=24)).isoformat()]
+    lat, lon = float(resort["lat"]), float(resort["lon"])
+    return {"snow_next24_in": inch(sum(r[1] or 0 for r in nxt24)),
+            "snow_next72_in": inch(sum(r[1] or 0 for r in rows)),
+            "precip_chance_next24_pct": int(max((r[2] or 0 for r in nxt24), default=0)),
+            "fetched_at": datetime.fromisoformat(row[0]).isoformat(timespec="seconds"),
+            "source": "US National Weather Service forecast",
+            "source_url": f"https://forecast.weather.gov/MapClick.php?lat={lat:.4f}&lon={lon:.4f}",
+            "basis": "forecast for the resort's map point; snow at the base and summit can differ"}
+
+
 def snowy(con, resort_id: str, now: datetime | None = None) -> bool | None:
     """True when snow fell (per forecast) in the last 24 h or is forecast in the next 24 h; None if unknown."""
     s = summary(con, resort_id, now)

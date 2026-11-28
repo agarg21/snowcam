@@ -42,3 +42,22 @@ def test_refresh_summary_and_snowy(tmp_path, monkeypatch):
 
 def test_duration_parsing():
     assert weather._dur_hours("PT6H") == 6 and weather._dur_hours("P1DT6H") == 30 and weather._dur_hours("P1D") == 24
+
+
+def test_forecast_block_in_inches_and_never_stale(tmp_path, monkeypatch):
+    import sqlite3
+    now = datetime(2026, 11, 28, 12, tzinfo=timezone.utc)
+    t = lambda h: (now + timedelta(hours=h)).isoformat()
+    grid = {"properties": {
+        "snowfallAmount": {"values": [{"validTime": f"{t(0)}/PT24H", "value": 254.0},      # 10 in next 24 h
+                                      {"validTime": f"{t(24)}/PT48H", "value": 127.0}]},   # 5 in after
+        "quantitativePrecipitation": {"values": [{"validTime": f"{t(0)}/PT72H", "value": 30.0}]},
+        "probabilityOfPrecipitation": {"values": [{"validTime": f"{t(0)}/PT24H", "value": 90}]},
+        "temperature": {"values": []}}}
+    monkeypatch.setattr(weather, "_get", lambda url: {"properties": {"forecastGridData": "g"}} if "/points/" in url else grid)
+    con = sqlite3.connect(tmp_path / "s.db")
+    weather.refresh(Reg(), con, now)
+    fc = weather.forecast(con, "alta", Reg.resorts["alta"], now)
+    assert fc["snow_next24_in"] == 10.0 and fc["snow_next72_in"] == 15.0 and fc["precip_chance_next24_pct"] == 90
+    assert "MapClick.php?lat=40.5900&lon=-111.6400" in fc["source_url"]
+    assert weather.forecast(con, "alta", Reg.resorts["alta"], now + timedelta(hours=13)) is None  # stale

@@ -74,6 +74,13 @@ def build(reg, con, window_min: int = 45, now: datetime | None = None) -> dict:
                          "read_at": _iso(rd["ts"]) if rd else None, "no_read": no_read})
         entry = {"publish": publish, "name": r["name"], "cam_page": r.get("cam_page"),
                  "cams_used": used, "cams_total": len(cams), "cams": cams}
+        try:  # NWS snow forecast (owner 11-29); omitted when stale or missing, never guessed
+            from . import weather
+            fc = weather.forecast(con, rid, r, now) if r.get("lat") is not None else None
+        except Exception:
+            fc = None
+        if fc:
+            entry["forecast"] = fc
         fused = json.loads(st["fused"]) if st and st["fused"] else {}
         if publish and st:
             conf = fused.get("conf", {})
