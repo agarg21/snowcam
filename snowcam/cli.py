@@ -410,9 +410,17 @@ def verify_run(reg, con) -> None:
     picks = [(row, cam, phase) for row, cam, phase in verify.pick(con, reg, since, random.Random())
              if row["path"] and Path(row["path"]).exists()]
     if use_batch:
+        try:  # snow-day checks (phase "storm"), from the weather forecast; never counted for publishing
+            storm = [(row, cam, phase) for row, cam, phase in verify.storm_pick(
+                con, reg, since, {row["id"] for row, _, _ in picks}, random.Random()) if row["path"] and Path(row["path"]).exists()]
+        except Exception as e:
+            print(f"storm picks failed ({type(e).__name__}: {str(e)[:120]})")
+            storm = []
+        if storm:
+            print(f"storm checks: {len(storm)} frames from snowy resorts")
         to_batch = [(row, cam, phase, verify.build_request(cam, Image.open(row["path"]).convert("RGB"), _ref(cam.id)[0],
                                                            verify.INITIAL_MODEL))
-                    for row, cam, phase in picks if phase == "initial"]
+                    for row, cam, phase in picks + storm if phase in ("initial", "storm")]
         picks = [x for x in picks if x[2] != "initial"]
         try:
             bid = verify.submit_batch(con, to_batch)
@@ -644,6 +652,7 @@ def main(argv=None) -> None:
     st.add_argument("--since-hours", type=float, default=0.5)
     st.add_argument("--check-only", action="store_true", help="exit 0 only if there are frames to read")
     sub.add_parser("student-report", help="student vs Haiku against the random Sonnet checks")
+    sub.add_parser("weather", help="refresh NWS forecasts (every 3 h per resort) and print snowy resorts")
     cp = sub.add_parser("cost", help="actual model spend per day, from recorded token usage")
     cp.add_argument("--days", type=int, default=7)
     hc = sub.add_parser("health", help="daily health check, no model calls")
@@ -679,6 +688,10 @@ def main(argv=None) -> None:
         auto_reference(reg, con)
     elif a.cmd == "verify":
         verify_run(reg, con)
+    elif a.cmd == "weather":
+        from . import weather
+        weather.refresh(reg, con)
+        print(weather.report(reg, con))
     elif a.cmd == "check-publish":
         check_publish(reg, con)
     elif a.cmd == "describe-new":

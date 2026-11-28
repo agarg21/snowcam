@@ -169,28 +169,36 @@ def _lab(fields: dict | None, f: str):
 
 
 def report(con, days: int = 14) -> str:
-    """Student vs Haiku first read, both against the random Sonnet checks on the same frames."""
+    """Student vs Haiku first read, both against Sonnet checks on the same frames: the random
+    checks (phase initial), then the snow-day checks from the forecast (phase storm)."""
     con.executescript(SCHEMA)
-    rows = con.execute(
-        "select p.fields sf, p.sure, r.fields ff, v.fields vf from student_preds p join readings r on r.id=p.reading_id "
-        "join verifications v on v.reading_id=p.reading_id where v.phase='initial' and v.model like 'claude-sonnet%' "
-        "and p.ts >= datetime('now', ?)", (f"-{days} days",)).fetchall()
-    lines = [f"student vs Haiku against random Sonnet checks, last {days} days ({len(rows)} checked frames)",
-             "field         student   Haiku    | student when sure (share of frames)"]
-    for f in SCALE:
-        s_ok = h_ok = n = g_ok = g_n = 0
-        for r in rows:
-            sv = json.loads(r["sf"]).get(f, {}).get("value")
-            gold = _lab(json.loads(r["vf"]), f)
-            hv = _lab(json.loads(r["ff"]), f)
-            if gold is None or hv is None or sv is None:
-                continue
-            n += 1
-            s_ok += sv == gold
-            h_ok += hv == gold
-            if json.loads(r["sure"]).get(f):
-                g_n += 1
-                g_ok += sv == gold
-        if n:
-            lines.append(f"{f:12s}  {s_ok / n:6.0%}   {h_ok / n:6.0%}    | {g_ok}/{g_n} ({g_n / n:.0%})   n={n}")
+    lines = []
+    for phase, what in (("initial", "random Sonnet checks"), ("storm", "snow-day (storm) Sonnet checks")):
+        rows = con.execute(
+            "select p.fields sf, p.sure, r.fields ff, v.fields vf from student_preds p join readings r on r.id=p.reading_id "
+            "join verifications v on v.reading_id=p.reading_id where v.phase=? and v.model like 'claude-sonnet%' "
+            "and p.ts >= datetime('now', ?)", (phase, f"-{days} days")).fetchall()
+        if not rows and phase == "storm":
+            continue
+        lines += [f"student vs Haiku against {what}, last {days} days ({len(rows)} checked frames)",
+                  "field         student   Haiku    | student when sure (share) | snow cases: student / Haiku"]
+        for f in SCALE:
+            s_ok = h_ok = n = g_ok = g_n = pos = s_pos = h_pos = 0
+            for r in rows:
+                sv = json.loads(r["sf"]).get(f, {}).get("value")
+                gold = _lab(json.loads(r["vf"]), f)
+                hv = _lab(json.loads(r["ff"]), f)
+                if gold is None or hv is None or sv is None:
+                    continue
+                n += 1
+                s_ok += sv == gold
+                h_ok += hv == gold
+                if f in ("fresh_snow", "precip_now") and gold not in ("none",):
+                    pos += 1; s_pos += sv == gold; h_pos += hv == gold
+                if json.loads(r["sure"]).get(f):
+                    g_n += 1
+                    g_ok += sv == gold
+            if n:
+                snow = f"{s_pos}/{pos} / {h_pos}/{pos}" if f in ("fresh_snow", "precip_now") else ""
+                lines.append(f"{f:12s}  {s_ok / n:6.0%}   {h_ok / n:6.0%}    | {g_ok}/{g_n} ({g_n / n:.0%})  n={n} | {snow}")
     return "\n".join(lines)

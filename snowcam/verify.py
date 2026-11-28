@@ -236,7 +236,7 @@ BATCH_EXPIRE_H = 26
 
 def pending_count(con, resort: str) -> int:
     con.executescript(PENDING)
-    return con.execute("select count(*) from pending_checks where resort=?", (resort,)).fetchone()[0]
+    return con.execute("select count(*) from pending_checks where resort=? and phase='initial'", (resort,)).fetchone()[0]
 
 
 def submit_batch(con, items: list[tuple]) -> str | None:
@@ -322,6 +322,41 @@ def pick(con, reg, since_iso: str, rng: random.Random) -> list[tuple]:
         else:  # taken off, or all 100 used without passing: keep re-checking on fresh frames
             out += [(row, cam, "initial") for row, cam in items[:RECHECK_PER_RUN]]
     return out
+
+
+def storm_pick(con, reg, since_iso: str, exclude: set, rng: random.Random) -> list[tuple]:
+    """Extra checks on snow days (owner 11-28): first reads from resorts the forecast calls snowy
+    (snowcam/weather.py), a few per resort per pass, capped per pass and per day. Phase "storm":
+    never counted for publishing, used to measure and train the readers on snow."""
+    from . import weather
+    con.executescript(PENDING)
+    day = now_iso()[:10]
+    used = (con.execute("select count(*) from verifications where phase='storm' and created>=?", (day,)).fetchone()[0]
+            + con.execute("select count(*) from pending_checks where phase='storm' and created>=?", (day,)).fetchone()[0])
+    budget = min(weather.STORM_PER_PASS, weather.STORM_PER_DAY - used)
+    if budget <= 0:
+        return []
+    rows = con.execute(
+        "select r.id, r.cam, r.ts, r.fields, f.path from readings r join frames f on f.id=r.frame_id "
+        "left join verifications v on v.reading_id=r.id where v.id is null and r.ts>=? and r.model like 'claude-haiku%'",
+        (since_iso,)).fetchall()
+    by_resort: dict[str, list] = {}
+    for row in rows:
+        if row["id"] in exclude:
+            continue
+        try:
+            cam = reg.cam(row["cam"])
+        except KeyError:
+            continue
+        by_resort.setdefault(cam.resort_id, []).append((row, cam))
+    out = []
+    for rid, items in sorted(by_resort.items()):
+        if not weather.snowy(con, rid):
+            continue
+        rng.shuffle(items)
+        out += [(row, cam, "storm") for row, cam in items[:weather.STORM_PER_RESORT]]
+    rng.shuffle(out)
+    return out[:budget]
 
 
 def rescore(con) -> int:
