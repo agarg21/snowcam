@@ -166,7 +166,7 @@ def report(reg, con) -> str:
         if v in (None, "unknown"):
             continue
         s = summary(con, cam.resort_id, datetime.fromisoformat(row[1]))
-        if s is None:
+        if s is None or s["hours_past"] < 20:  # no forecast history yet for the day before this read
             continue
         if v != "none" and s["snow_past24_cm"] == 0:
             odd.append(f"{row[0]} fresh={v} but forecast had no snow")
