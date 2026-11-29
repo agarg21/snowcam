@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import random
+import sqlite3
 from datetime import datetime, timedelta, timezone
 
 from PIL import Image
@@ -325,24 +326,41 @@ def pick(con, reg, since_iso: str, rng: random.Random) -> list[tuple]:
 
 
 def storm_pick(con, reg, since_iso: str, exclude: set, rng: random.Random) -> list[tuple]:
-    """Extra checks on snow days (owner 11-28): first reads from resorts the forecast calls snowy
-    (snowcam/weather.py), a few per resort per pass, capped per pass and per day. Phase "storm":
-    never counted for publishing, used to measure and train the readers on snow."""
+    """Extra checks on snow days (owner 11-28/29): first reads from resorts the forecast calls snowy
+    (snowcam/weather.py). Per snowy resort and pass: one random frame (phase "storm", the honest
+    snow-day yardstick) and one frame where the student and Haiku disagree or the student is unsure
+    (phase "storm-hard", the most useful labels for training). Capped per pass and per day; never
+    counted for publishing. Looks back 4 h: student answers are written after this step each pass."""
     from . import weather
     con.executescript(PENDING)
     day = now_iso()[:10]
-    used = (con.execute("select count(*) from verifications where phase='storm' and created>=?", (day,)).fetchone()[0]
-            + con.execute("select count(*) from pending_checks where phase='storm' and created>=?", (day,)).fetchone()[0])
+    used = (con.execute("select count(*) from verifications where phase like 'storm%' and created>=?", (day,)).fetchone()[0]
+            + con.execute("select count(*) from pending_checks where phase like 'storm%' and created>=?", (day,)).fetchone()[0])
     budget = min(weather.STORM_PER_PASS, weather.STORM_PER_DAY - used)
     if budget <= 0:
         return []
+    look = min(since_iso, (datetime.now(timezone.utc) - timedelta(hours=4)).isoformat())
+    pending = {r[0] for r in con.execute("select reading_id from pending_checks")}
     rows = con.execute(
         "select r.id, r.cam, r.ts, r.fields, f.path from readings r join frames f on f.id=r.frame_id "
         "left join verifications v on v.reading_id=r.id where v.id is null and r.ts>=? and r.model like 'claude-haiku%'",
-        (since_iso,)).fetchall()
+        (look,)).fetchall()
+    try:
+        preds = {r[0]: (json.loads(r[1]), json.loads(r[2])) for r in
+                 con.execute("select reading_id, fields, sure from student_preds where ts>=?", (look,))}
+    except sqlite3.OperationalError:  # no shadow table yet
+        preds = {}
+    from .student import _lab
+    def hardness(row) -> int:
+        p = preds.get(row["id"])
+        if not p:
+            return 0
+        sf, sure = p
+        first = json.loads(row["fields"] or "{}")
+        return sum((sf.get(f, {}).get("value") != _lab(first, f)) + (not sure.get(f, False)) for f in sf)
     by_resort: dict[str, list] = {}
     for row in rows:
-        if row["id"] in exclude:
+        if row["id"] in exclude or row["id"] in pending:
             continue
         try:
             cam = reg.cam(row["cam"])
@@ -354,7 +372,11 @@ def storm_pick(con, reg, since_iso: str, exclude: set, rng: random.Random) -> li
         if not weather.snowy(con, rid):
             continue
         rng.shuffle(items)
-        out += [(row, cam, "storm") for row, cam in items[:weather.STORM_PER_RESORT]]
+        rand = items[0]
+        out.append((rand[0], rand[1], "storm"))
+        rest = sorted(items[1:], key=lambda it: -hardness(it[0]))
+        if rest and hardness(rest[0][0]) > 0:
+            out.append((rest[0][0], rest[0][1], "storm-hard"))
     rng.shuffle(out)
     return out[:budget]
 

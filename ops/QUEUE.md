@@ -1,5 +1,14 @@
 # Snowcam queue (top to bottom; the health issue and data requests come first)
 
+## S0 Recurring spend under $100/month (owner 11-29)
+Last 24 h on 11-29: $10.39, of which about $7 one-time onboarding checks (58 new resorts, ends in
+1-2 days). Recurring about $3.50/day (~$105/month): Sonnet stake reads $1.50 (116 a day: twice a day
+plus every 110 min while snowing), Haiku reads $1.29, storm checks $0.67, spot checks $0.05.
+Levers, measure each in the lab before shipping: stake snowfall cadence 110 min -> 3 h; Haiku at
+1092 px for stakes vs Sonnet on saved stake frames (lab/cost_experiment.py); stake gate (shadow);
+fewer reads of cams that rarely change. Target: 7-day recurring average under $2.50/day, leaving room
+for growth. Do S2 first (spend from the calls table), it is the meter for this.
+
 ## S1 Unpublished resorts (health #1)
 Killington (visibility 80%), Jackson Hole, Keystone, Schweitzer (snow cover 55-67%), Copper (fresh
 snow 76%), Park City, Stevens Pass, Deer Valley, Crested Butte (no snow field at 85% since 11-17/18).
@@ -22,8 +31,9 @@ Family Tripwise code reads each resort's status page daily (tools/resort-status.
 resort-status.json: lifts, trails, opening). Move it into snowcam and the feed; Family Tripwise
 keeps its own until the feed carries it and its pages switch.
 
-## S5 Student v4 and switch-over
-Wait for 400+ storm checks. Retrain with Sonnet + storm labels (lab/student_*); add heads for
+## S5 Student v4 and switch-over (the main lever for scaling within budget)
+gate: 400+ storm checks (146 on 11-29 morning, ~150/day while snowy). Storm picks favour frames where
+the student and Haiku disagree or the student is unsure (11-29), so each label teaches more. Retrain with Sonnet + storm labels (lab/student_*); add heads for
 base_busyness and lifts_moving; then weather-gated routing (student reads alone on non-snowy
 resorts when sure; Haiku elsewhere). Switch only by the readers rule in AGENTS.md.
 

@@ -173,12 +173,13 @@ def report(con, days: int = 14) -> str:
     checks (phase initial), then the snow-day checks from the forecast (phase storm)."""
     con.executescript(SCHEMA)
     lines = []
-    for phase, what in (("initial", "random Sonnet checks"), ("storm", "snow-day (storm) Sonnet checks")):
+    for phase, what in (("initial", "random Sonnet checks"), ("storm", "snow-day (storm) Sonnet checks, random"),
+                        ("storm-hard", "snow-day frames where the readers disagreed or the student was unsure")):
         rows = con.execute(
             "select p.fields sf, p.sure, r.fields ff, v.fields vf from student_preds p join readings r on r.id=p.reading_id "
             "join verifications v on v.reading_id=p.reading_id where v.phase=? and v.model like 'claude-sonnet%' "
             "and p.ts >= datetime('now', ?)", (phase, f"-{days} days")).fetchall()
-        if not rows and phase == "storm":
+        if not rows and phase != "initial":
             continue
         lines += [f"student vs Haiku against {what}, last {days} days ({len(rows)} checked frames)",
                   "field         student   Haiku    | student when sure (share) | snow cases: student / Haiku"]

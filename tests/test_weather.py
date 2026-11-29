@@ -61,3 +61,48 @@ def test_forecast_block_in_inches_and_never_stale(tmp_path, monkeypatch):
     assert fc["snow_next24_in"] == 10.0 and fc["snow_next72_in"] == 15.0 and fc["precip_chance_next24_pct"] == 90
     assert "MapClick.php?lat=40.5900&lon=-111.6400" in fc["source_url"]
     assert weather.forecast(con, "alta", Reg.resorts["alta"], now + timedelta(hours=13)) is None  # stale
+
+
+def test_storm_pick_random_plus_hard(tmp_path, monkeypatch):
+    import json, random
+    from snowcam import store, student, verify
+    monkeypatch.setattr(store, "DATA", tmp_path)
+    monkeypatch.setattr(store, "DB_PATH", tmp_path / "s.db")
+    con = store.connect()
+    con.executescript(student.SCHEMA)
+    verify.ensure(con)
+    weather.ensure(con)
+    now = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
+    for k in range(-3, 3):  # alta: 3 cm/h of snow around now; brighton: dry
+        h = (now + timedelta(hours=k)).isoformat()
+        con.execute("insert into weather_hours values ('alta',?,30,3,90,-5,?)", (h, now.isoformat()))
+        con.execute("insert into weather_hours values ('brighton',?,0,0,0,-5,?)", (h, now.isoformat()))
+
+    class Cam:
+        def __init__(self, cid, rid):
+            self.id, self.resort_id = cid, rid
+
+    class R:
+        cams = {"alta-a": Cam("alta-a", "alta"), "brighton-a": Cam("brighton-a", "brighton")}
+        def cam(self, cid):
+            return self.cams[cid]
+
+    first = {"snow_cover": {"value": "full", "conf": 0.8}, "fresh_snow": {"value": "none", "conf": 0.8}}
+    ids = []
+    for cam in ("alta-a", "alta-a", "alta-a", "brighton-a"):
+        fid = store.insert_frame(con, cam, now, tmp_path / "x.jpg", "0", (10, 10), "pass", {})
+        ids.append(store.insert_reading(con, fid, cam, (now - timedelta(minutes=30)).isoformat(),
+                                        "claude-haiku-5-5", "v0.6", first, "", {}))
+    agree = {"snow_cover": {"value": "good"}, "fresh_snow": {"value": "none"}}
+    for rid in ids[:2]:
+        con.execute("insert into student_preds(reading_id, cam, ts, version, fields, sure) values (?,?,?,?,?,?)",
+                    (rid, "alta-a", now.isoformat(), "v3", json.dumps(agree), json.dumps({"snow_cover": True, "fresh_snow": True})))
+    hard = {"snow_cover": {"value": "good"}, "fresh_snow": {"value": "some"}}  # disagrees on fresh snow
+    con.execute("insert into student_preds(reading_id, cam, ts, version, fields, sure) values (?,?,?,?,?,?)",
+                (ids[2], "alta-a", now.isoformat(), "v3", json.dumps(hard), json.dumps({"snow_cover": True, "fresh_snow": False})))
+    con.commit()
+    picks = verify.storm_pick(con, R(), (now - timedelta(minutes=45)).isoformat(), set(), random.Random(1))
+    phases = sorted((p[2], p[0]["id"]) for p in picks)
+    assert [p for p, _ in phases] == ["storm", "storm-hard"]
+    assert dict((p, i) for p, i in phases)["storm-hard"] == ids[2]
+    assert all(p[1].resort_id == "alta" for p in picks)

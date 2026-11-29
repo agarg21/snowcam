@@ -37,8 +37,14 @@ Tripwise's operator builds and maintains the **pages**. A scheduled task runs th
   streams (no token, signature or session in the URL, no Referer), as approved by the owner on
   11-27. Never work around a block, challenge, login or a refusal (Loveland, Whiteface, Gore,
   Belleayre, Mammoth, WetMet). Never retry an unchanged denial.
-- **Spend.** Model spend at most $10 a day without asking the owner (onboarding checks for a large
-  batch of new resorts may go to $15 for 2 days). No new paid services, accounts or API keys.
+- **Spend (owner 2026-11-29): recurring model spend at most $100 a month**, i.e. a 7-day average
+  of at most $3.00 a day, from the `calls` table. Recurring = reads, stake reads, spot checks,
+  re-checks and storm checks. One-time onboarding (profiles and the first-100 checks of resorts
+  added in the last 14 days) is allowed on top, up to $30 per batch of new resorts; say so in the
+  run log. Any single day above $10 for any reason: stop adding spend and tell the owner. If the
+  7-day recurring average is above $3.00, cutting cost is the top item before anything else, and no
+  new resorts are added until the student or another saving makes room. No new paid services,
+  accounts or API keys.
 - **Readers.** The student model replaces a reader only when the report shows it matching or
   beating that reader on the random checks *and* on the snow-day (storm) checks for every field it
   publishes; record the numbers in the run log.

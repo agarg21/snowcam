@@ -420,7 +420,7 @@ def verify_run(reg, con) -> None:
             print(f"storm checks: {len(storm)} frames from snowy resorts")
         to_batch = [(row, cam, phase, verify.build_request(cam, Image.open(row["path"]).convert("RGB"), _ref(cam.id)[0],
                                                            verify.INITIAL_MODEL))
-                    for row, cam, phase in picks + storm if phase in ("initial", "storm")]
+                    for row, cam, phase in picks + storm if phase in ("initial", "storm", "storm-hard")]
         picks = [x for x in picks if x[2] != "initial"]
         try:
             bid = verify.submit_batch(con, to_batch)
