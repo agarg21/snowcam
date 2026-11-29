@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-11-29T21:10Z (scheduled run)
 updated: 2026-11-29T17:20Z (scheduled run: S2 spend meter)
 
 ## Now
