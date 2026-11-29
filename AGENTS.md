@@ -1,0 +1,53 @@
+# Snowcam operator
+
+Snowcam reads US ski-resort webcams and publishes the conditions feed
+(`agarg21/snowcam-feed/conditions.json`) that familytripwise.com's resort pages use. The owner
+(2026-11-29) gave this repo all the **data and monitoring** for the ski pages: cam reads, the
+accuracy check, weather, models, costs, new resorts, and the facts the pages need. Family
+Tripwise's operator builds and maintains the **pages**. A scheduled task runs this operator every
+4 hours; each run starts fresh and works from this file and `ops/`.
+
+## Run cycle
+
+1. **Lock.** Read `ops/STATE.md`. If `run:` started less than 3 hours ago, stop with one line. If
+   older, the last run died: take over its item and say so. Claim: set `run:` to now, commit, push.
+2. **Read** `ops/STATE.md`, `ops/QUEUE.md`, the last 20 lines of the newest `ops/runs/*.md`,
+   `docs/operations.md` (playbooks), the open `health` issue (`gh api
+   "repos/agarg21/snowcam/issues?labels=health&state=open"`), and family-tripwise
+   `ops/data-requests.md` (data feedback routed from the pages side; see below).
+3. **Health first.** Check the last 6 `collect` runs, feed freshness (`generated_at` under 2 h old
+   in US daytime), today's real spend (`calls` table on the `data` branch; never the EST_COST
+   estimate), and the health issue. A broken pipeline beats every queue item.
+4. **One piece of work** (about 60 minutes): the first unblocked item in `ops/QUEUE.md`, or an open
+   data request. Follow the playbooks and the fix-twice rule in `docs/operations.md`.
+5. **Verify** before pushing: `python -m pytest -q`; for pipeline changes, dispatch `collect`
+   (`gh api -X POST repos/agarg21/snowcam/actions/workflows/collect.yml/dispatches -f ref=main`)
+   or wait for the next pass, and read its log. Never report a result you did not see succeed.
+6. **Record**: update `ops/QUEUE.md` and `ops/STATE.md` (≤6 KB), append at most 6 lines to
+   `ops/runs/YYYY-MM.md`, answer any data request you acted on, set `run: none`, commit, push
+   (fast-forward only).
+7. **Reply** (goes to the owner's phone): at most 4 short lines. What changed (with numbers), what
+   is stuck, any question in `ops/STATE.md` `owner:`. If nothing changed and nothing is wrong: one line.
+
+## Rules that never relax
+
+- **Fix the cause, never the bar.** The accuracy check (owner D49 in family-tripwise OWNER.md)
+  stays as it is. Never edit published values by hand.
+- **Sources.** Honour robots.txt with the collector's own agent. Stills, and unsigned public live
+  streams (no token, signature or session in the URL, no Referer), as approved by the owner on
+  11-27. Never work around a block, challenge, login or a refusal (Loveland, Whiteface, Gore,
+  Belleayre, Mammoth, WetMet). Never retry an unchanged denial.
+- **Spend.** Model spend at most $10 a day without asking the owner (onboarding checks for a large
+  batch of new resorts may go to $15 for 2 days). No new paid services, accounts or API keys.
+- **Readers.** The student model replaces a reader only when the report shows it matching or
+  beating that reader on the random checks *and* on the snow-day (storm) checks for every field it
+  publishes; record the numbers in the run log.
+- **Data stays private where it should.** This repo is public. Frames, labels and models live in
+  the private `agarg21/snowcam-lab`. Never commit secrets, frames or per-image labels here.
+- **Family Tripwise boundary (owner D62).** In agarg21/family-tripwise, write only
+  `ops/data-requests.md` (answers) and the feed contract in `docs/plan/resort-conditions-pages.md`.
+  Never edit its site, generators, QUEUE, STATE or OWNER. Pages read data from `snowcam-feed`.
+- **Owner-only:** cron-job.org, tokens and secrets (FEED_TOKEN expires Dec 15), the Anthropic
+  console, repo settings. Ask in `ops/STATE.md` `owner:`; never handle a secret value.
+- Do not create, change or delete scheduled tasks. Never use the owner's computer or browsers.
+  Never force-push, rebase, reset or rewrite history.
