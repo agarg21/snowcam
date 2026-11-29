@@ -16,6 +16,9 @@ snow 76%), Park City, Stevens Pass, Deer Valley, Crested Butte (no snow field at
 Per playbook 3: find the cam x field that fails most, fix or block it for that cam. Snow-cover misses
 are mostly the mostly/patchy boundary (lab 11-27): consider defining cover as cover on the ski runs
 in reader and checker prompts (one prompt change for the whole class, re-test in lab first).
+Also (DR2a, family-tripwise wants these before its 105-page launch): Sunlight (new 11-29), Alyeska no
+read (roundshot dark/pass), Solitude 2 YouTube cams stale 27/41, Mount Snow 2 cams + Stevens stake
+held by visibility: playbooks 4/5.
 
 ## S1b DR1 (family-tripwise data request, 11-29)
 Vail new snow and snow guns read "Can't tell" 5 of 5 days: find whether it is the cam angle (no stake,
@@ -28,7 +31,7 @@ per resort from official pages (robots, once per URL per week, dated facts, sour
 verify" label) into snowcam-feed `resort-facts.json`; add the contract to the pages spec; tell the
 Family Tripwise side through family-tripwise ops/data-requests.md. Never invent a price or fact.
 
-## S4 Official status reads move here
+## S4 Official status reads move here (DR2c: open/closed, new snow 24h, base depth where readable)
 Family Tripwise code reads each resort's status page daily (tools/resort-status.mjs ->
 resort-status.json: lifts, trails, opening). Move it into snowcam and the feed; Family Tripwise
 keeps its own until the feed carries it and its pages switch.
