@@ -72,7 +72,8 @@ def build(reg, con, window_min: int = 45, now: datetime | None = None) -> dict:
             used += bool(rd)
             cams.append({"name": cam.name, "role": cam.role,
                          "read_at": _iso(rd["ts"]) if rd else None, "no_read": no_read})
-        entry = {"publish": publish, "name": r["name"], "cam_page": r.get("cam_page"),
+        entry = {"publish": publish, "name": r["name"], "state": r.get("state"),
+                 "lat": r.get("lat"), "lon": r.get("lon"), "tz": r.get("tz"), "cam_page": r.get("cam_page"),
                  "cams_used": used, "cams_total": len(cams), "cams": cams}
         try:  # NWS snow forecast (owner 11-29); omitted when stale or missing, never guessed
             from . import weather

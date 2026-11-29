@@ -127,6 +127,9 @@ def test_feed_hides_unpublished_resorts_and_never_leaks_paths(tmp_path):
     now = datetime(2026, 11, 15, 15, 10, tzinfo=timezone.utc)
     hidden = feed.build(reg, con, now=now)["resorts"]["okemo"]
     assert hidden["status"] == "No read" and hidden["fields"] == {}
+    # DR2 (family-tripwise 11-29): location comes from registry.yaml for every resort, published or not.
+    assert hidden["state"] == "VT" and isinstance(hidden["lat"], float) and isinstance(hidden["lon"], float)
+    assert hidden["tz"] == "America/New_York"
     reg.resorts["okemo"]["publish"] = True
     shown = feed.build(reg, con, now=now)
     assert shown["resorts"]["okemo"]["label"] == "Looks good"
