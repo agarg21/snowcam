@@ -21,9 +21,10 @@ The reader runs about 13 passes a day (`collect.yml`). Once a day, `health.yml` 
 | `cam:<cam>` (5) | Fetched 8+ times in 48 h, never read | If the gate reason repeats (`moved`, `stale`, `dark`), fix the gate input (new reference frame, crop, `night_ok`) or mark the cam unusable. Don't keep paying to fetch it. |
 | `runs_failed` (6) | A collect run failed | Open the log. Two failures in a row is a code fix, not a re-run. |
 | `runs_missing` (6) | Fewer than 9 passes in 24 h | GitHub delayed or dropped runs. Act only if it repeats 3 days. |
-| `spend` (7) | Yesterday's estimated spend is above 1.5x the 7-day median | Check for a new resort, a skip rule that stopped firing (`savings`), or verification picking too many reads. |
+| `spend` (7) | Yesterday's recurring spend is above 1.5x the 7-day median | Check for a new resort, a skip rule that stopped firing (`savings`), or verification picking too many reads. |
+| `spend_budget` / `spend_cap` (7b) | 7-day recurring average above $3.00/day, or any day above $10 | Owner rule: cutting cost becomes the top item and no resorts are added; above $10, stop adding spend and tell the owner. |
 
-Spend is estimated from calls × the measured per-call cost (`EST_COST` in cli.py), not from the bill.
+Spend is the real cost from recorded token usage (`calls` table); the `EST_COST` estimate is used only for days before that table. The health line splits it into recurring and one-time onboarding (profiles, plus the first 100 checks of resorts whose first check is under 14 days old) and gives the 7-day recurring average against the $3.00/day budget (owner 11-29).
 
 ## Re-checks (owner, 2026-11-26)
 

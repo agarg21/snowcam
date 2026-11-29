@@ -25,6 +25,9 @@ CAM_WINDOW_HOURS = 48
 RUNS_EXPECTED = 13      # collect.yml schedules about 13 passes a day
 RUNS_MIN = 9            # fewer than this in 24 h means GitHub dropped or delayed many runs
 SPEND_RATIO = 1.5       # a day above 1.5x the median of the 7 days before it
+RECURRING_BUDGET = 3.00  # owner 11-29: recurring spend at most $100/month (7-day average $/day)
+DAY_CAP = 10.0          # owner 11-29: any day above this, stop adding spend and tell the owner
+ONBOARD_DAYS = 14       # checks of resorts added in the last 14 days count as one-time onboarding
 
 
 @dataclass
@@ -51,6 +54,9 @@ FIX = {
     "runs_missing": "Playbook 6: GitHub delayed or dropped scheduled runs. Nothing to fix unless it repeats 3 days.",
     "spend": "Playbook 7: more model calls than usual. Check for a new resort, a skip rule that stopped "
              "firing (savings line), or verification picking too many reads.",
+    "spend_cap": "Owner rule: a day above $10 means stop adding spend and tell the owner.",
+    "spend_budget": "Owner rule: recurring average above $3.00/day makes cutting cost the top item and no "
+                    "resorts are added (ops/QUEUE.md S0).",
 }
 
 
@@ -156,8 +162,8 @@ def run_findings(runs: list[dict] | None, now: datetime) -> list[Finding]:
     return out
 
 
-def daily_spend(con) -> dict[str, float]:
-    """Estimated $ per UTC day: reads plus second-opinion checks, at the measured per-call costs."""
+def estimated_spend(con) -> dict[str, float]:
+    """Estimated $ per UTC day from read and check counts (only for days before the calls table)."""
     spend: Counter = Counter()
     for table in ("readings", "verifications"):
         for d, model, n in con.execute(f"select substr(ts,1,10), model, count(*) from {table} group by 1, 2"):
@@ -165,18 +171,61 @@ def daily_spend(con) -> dict[str, float]:
     return dict(sorted(spend.items()))
 
 
+def daily_spend(con) -> dict[str, float]:
+    """Real $ per UTC day from recorded token usage (calls table); estimates only for older days."""
+    real = {d: v or 0.0 for d, v in con.execute("select substr(ts,1,10), sum(cost) from calls group by 1")}
+    first = min(real) if real else None
+    est = {d: v for d, v in estimated_spend(con).items() if first is None or d < first}
+    return dict(sorted({**est, **real}.items()))
+
+
+def onboarding_spend(con, onboard_days: int = ONBOARD_DAYS) -> dict[str, float]:
+    """One-time onboarding $ per UTC day (owner 11-29): profile calls, plus the first SAMPLE_TARGET
+    initial checks of resorts whose first check is under `onboard_days` old at the time. Check calls
+    are priced at that day's average Sonnet check cost from the calls table."""
+    out: Counter = Counter()
+    for d, v in con.execute("select substr(ts,1,10), sum(cost) from calls where kind='profile' group by 1"):
+        out[d] += v or 0.0
+    per_check = {d: v / n for d, v, n in con.execute(
+        "select substr(ts,1,10), sum(cost), count(*) from calls where kind like 'check%' "
+        "and model like '%sonnet%' group by 1") if n}
+    first: dict[str, datetime] = {}
+    seen: Counter = Counter()
+    for resort, ts, created in con.execute(
+            "select resort, ts, coalesce(created, ts) from verifications where phase='initial' order by ts, id"):
+        t = datetime.fromisoformat(ts)
+        first.setdefault(resort, t)
+        seen[resort] += 1
+        if seen[resort] <= SAMPLE_TARGET and (t - first[resort]).days < onboard_days:
+            d = created[:10]
+            out[d] += per_check.get(d, 0.0)
+    return dict(out)
+
+
 def spend_findings(con, now: datetime) -> tuple[list[Finding], str]:
     spend = daily_spend(con)
+    onboard = onboarding_spend(con)
+    recurring = {d: max(0.0, v - onboard.get(d, 0.0)) for d, v in spend.items()}
     yday = (now - timedelta(days=1)).strftime("%Y-%m-%d")
-    prior = [v for d, v in spend.items() if d < yday][-7:]
-    y = spend.get(yday, 0.0)
-    line = f"Estimated model spend {yday}: ${y:.2f}"
+    week = [(now - timedelta(days=i)).strftime("%Y-%m-%d") for i in range(1, 8)]
+    y, yo = spend.get(yday, 0.0), onboard.get(yday, 0.0)
+    avg = sum(recurring.get(d, 0.0) for d in week) / 7
+    line = (f"Model spend {yday}: ${y:.2f} (recurring ${y - yo:.2f}, one-time onboarding ${yo:.2f}); "
+            f"7-day recurring average ${avg:.2f}/day (budget ${RECURRING_BUDGET:.2f})")
+    found = []
+    if y > DAY_CAP:
+        found.append(Finding("spend_cap", "spend", f"Spend {yday} was ${y:.2f}, above the ${DAY_CAP:.0f} day cap.",
+                             FIX["spend_cap"]))
+    if avg > RECURRING_BUDGET:
+        found.append(Finding("spend_budget", "spend", f"7-day recurring average ${avg:.2f}/day is above "
+                             f"${RECURRING_BUDGET:.2f}.", FIX["spend_budget"]))
+    prior = [v for d, v in recurring.items() if d < yday][-7:]
     if prior:
         med = statistics.median(prior)
-        line += f" (median of the 7 days before: ${med:.2f})"
-        if med and y > SPEND_RATIO * med:
-            return [Finding("spend", "spend", line + f", {y / med:.1f}x.", FIX["spend"])], line
-    return [], line
+        if med and recurring.get(yday, 0.0) > SPEND_RATIO * med:
+            found.append(Finding("spend", "spend", f"Recurring spend {yday} ${recurring[yday]:.2f} is "
+                                 f"{recurring[yday] / med:.1f}x the 7-day median ${med:.2f}.", FIX["spend"]))
+    return found, line
 
 
 def check(reg, con, runs: list[dict] | None, now: datetime | None = None) -> tuple[list[Finding], str]:
@@ -199,7 +248,8 @@ def render(findings: list[Finding], spend_line: str, now: datetime, previous: se
         for f in group:
             tag = "" if f.key in previous else " **(new)**"
             lines.append(f"- {f.line}{tag} `{f.key}`")
-        lines.append(f"  - Fix: {group[0].fix}")
+        for fix in dict.fromkeys(f.fix for f in group):
+            lines.append(f"  - Fix: {fix}")
         lines.append("")
     if not findings:
         lines.append("All clear.")

@@ -41,7 +41,7 @@ def test_stuck_resort_and_no_read_and_dead_cam():
     assert "no_read:beta" in keys and "no_read:alpha" not in keys
     assert "stuck:beta" in keys and "stalled:beta" in keys and "stuck:alpha" not in keys
     assert "cam:alpha-2" in keys and "dark 10" in next(f.line for f in found if f.key == "cam:alpha-2")
-    assert "Estimated model spend" in spend_line
+    assert "Model spend" in spend_line
 
 
 def test_taken_off_resort_shows_recheck_progress():
@@ -116,3 +116,31 @@ def test_evaluate_uses_latest_100_checks():
     for i in range(100):  # on another cam: per-cam blocks count every check ever made
         _check(con, "alpha", 150 - i, True, 1000 + i, cam=2)
     assert verify.evaluate(con, "alpha")["detail"]["snow_cover"]["agreement"] == 1.0
+
+
+def test_spend_uses_calls_table_and_splits_onboarding():
+    con = _con()
+    day = lambda h: _t(h)
+    for d in range(1, 8):  # $2/day of reads every day
+        con.execute("insert into calls(ts, kind, model, cost) values (?, 'read', 'claude-haiku-5-5', 2.0)", (day(24 * d),))
+    # estimated counts are ignored once the calls table has the day
+    for _ in range(1000):
+        con.execute("insert into readings(cam, ts, model) values ('a', ?, 'claude-sonnet-5-5')", (day(24),))
+    # yesterday: a new resort's first 10 checks ($0.5 each) plus a profile ($1): one-time onboarding
+    con.execute("insert into calls(ts, kind, model, cost) values (?, 'profile', 'claude-sonnet-5-5', 1.0)", (day(24),))
+    for i in range(10):
+        con.execute("insert into calls(ts, kind, model, cost) values (?, 'check-batch', 'claude-sonnet-5-5', 0.5)", (day(24),))
+        con.execute("insert into verifications(reading_id, cam, resort, ts, phase, model, created) "
+                    "values (?, 'new-1', 'new', ?, 'initial', 'claude-sonnet-5-5', ?)", (i, day(24), day(24)))
+    found, line = health.spend_findings(con, NOW)
+    assert "Model spend 2026-11-24: $8.00 (recurring $2.00, one-time onboarding $6.00)" in line
+    assert "7-day recurring average $2.00/day" in line and found == []
+
+
+def test_spend_cap_and_budget_flagged():
+    con = _con()
+    for d in range(1, 8):
+        con.execute("insert into calls(ts, kind, model, cost) values (?, 'read', 'claude-haiku-5-5', 3.5)", (_t(24 * d),))
+    con.execute("insert into calls(ts, kind, model, cost) values (?, 'read', 'claude-haiku-5-5', 8.0)", (_t(24),))
+    keys = {f.key for f in health.spend_findings(con, NOW)[0]}
+    assert {"spend_cap", "spend_budget"} <= keys
