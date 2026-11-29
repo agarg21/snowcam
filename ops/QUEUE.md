@@ -7,7 +7,8 @@ plus every 110 min while snowing), Haiku reads $1.29, storm checks $0.67, spot c
 Levers, measure each in the lab before shipping: stake snowfall cadence 110 min -> 3 h; Haiku at
 1092 px for stakes vs Sonnet on saved stake frames (lab/cost_experiment.py); stake gate (shadow);
 fewer reads of cams that rarely change. Target: 7-day recurring average under $2.50/day, leaving room
-for growth. Do S2 first (spend from the calls table), it is the meter for this.
+for growth. Meter (S2 done 11-29, 547265a): the health line now gives real recurring vs onboarding.
+11-28: $8.32 = $3.34 recurring + $4.99 onboarding; 7-day recurring average $2.16/day and rising.
 
 ## S1 Unpublished resorts (health #1)
 Killington (visibility 80%), Jackson Hole, Keystone, Schweitzer (snow cover 55-67%), Copper (fresh
@@ -16,8 +17,9 @@ Per playbook 3: find the cam x field that fails most, fix or block it for that c
 are mostly the mostly/patchy boundary (lab 11-27): consider defining cover as cover on the ski runs
 in reader and checker prompts (one prompt change for the whole class, re-test in lab first).
 
-## S2 Health check spend from the calls table
-health.yml estimates spend from EST_COST ($18.12 for 11-28 vs $8.32 real). Use the calls table.
+## S1b DR1 (family-tripwise data request, 11-29)
+Vail new snow and snow guns read "Can't tell" 5 of 5 days: find whether it is the cam angle (no stake,
+no gun in view) or the reader; block or re-crop, or say plainly the field is not visible from Vail's cams.
 
 ## S3 Family facts drafts for resort pages (owner 11-29)
 33 published resorts have no page because the family layer (lift ticket prices with basis and

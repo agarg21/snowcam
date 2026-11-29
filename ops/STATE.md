@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-11-29T17:10Z (scheduled operator)
-updated: 2026-11-29T15:30Z (owner session: operator set up)
+run: none
+updated: 2026-11-29T17:20Z (scheduled run: S2 spend meter)
 
 ## Now
 - 105 resorts monitored (333 cams); 64 published in the feed; familytripwise.com has 31 resort pages
@@ -10,8 +10,8 @@ updated: 2026-11-29T15:30Z (owner session: operator set up)
   student >= Haiku on every field; storm checks (146) student behind on visibility 78% vs 88% and
   falling snow 8/11 vs 11/11. Not ready to switch.
 - Weather: NWS forecast per resort every 3 h; 35 snowy resorts on 11-28; storm checks up to 150/day.
-- Spend (calls table): 11-27 $6.82, 11-28 $8.32 (one-time onboarding checks for 58 new resorts,
-  tapering); steady reads about $1.60/day.
+- Spend (calls table, health line since 547265a): 11-27 $6.82 ($2.29 recurring), 11-28 $8.32 ($3.34
+  recurring, $4.99 onboarding); 7-day recurring average $2.16/day (budget $3.00), rising with storm checks.
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner
