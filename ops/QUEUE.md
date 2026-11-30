@@ -1,6 +1,10 @@
 # Snowcam queue (top to bottom; the health issue and data requests come first)
 
 ## S0 Recurring spend under $100/month (owner 11-29)
+11-30: 11-29 was $7.07 ($3.35 recurring); 7-day recurring avg $2.32 but crosses $3.00 by ~12-04 if days
+stay at $3.35. Re-checks of the 8 resorts taken off the pages cost ~$0.67/day (171 checks); S1 v0.7 targets them.
+Stake reads are slot-bound (61 on 11-29 = 31 cams x 2), so the 110-min snowfall cadence saves little;
+Haiku on stakes gave no confident stake_inches in the 11-26 lab (0/15): not a drop-in.
 Last 24 h on 11-29: $10.39, of which about $7 one-time onboarding checks (58 new resorts, ends in
 1-2 days). Recurring about $3.50/day (~$105/month): Sonnet stake reads $1.50 (116 a day: twice a day
 plus every 110 min while snowing), Haiku reads $1.29, storm checks $0.67, spot checks $0.05.
@@ -13,9 +17,11 @@ for growth. Meter (S2 done 11-29, 547265a): the health line now gives real recur
 ## S1 Unpublished resorts (health #1)
 Killington (visibility 80%), Jackson Hole, Keystone, Schweitzer (snow cover 55-67%), Copper (fresh
 snow 76%), Park City, Stevens Pass, Deer Valley, Crested Butte (no snow field at 85% since 11-17/18).
-Per playbook 3: find the cam x field that fails most, fix or block it for that cam. Snow-cover misses
-are mostly the mostly/patchy boundary (lab 11-27): consider defining cover as cover on the ski runs
-in reader and checker prompts (one prompt change for the whole class, re-test in lab first).
+Per playbook 3: find the cam x field that fails most, fix or block it for that cam. Snow cover: prompt
+v0.7 shipped 11-30 (4df514f, cover judged on the run surfaces only; lab 77% -> 94%, struggling resorts
+56% -> 95%). Next: on 12-01 and 12-02 read v0.7 snow_cover agreement in production checks per resort;
+if it holds, these resorts should clear as their re-check windows roll over (~23 checks/day each),
+which also ends ~$0.67/day of re-checks (S0). Fresh snow misses are mostly checker 'unknown' vs read 'none'.
 Also (DR2a, family-tripwise wants these before its 105-page launch): Sunlight (new 11-29), Alyeska no
 read (roundshot dark/pass), Solitude 2 YouTube cams stale 27/41, Mount Snow 2 cams + Stevens stake
 held by visibility: playbooks 4/5.
