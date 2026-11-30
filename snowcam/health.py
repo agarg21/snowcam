@@ -52,7 +52,8 @@ FIX = {
     "no_read": "Playbook 4: no usable read in 24 h. Check the cam URLs still serve images (feed moved, "
                "player changed) and whether it is night or fog everywhere.",
     "cam": "Playbook 5: this cam is fetched but never read. If the gate reason is the same every time, "
-           "fix the gate input (crop, reference frame) or mark the cam unusable; don't keep paying to fetch it.",
+           "fix the gate input (crop, reference frame) or mark the cam unusable; don't keep paying to fetch it. "
+           "A YouTube cam held by stale: run `python -m snowcam.cli yt-scan` (is the stream still on the resort's page?).",
     "dup": "Playbook 5b: two cams of this resort return the same frames (one stream registered twice, e.g. an "
            "ipcamlive stream path and its alias). Mark the less stable URL `usable: false`; it is read and paid twice.",
     "runs_failed": "Playbook 6: open the failed run's log; a failure in two runs in a row is a code fix, not a re-run.",

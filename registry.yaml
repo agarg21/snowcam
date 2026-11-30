@@ -2111,6 +2111,13 @@ resorts:
       url: "https://i.ytimg.com/vi/ArDIIhAHwWE/maxresdefault_live.jpg"
       role: trail
       describe: ''
+      usable: false   # 11-30: frozen night frame since 11-29; the official webcams page now embeds suRZp_SIOfk (same view)
+    - id: donner-ski-ranch-yt-surzp_siofk
+      name: "yt:suRZp_SIOfk"
+      feed: still
+      url: "https://i.ytimg.com/vi/suRZp_SIOfk/maxresdefault_live.jpg"
+      role: trail
+      describe: ''   # added 11-30 from the official webcams page (yt-scan: replaces ArDIIhAHwWE)
   granby-ranch:
     name: "Granby Ranch"
     state: CO

@@ -699,6 +699,8 @@ def main(argv=None) -> None:
     hc.add_argument("--runs", help="gh run list JSON for collect.yml")
     hc.add_argument("--previous", help="file with the open health issue's body, to mark new findings")
     hc.add_argument("--out", default=str(ROOT / "data" / "health.md"))
+    ys = sub.add_parser("yt-scan", help="frozen YouTube cams vs the IDs on the resort's own cam page (no model calls)")
+    ys.add_argument("only", nargs="*", help="also scan these resorts")
     rp = sub.add_parser("report")
     rp.add_argument("--out", default=str(ROOT / "data" / "report.html"))
     a = ap.parse_args(argv)
@@ -707,6 +709,11 @@ def main(argv=None) -> None:
     con = store.connect()
     from . import describe
     describe.apply(reg, con)
+    if a.cmd == "yt-scan":
+        from . import ytscan
+        for row in ytscan.scan(reg, con, reg.defaults.get("user_agent", "snowcam/0.1"), a.only):
+            print(json.dumps(row))
+        return
     if a.cmd == "collect":
         end = time.time() + a.hours * 3600 if a.hours else None
         while True:
