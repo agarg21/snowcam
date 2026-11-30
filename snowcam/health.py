@@ -28,6 +28,9 @@ SPEND_RATIO = 1.5       # a day above 1.5x the median of the 7 days before it
 RECURRING_BUDGET = 3.00  # owner 11-29: recurring spend at most $100/month (7-day average $/day)
 DAY_CAP = 10.0          # owner 11-29: any day above this, stop adding spend and tell the owner
 ONBOARD_DAYS = 14       # checks of resorts added in the last 14 days count as one-time onboarding
+DUP_MIN_PASSES = 8      # two cams of a resort with near-identical lit frames in this many passes ...
+DUP_SHARE = 0.9         # ... and in this share of their shared passes are one stream read twice
+DUP_HASH = 2            # perceptual-hash distance counted as "the same frame"
 
 
 @dataclass
@@ -50,6 +53,8 @@ FIX = {
                "player changed) and whether it is night or fog everywhere.",
     "cam": "Playbook 5: this cam is fetched but never read. If the gate reason is the same every time, "
            "fix the gate input (crop, reference frame) or mark the cam unusable; don't keep paying to fetch it.",
+    "dup": "Playbook 5b: two cams of this resort return the same frames (one stream registered twice, e.g. an "
+           "ipcamlive stream path and its alias). Mark the less stable URL `usable: false`; it is read and paid twice.",
     "runs_failed": "Playbook 6: open the failed run's log; a failure in two runs in a row is a code fix, not a re-run.",
     "runs_missing": "Playbook 6: GitHub delayed or dropped scheduled runs. Nothing to fix unless it repeats 3 days.",
     "spend": "Playbook 7: more model calls than usual. Check for a new resort, a skip rule that stopped "
@@ -143,6 +148,34 @@ def cam_findings(reg, con, now: datetime) -> list[Finding]:
     return out
 
 
+def dup_findings(reg, con, now: datetime) -> list[Finding]:
+    """Cams of one resort that serve the same stream (11-30: Canaan Valley x2 and Terry Peak were each read
+    twice). Same pass = same 10-minute bucket; only lit frames (gate pass/degraded) count, so night black
+    frames from different cams never look alike."""
+    import imagehash
+    since = _iso(now - timedelta(hours=CAM_WINDOW_HOURS))
+    usable = {c.id: c for c in reg.cams if c.usable}
+    passes: dict[tuple, dict] = {}
+    for r in con.execute("select cam, ts, phash from frames where ts>=? and phash is not null and phash!='' "
+                         "and gate_status in ('pass', 'degraded')", (since,)):
+        cam = usable.get(r["cam"])
+        if cam:
+            passes.setdefault((cam.resort_id, r["ts"][:15]), {})[cam.id] = r["phash"]
+    same: dict[tuple, list] = {}
+    for cams in passes.values():
+        ids = sorted(cams)
+        for i, a in enumerate(ids):
+            for b in ids[i + 1:]:
+                d = imagehash.hex_to_hash(cams[a]) - imagehash.hex_to_hash(cams[b])
+                same.setdefault((a, b), []).append(d <= DUP_HASH)
+    out = []
+    for (a, b), xs in sorted(same.items()):
+        if sum(xs) >= DUP_MIN_PASSES and sum(xs) / len(xs) >= DUP_SHARE:
+            out.append(Finding(f"dup:{b}", "dup", f"{usable[a].resort_name}: {usable[b].name} ({b}) shows the same "
+                               f"frames as {usable[a].name} ({a}) in {sum(xs)} of {len(xs)} passes.", FIX["dup"]))
+    return out
+
+
 def run_findings(runs: list[dict] | None, now: datetime) -> list[Finding]:
     """runs: `gh run list --json conclusion,createdAt,databaseId,event,url` for collect.yml."""
     if runs is None:
@@ -230,7 +263,7 @@ def spend_findings(con, now: datetime) -> tuple[list[Finding], str]:
 
 def check(reg, con, runs: list[dict] | None, now: datetime | None = None) -> tuple[list[Finding], str]:
     now = now or datetime.now(timezone.utc)
-    findings = resort_findings(reg, con, now) + cam_findings(reg, con, now) + run_findings(runs, now)
+    findings = resort_findings(reg, con, now) + cam_findings(reg, con, now) + dup_findings(reg, con, now) + run_findings(runs, now)
     sp, spend_line = spend_findings(con, now)
     return findings + sp, spend_line
 
@@ -239,7 +272,7 @@ def render(findings: list[Finding], spend_line: str, now: datetime, previous: se
     previous = previous or set()
     lines = [f"Health check {now.strftime('%Y-%m-%d %H:%MZ')}: {len(findings)} finding(s). No model calls were made.", "",
              spend_line, ""]
-    order = ["runs_failed", "no_read", "unpublished", "recheck", "stalled", "stuck", "cam", "spend", "runs_missing"]
+    order = ["runs_failed", "no_read", "unpublished", "recheck", "stalled", "stuck", "cam", "dup", "spend", "runs_missing"]
     for kind in order:
         group = [f for f in findings if f.kind == kind]
         if not group:

@@ -144,3 +144,16 @@ def test_spend_cap_and_budget_flagged():
     con.execute("insert into calls(ts, kind, model, cost) values (?, 'read', 'claude-haiku-5-5', 8.0)", (_t(24),))
     keys = {f.key for f in health.spend_findings(con, NOW)[0]}
     assert {"spend_cap", "spend_budget"} <= keys
+
+
+def test_duplicate_cams_flagged_but_not_dark_lookalikes():
+    con, reg = _con(), _reg()
+    for h in range(10):
+        ts = _t(h * 3)
+        con.execute("insert into frames(cam, ts, phash, gate_status) values ('alpha-1', ?, 'ffff0000ffff0000', 'pass')", (ts,))
+        con.execute("insert into frames(cam, ts, phash, gate_status) values ('alpha-2', ?, 'ffff0000ffff0001', 'pass')", (ts,))
+        # beta: identical only in the dark (gate fail), different by day
+        con.execute("insert into frames(cam, ts, phash, gate_status) values ('beta-1', ?, '0000000000000000', 'fail')", (ts,))
+        con.execute("insert into frames(cam, ts, phash, gate_status) values ('beta-2', ?, '0000000000000000', 'fail')", (ts,))
+    keys = {f.key for f in health.dup_findings(reg, con, NOW)}
+    assert keys == {"dup:alpha-2"}

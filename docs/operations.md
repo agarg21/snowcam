@@ -19,6 +19,7 @@ The reader runs about 13 passes a day (`collect.yml`). Once a day, `health.yml` 
 | `unpublished:<resort>` (3) | Taken off the pages: early-release snow fields fell below 85%, or spot checks slipped | Read the reason. Fix the cam or field. |
 | `no_read:<resort>` (4) | No usable read in 24 h | Check that the cam URLs still serve images (feed moved, player changed). Otherwise it's night, fog or closed lifts everywhere: nothing to fix. |
 | `cam:<cam>` (5) | Fetched 8+ times in 48 h, never read | If the gate reason repeats (`moved`, `stale`, `dark`), fix the gate input (new reference frame, crop, `night_ok`) or mark the cam unusable. Don't keep paying to fetch it. |
+| `dup:<cam>` (5b) | Two cams of a resort return the same lit frames (one stream registered twice, e.g. an ipcamlive `streams/` path and its alias) | Mark the less stable URL `usable: false` (ipcamlive: keep the alias). Each duplicate is read, checked and paid twice and counts twice in fusion. |
 | `runs_failed` (6) | A collect run failed | Open the log. Two failures in a row is a code fix, not a re-run. |
 | `runs_missing` (6) | Fewer than 9 passes in 24 h | GitHub delayed or dropped runs. Act only if it repeats 3 days. |
 | `spend` (7) | Yesterday's recurring spend is above 1.5x the 7-day median | Check for a new resort, a skip rule that stopped firing (`savings`), or verification picking too many reads. |
