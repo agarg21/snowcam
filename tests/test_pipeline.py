@@ -16,6 +16,13 @@ def test_registry_loads_and_ids_are_unique():
     assert all(c.describe or c.resort_id not in ("hunter", "okemo", "mount-snow", "windham") for c in reg.cams)
 
 
+
+def test_no_usable_ipcamlive_stream_paths():
+    # 11-30 (cam:sunlight-9ec26189, cam:canaan-valley-ab6e523d): sNN.ipcamlive.com/streams/<id> paths
+    # rotate (404) or duplicate a registered alias cam; the stable source is player/snapshot.php?alias=.
+    reg = load_registry()
+    assert not [c.id for c in reg.cams if c.usable and "ipcamlive.com/streams/" in (c.source_url or "")]
+
 def test_clock_lag_handles_12h_and_24h():
     ts = "2026-11-11T09:14:20+00:00"  # 04:14 EST
     assert clock_lag_minutes("04:12", ts, "America/New_York") == 2
