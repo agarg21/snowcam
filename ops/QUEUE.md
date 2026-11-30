@@ -22,9 +22,10 @@ v0.7 shipped 11-30 (4df514f, cover judged on the run surfaces only; lab 77% -> 9
 56% -> 95%). Next: on 12-01 and 12-02 read v0.7 snow_cover agreement in production checks per resort;
 if it holds, these resorts should clear as their re-check windows roll over (~23 checks/day each),
 which also ends ~$0.67/day of re-checks (S0). Fresh snow misses are mostly checker 'unknown' vs read 'none'.
-Also (DR2a, family-tripwise wants these before its 105-page launch): Sunlight (new 11-29), Alyeska no
-read (roundshot dark/pass), Solitude 2 YouTube cams stale 27/41, Mount Snow 2 cams + Stevens stake
-held by visibility: playbooks 4/5.
+Also (DR2a): 11-30 d247c84: Sunlight's 3 dead stream-path cams retired (its 3 alias cams remain, incl. the
+snow stake); Solitude +5 live page streams (2 stale ones stay, gate-held at no cost); Sierra West Bowl stale on
+YouTube's side. Left: Alyeska no read (roundshot dark/pass), Mount Snow 2 cams + Stevens stake held by
+visibility: playbooks 4/5. Check 12-01 that the new Solitude cams got profiles and reads.
 
 ## S1b DR1 follow-up: stake fields on published resorts
 11-30 (39ad4a2): DR1 answered. Vail's "Can't tell" was the field list frozen at its first 100 checks, not
@@ -57,3 +58,6 @@ outside the 11-27 list, in search-demand order; stills and unsigned public strea
 docs/cam-inventory-2026-11-27/ has the scan tools.
 
 ## S7 Weekly (Mondays): retrain from archived embeddings; prune dead cams; cost review
+11-30: prune done (d247c84) and health now flags dead/duplicate cams daily. Cost review 11-29 recurring $3.35:
+Sonnet checks ~$1.18 (re-checks ~$0.67, storm ~$0.51), Haiku reads $1.13, Sonnet stake reads $0.78, spot $0.10.
+Retrain from embeddings not done this week (S5 gate 400 storm checks).
