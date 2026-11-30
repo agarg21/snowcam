@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-11-30T17:10Z (scheduled run)
 updated: 2026-11-30T13:40Z (scheduled run: redefined-field scoring for off-page resorts)
 
 ## Now
