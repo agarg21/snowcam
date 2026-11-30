@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-11-30T21:10Z (scheduled)
-updated: 2026-11-30T17:35Z (scheduled run: late top-up checks, S1b)
+run: none
+updated: 2026-11-30T21:35Z (scheduled run: Donner stream moved, yt-scan)
 
 ## Now
 - 105 resorts monitored (339 cams, 328 usable); 74 published in the feed (11-30 01:25Z); every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -23,10 +23,13 @@ updated: 2026-11-30T17:35Z (scheduled run: late top-up checks, S1b)
   re-judge on v0.7 checks after 10. Recurring 7-day avg $2.32; at $3.35/day it passes $3.00 on 12-02.
 - 11-30 (1b57960): late top-up checks for published fields under 20 checks (30/day max, ~$0.12/day); 4 batched in 46471096534.
 - 11-30 owner pacing (a844d0e) live: collect 46471096534 skipped 77 calm reads in one pass. 11-30 to 16Z: $2.01 ($1.15 recurring).
+- 11-30 21Z (e30170c): Donner's frozen YouTube cam replaced by the stream its page now embeds (collect 46514528121: PASS,
+  profiled, read); `cli yt-scan` (playbook 5c) diffs frozen YouTube cams against resort pages. 11-30 to 21Z: $3.98 ($2.26 recurring).
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner
 - FEED_TOKEN expires 2026-12-15 (reminder scheduled for Dec 10).
+- S4: the pages side now reads new snow, base depth and open/closed itself (D63). Still move status reads into snowcam? (QUEUE S4)
 
 ## Holds
 - Stake gate (stakegate.py) stays shadow until 30+ snow-on-board frames with none called clean.

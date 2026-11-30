@@ -30,6 +30,10 @@ Also (DR2a): 11-30 d247c84: Sunlight's 3 dead stream-path cams retired (its 3 al
 snow stake); Solitude +5 live page streams (2 stale ones stay, gate-held at no cost); Sierra West Bowl stale on
 YouTube's side. Left: Alyeska no read (roundshot dark/pass), Mount Snow 2 cams + Stevens stake held by
 visibility: playbooks 4/5. Check 12-01 that the new Solitude cams got profiles and reads.
+11-30 21Z (e30170c): Donner no_read fixed (its YouTube stream moved to a new ID, same view); `cli yt-scan` (playbook 5c)
+finds frozen YouTube cams and diffs the resort page. Scan 11-30: Boyne (2 stale, 3 new IDs), Caberfae (1 stale, 2 new),
+Solitude (2 stale, 2 new), Sugarbush (dr2py9l3md8 off its page but still reads; 10 new IDs) — new IDs are new views (adds
+read cost): consider only within S0. Sierra's page lists no IDs in HTML (script players).
 
 ## S1b DR1 follow-up: stake fields on published resorts
 11-30 (39ad4a2): DR1 answered. Vail's "Can't tell" was the field list frozen at its first 100 checks, not
@@ -41,7 +45,10 @@ fields at 8 resorts). Left: Vail fresh snow 89% on 36 (needs 90%); stake_inches 
 59 resorts have short fields. Collect 46471096534: 4 late checks batched. Next: 12-01 confirm late results land
 (record lines "late") and the first fields join via late_fields; Vail stake ~1 week.
 
-## S3 Family facts drafts for resort pages (owner 11-29)
+## S3 Family facts drafts for resort pages (owner 11-29) — likely superseded, confirm before working
+11-30 21Z: the pages side already keeps dated official facts for all 105 feed resorts in family-tripwise
+tools/page-generation/resort-research/*.json (tickets, lessons, opening, getting there; 11-29/30). Drafting a second copy in
+snowcam-feed would duplicate it; this session also had no access to agarg21/snowcam-feed (403). Skip unless a data request asks.
 33 published resorts have no page because the family layer (lift ticket prices with basis and
 date, kids lessons/programs, tubing, opening date, getting there) is researched by hand. Draft it
 per resort from official pages (robots, once per URL per week, dated facts, source URLs, "draft,
@@ -49,6 +56,9 @@ verify" label) into snowcam-feed `resort-facts.json`; add the contract to the pa
 Family Tripwise side through family-tripwise ops/data-requests.md. Never invent a price or fact.
 
 ## S4 Official status reads move here (DR2c: open/closed, new snow 24h, base depth where readable)
+11-30 21Z: family-tripwise tools/resort-status.mjs now parses new snow 24/48h, base depth and site open/closed (owner D63,
+11-30) beside lifts/trails, 81 resorts. Moving it means fetching each status page twice a day until its pages switch; hold
+until the owner confirms the move is still wanted (STATE owner:).
 Family Tripwise code reads each resort's status page daily (tools/resort-status.mjs ->
 resort-status.json: lifts, trails, opening). Move it into snowcam and the feed; Family Tripwise
 keeps its own until the feed carries it and its pages switch.
