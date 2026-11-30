@@ -12,7 +12,7 @@ plus every 110 min while snowing), Haiku reads $1.29, storm checks $0.67, spot c
 Levers, measure each in the lab before shipping: stake snowfall cadence 110 min -> 3 h; Haiku at
 1092 px for stakes vs Sonnet on saved stake frames (lab/cost_experiment.py); stake gate (shadow);
 fewer reads of cams that rarely change. Target: 7-day recurring average under $2.50/day, leaving room
-for growth. Meter (S2 done 11-29, 547265a): the health line now gives real recurring vs onboarding.
+for growth. 11-30 owner session shipped calm pacing + stake 180 min + $150 month cap: measure them first. Meter (S2 done 11-29, 547265a): the health line now gives real recurring vs onboarding.
 11-28: $8.32 = $3.34 recurring + $4.99 onboarding; 7-day recurring average $2.16/day and rising.
 
 ## S1 Unpublished resorts (health #1)

@@ -31,6 +31,15 @@ from . import fusion, gates, grab, reader, store, verify
 # (about 20% of reads); every cam is still read at least every 3 hours.
 SAME_HASH_DIST = 4
 CARRY_MAX_H = 3.0
+# Calm pacing (owner 11-30, after Conditions Now): where the NWS forecast shows no snow in the last or
+# next 24 h, a trail or summit cam keeps its last read for up to CALM_EVERY_H hours instead of a new
+# model call each pass (base and lift cams stay hourly: crowds and lifts change fast). Sim on 11-29:
+# about 40% of Haiku reads.
+CALM_EVERY_H = 2.0
+CALM_ROLES = {"trail", "summit"}
+# Safety net, not the budget (the budget is the operator's $100/month recurring rule): no model reads
+# for the rest of the month once the month's total spend in the calls table reaches this.
+MONTH_HARD_CAP = 150.0
 DARK_LUMA = 40.0          # mean brightness (0-255) below which a frame is too dark to read
 BLUR_SHARP_RATIO = 0.10   # sharpness vs the cam's clear-day reference ...
 BLUR_EDGE_RATIO = 0.45    # ... with edges also low: smeared or blurred lens, not just flat light
@@ -40,7 +49,7 @@ EST_COST = {reader.DEFAULT_MODEL: 0.0006, reader.ESCALATE_MODEL: 0.01}  # $ per 
 # Snow stakes (2026-11-26): the larger model reads each stake once in the morning and once in the
 # afternoon (resort time), plus every 2 hours while another cam at the resort sees snow falling.
 STAKE_SLOTS = [(5, 12, "morning"), (12, 18, "afternoon")]
-STAKE_SNOW_EVERY_MIN = 110
+STAKE_SNOW_EVERY_MIN = 180  # re-read stakes while snow falls (owner 11-30 cost: was 110)
 STAKE_SNOW_LOOKBACK_H = 2.0
 
 
@@ -105,6 +114,20 @@ def skip_reason(cam, row, prev, ref_metrics) -> tuple[str | None, str]:
                 return "same", f"hash distance {d} to the read {age_h:.1f} h ago"
     return None, ""
 from .config import ROOT, load_registry
+
+
+_CALM: dict[str, bool] = {}
+
+
+def _calm(con, resort_id: str) -> bool:
+    """True only when the forecast is known and shows no snow (unknown weather is never calm)."""
+    if resort_id not in _CALM:
+        try:
+            from . import weather
+            _CALM[resort_id] = weather.snowy(con, resort_id) is False
+        except Exception:
+            _CALM[resort_id] = False
+    return _CALM[resort_id]
 
 
 def now_utc() -> datetime:
@@ -196,6 +219,14 @@ def read_pending(reg, con, dry_run: bool, samples: int, since_hours: float, limi
         return
     if not dry_run and not os.environ.get("ANTHROPIC_API_KEY"):
         sys.exit("ANTHROPIC_API_KEY is not set; use --dry-run to write request bundles instead")
+    month = now_utc().strftime("%Y-%m")
+    try:
+        spent = con.execute("select coalesce(sum(cost),0) from calls where ts like ?", (month + "%",)).fetchone()[0]
+    except Exception:
+        spent = 0.0
+    if spent >= MONTH_HARD_CAP and not dry_run:
+        print(f"SPEND CAP: ${spent:.2f} spent in {month} (cap ${MONTH_HARD_CAP:.0f}); no model reads this pass")
+        return
     jobs = []
     skipped: dict[str, int] = {}
     saved = 0.0
@@ -212,6 +243,10 @@ def read_pending(reg, con, dry_run: bool, samples: int, since_hours: float, limi
         ref_im, ref_m = _ref(cam.id)
         model = reader.ESCALATE_MODEL if cam.role == "stake" else reader.DEFAULT_MODEL
         why, detail = skip_reason(cam, row, prev, ref_m)
+        if not why and cam.role in CALM_ROLES and prev is not None:
+            age_h = (datetime.fromisoformat(row["ts"]) - datetime.fromisoformat(prev["read_ts"])).total_seconds() / 3600
+            if age_h < CALM_EVERY_H and _calm(con, cam.resort_id):
+                why, detail = "calm", f"no snow in the forecast; last read {age_h:.1f} h ago"
         if why and not dry_run:
             con.execute("insert into skips(ts, cam, frame_id, reason, model, est_cost, detail) values (?,?,?,?,?,?,?)",
                         (row["ts"], cam.id, row["id"], why, model, EST_COST.get(model, 0.0006), detail))
@@ -294,9 +329,10 @@ def fuse_all(reg, con, window_min: int = 45) -> list[fusion.ResortState]:
         for cam in [c for c in reg.by_resort(rid) if c.usable]:
             rd = con.execute("select fields from readings where cam=? and ts>=? order by ts desc limit 1",
                              (cam.id, since)).fetchone()
-            if not rd and con.execute("select 1 from skips where cam=? and reason='same' and ts>=?",
+            if not rd and con.execute("select 1 from skips where cam=? and reason in ('same','calm') and ts>=?",
                                       (cam.id, since)).fetchone():
-                # This pass's frame matched the last read frame: reuse that read (at most 3 hours old).
+                # This pass's frame matched the last read frame, or the weather is calm and the last read
+                # is under CALM_EVERY_H old: reuse that read (at most 3 hours old).
                 rd = con.execute("select fields from readings where cam=? and ts>=? order by ts desc limit 1",
                                  (cam.id, carry_since)).fetchone()
             if rd:
