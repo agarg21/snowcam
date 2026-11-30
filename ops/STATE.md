@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-11-30T17:10Z (scheduled run)
-updated: 2026-11-30T13:40Z (scheduled run: redefined-field scoring for off-page resorts)
+run: none
+updated: 2026-11-30T17:35Z (scheduled run: late top-up checks, S1b)
 
 ## Now
 - 105 resorts monitored (339 cams, 328 usable); 74 published in the feed (11-30 01:25Z); every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -21,6 +21,8 @@ updated: 2026-11-30T13:40Z (scheduled run: redefined-field scoring for off-page 
   5 live Solitude streams added (profiles at first daylight); health flags duplicate streams (`dup:<cam>`).
 - 11-30 (7bcce9e): resorts off the pages score snow_cover on v0.7 reads only (bar unchanged, 2+ days); cover cam blocks
   re-judge on v0.7 checks after 10. Recurring 7-day avg $2.32; at $3.35/day it passes $3.00 on 12-02.
+- 11-30 (1b57960): late top-up checks for published fields under 20 checks (30/day max, ~$0.12/day); 4 batched in 46471096534.
+- 11-30 owner pacing (a844d0e) live: collect 46471096534 skipped 77 calm reads in one pass. 11-30 to 16Z: $2.01 ($1.15 recurring).
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner

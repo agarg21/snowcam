@@ -36,7 +36,10 @@ visibility: playbooks 4/5. Check 12-01 that the new Solitude cams got profiles a
 the cam angle; published resorts now gain fields their initial checks pass with current cam blocks (+8
 fields at 8 resorts). Left: Vail fresh snow 89% on 36 (needs 90%); stake_inches at Vail has 10 checks
 (needs 20) and published resorts get no more initial checks, so stake fields can never qualify late.
-Next: let spot checks of an unpublished stake/fresh field count untriaged (full tie-break) toward it.
+11-30 17Z (1b57960): 'late' top-up checks: published resorts past 100 get batched Sonnet checks (4/pass, 30/day,
+~$0.12/day recurring) on reads confident on a field under 20 checks, snow fields first; stops at 20 whatever the result.
+59 resorts have short fields. Collect 46471096534: 4 late checks batched. Next: 12-01 confirm late results land
+(record lines "late") and the first fields join via late_fields; Vail stake ~1 week.
 
 ## S3 Family facts drafts for resort pages (owner 11-29)
 33 published resorts have no page because the family layer (lift ticket prices with basis and
