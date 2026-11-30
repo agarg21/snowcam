@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-11-30T13:15Z (scheduled run)
 updated: 2026-11-30T09:45Z (scheduled run: stream-path cams, Solitude cams, dup health check)
 
 ## Now
