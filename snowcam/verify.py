@@ -309,6 +309,9 @@ def pick(con, reg, since_iso: str, rng: random.Random) -> list[tuple]:
             continue
         by_resort.setdefault(cam.resort_id, []).append((row, cam))
     out = []
+    late_left = max(0, min(LATE_PER_PASS, LATE_PER_DAY - late_used_today(con)))
+    blocks = cam_blocks(con) if late_left else {}
+    spot_stage: dict[str, list] = {}
     for rid, items in by_resort.items():
         rng.shuffle(items)
         n = checks_in_window(con, rid) + pending_count(con, rid)
@@ -317,11 +320,31 @@ def pick(con, reg, since_iso: str, rng: random.Random) -> list[tuple]:
             if n < SAMPLE_TARGET and not done:  # published early (or back early): full checking to 100
                 out += [(row, cam, "initial") for row, cam in items[:PER_RESORT_PER_RUN]]
             else:
-                out += [(row, cam, "spot") for row, cam in items if rng.random() < SPOT_SHARE]
+                spot_stage[rid] = items
         elif window_start(con, rid) is None and n < SAMPLE_TARGET:
             out += [(row, cam, "initial") for row, cam in items[:PER_RESORT_PER_RUN]]
         else:  # taken off, or all 100 used without passing: keep re-checking on fresh frames
             out += [(row, cam, "initial") for row, cam in items[:RECHECK_PER_RUN]]
+    # Late top-ups first (snow fields before the rest, random order within), then ~10% spot checks.
+    if late_left:
+        cands = []
+        for rid, items in spot_stage.items():
+            if short := short_fields(con, rid, published_fields.get(rid, []), blocks):
+                cands.append((not (short & (SNOW_FIELDS | {"stake_new_snow"})), rng.random(), rid, short))
+        for _, _, rid, short in sorted(cands):
+            if late_left <= 0:
+                break
+            items = spot_stage[rid]
+            snowy_short = short & (SNOW_FIELDS | {"stake_new_snow"})
+            useful = [(bool(snowy_short & got), it) for it in items
+                      if (got := confident_on(json.loads(it[0]["fields"] or "{}"), short) - blocks.get(it[1].id, set()))]
+            hit = max(useful, key=lambda u: u[0])[1] if useful else None
+            if hit:
+                out.append((hit[0], hit[1], "late"))
+                spot_stage[rid] = [it for it in items if it is not hit]
+                late_left -= 1
+    for rid, items in spot_stage.items():
+        out += [(row, cam, "spot") for row, cam in items if rng.random() < SPOT_SHARE]
     return out
 
 
@@ -418,7 +441,7 @@ def cam_blocks(con) -> dict[str, set]:
     # A redefined field (FIELD_DEFINED) is judged on current-definition checks alone once a cam has
     # BLOCK_MIN of them; until then the old record stands, so a block never lifts without new evidence.
     for r in con.execute("select v.cam, v.tiebreak, r.prompt_version pv from verifications v "
-                         "left join readings r on r.id=v.reading_id where v.phase in ('initial', 'spot')"):
+                         "left join readings r on r.id=v.reading_id where v.phase in ('initial', 'spot', 'late')"):
         pv = _pv(r["pv"])
         for f, ok in json.loads(r["tiebreak"] or "{}").get("compare", {}).items():
             if ok is not None and f != "stake_inches":
@@ -457,7 +480,7 @@ def _pv(version: str | None) -> tuple | None:
 
 
 def evaluate(con, resort: str, keep: set | None = None, blocks: dict | None = None,
-             current_defs: bool | None = None) -> dict:
+             current_defs: bool | None = None, late: bool = False) -> dict:
     """Pass/fail per field for a resort from its latest initial checks. A field already published
     (in keep) stays while it holds 85%; a new field needs 90%. Unless told otherwise, a resort with
     nothing published scores redefined fields (FIELD_DEFINED) only on current-definition reads."""
@@ -470,6 +493,10 @@ def evaluate(con, resort: str, keep: set | None = None, blocks: dict | None = No
                        "left join readings r on r.id=v.reading_id where v.resort=? and v.phase='initial' "
                        "and (? is null or v.ts > ?) order by v.id desc limit ?",
                        (resort, since, since, SAMPLE_TARGET)).fetchall()
+    if late:  # top-up checks of a published resort's short fields (LATE_*), same model and bar
+        rows += con.execute("select v.cam, v.ts, v.fields, v.tiebreak, r.prompt_version pv from verifications v "
+                            "left join readings r on r.id=v.reading_id where v.resort=? and v.phase='late' "
+                            "and (? is null or v.ts > ?) order by v.id desc", (resort, since, since)).fetchall()
     days = {r["ts"][:10] for r in rows}
     agree: dict[str, list] = {}
     stake: list[float] = []
@@ -521,8 +548,46 @@ def late_fields(con, resort: str, fields: list | set, blocks: dict | None = None
     (90% on 20+ checks, no false fresh snow). Before this, a field that missed while a bad cam still
     counted (Vail snowmaking 68% -> 98% once Eagle's Nest was blocked) stayed off for good."""
     have = set(fields or [])
-    ev = evaluate(con, resort, keep=have, blocks=blocks)
+    ev = evaluate(con, resort, keep=have, blocks=blocks, late=True)
     return sorted(set(ev["fields_ok"]) - have)
+
+
+# Late top-up checks (2026-11-30, S1b / family-tripwise DR1). A published resort past its first 100
+# checks gets only cheap spot checks, which never score an unpublished field fairly (their
+# disagreements go unscored), so a field with too few initial checks (Vail stake_inches 10/20)
+# could never join. Such a resort gets a few more checks of the initial kind: Sonnet, batched, and
+# scored exactly like the initial checks, on reads whose first read gave a confident value for a
+# short field. Only fields under FIELD_MIN checks are targeted, and targeting stops at FIELD_MIN
+# whatever the result, so this is a fixed sample, not checking until a field passes. Recurring
+# spend: at most LATE_PER_DAY batched Sonnet checks (~$0.004 each, ~$0.12/day).
+LATE_PER_DAY = 30
+LATE_PER_PASS = 4
+
+
+def short_fields(con, resort: str, fields: list | set, blocks: dict | None = None) -> set:
+    """Unpublished fields of a published resort with some but fewer than FIELD_MIN scored checks."""
+    have = set(fields or [])
+    ev = evaluate(con, resort, keep=have, blocks=blocks, late=True)
+    return {f for f, d in ev["detail"].items() if f not in have and d["n"] < FIELD_MIN}
+
+
+def confident_on(first: dict, fields: set) -> set:
+    """The fields a first read gave a confident value for, i.e. those a check of it would score."""
+    out = set()
+    for f in fields:
+        a = first.get(f)
+        if not isinstance(a, dict) or (a.get("conf") or 0) < MIN_CONF:
+            continue
+        if (f == "stake_inches" and a.get("value") is not None) or (f != "stake_inches" and _val(f, a) is not None):
+            out.add(f)
+    return out
+
+
+def late_used_today(con) -> int:
+    con.executescript(PENDING)
+    day = now_iso()[:10]
+    return (con.execute("select count(*) from verifications where phase='late' and created>=?", (day,)).fetchone()[0]
+            + con.execute("select count(*) from pending_checks where phase='late' and created>=?", (day,)).fetchone()[0])
 
 
 def spot_ok(con, resort: str, fields: list[str]) -> tuple[bool, str]:

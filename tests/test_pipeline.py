@@ -616,3 +616,35 @@ def test_redefined_field_scores_only_current_definition_reads_off_the_pages(tmp_
     assert verify.cam_blocks(con) == {}  # 21 v0.7 checks, all agree: judged on those alone
     con.execute("delete from verifications where reading_id > 45")  # leave 5 v0.7 checks
     assert verify.cam_blocks(con) == {"k-cam": {"snow_cover"}}  # 25/45 on the old record: still blocked
+
+
+def test_late_checks_top_up_short_fields_only_to_the_sample_size(tmp_path):
+    """S1b (2026-11-30): a published resort past its first 100 checks gets batched Sonnet 'late' checks
+    on reads confident on a field with under 20 checks; they count toward late_fields at the same bar
+    and targeting stops at 20 whatever the result."""
+    import sqlite3, json, random
+    from snowcam import store, verify
+    con = sqlite3.connect(tmp_path / "t.db"); con.row_factory = sqlite3.Row
+    con.executescript(store.SCHEMA); verify.ensure(con)
+    def add(phase, day, cmp):
+        con.execute("insert into verifications(reading_id, cam, resort, ts, phase, model, fields, tiebreak, created) "
+                    "values (null,'v-stake','v',?,?,'m','{}',?,?)", (f"2026-11-{day}T15:00:00+00:00", phase,
+                    json.dumps({"compare": cmp, "false_fresh": False}), verify.now_iso() if phase == "late" else "t"))
+    for i in range(100):
+        add("initial", 15 + i % 3, {"snow_cover": True, **({"stake_inches": 0.0} if i < 10 else {})})
+    assert verify.short_fields(con, "v", ["snow_cover"], blocks={}) == {"stake_inches"}
+    assert verify.late_fields(con, "v", ["snow_cover"], blocks={}) == []
+    assert verify.confident_on({"stake_inches": {"value": 4, "conf": 0.9}, "fresh_snow": {"value": "none", "conf": 0.3}},
+                               {"stake_inches", "fresh_snow"}) == {"stake_inches"}
+    for i in range(9):
+        add("late", 20, {"snow_cover": True, "stake_inches": 0.5})
+    assert verify.short_fields(con, "v", ["snow_cover"], blocks={}) == {"stake_inches"}  # 19
+    assert verify.late_used_today(con) == 9
+    add("late", 20, {"snow_cover": True, "stake_inches": 3.0})  # 20th: off by 3 in, so the field fails
+    assert verify.short_fields(con, "v", ["snow_cover"], blocks={}) == set()  # sample complete: no more targeting
+    assert verify.late_fields(con, "v", ["snow_cover"], blocks={}) == []
+    con.execute("update verifications set tiebreak=? where phase='late' and tiebreak like '%3.0%'",
+                (json.dumps({"compare": {"snow_cover": True, "stake_inches": 1.0}, "false_fresh": False}),))
+    assert verify.late_fields(con, "v", ["snow_cover"], blocks={}) == ["stake_inches"]  # 20/20 within 1 in
+    # late checks never change what a published resort's kept fields are judged on
+    assert verify.evaluate(con, "v", keep={"snow_cover"}, blocks={})["reads"] == 100

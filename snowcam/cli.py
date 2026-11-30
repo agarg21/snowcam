@@ -456,8 +456,8 @@ def verify_run(reg, con) -> None:
             print(f"storm checks: {len(storm)} frames from snowy resorts")
         to_batch = [(row, cam, phase, verify.build_request(cam, Image.open(row["path"]).convert("RGB"), _ref(cam.id)[0],
                                                            verify.INITIAL_MODEL))
-                    for row, cam, phase in picks + storm if phase in ("initial", "storm", "storm-hard")]
-        picks = [x for x in picks if x[2] != "initial"]
+                    for row, cam, phase in picks + storm if phase in ("initial", "late", "storm", "storm-hard")]
+        picks = [x for x in picks if x[2] not in ("initial", "late")]
         try:
             bid = verify.submit_batch(con, to_batch)
             if bid:
@@ -476,7 +476,7 @@ def verify_run(reg, con) -> None:
         frame = Image.open(row["path"]).convert("RGB")
         ref, _ = _ref(cam.id)
         first = json.loads(row["fields"])
-        model = verify.INITIAL_MODEL if phase == "initial" else verify.SPOT_MODEL
+        model = verify.INITIAL_MODEL if phase in ("initial", "late") else verify.SPOT_MODEL
         try:
             check = verify.call(verify.build_request(cam, frame, ref, model))
             cmp_, ff = verify.compare(first, check), verify.false_fresh(first, check)
