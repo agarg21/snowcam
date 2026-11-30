@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-11-30T13:15Z (scheduled run)
-updated: 2026-11-30T09:45Z (scheduled run: stream-path cams, Solitude cams, dup health check)
+run: none
+updated: 2026-11-30T13:40Z (scheduled run: redefined-field scoring for off-page resorts)
 
 ## Now
 - 105 resorts monitored (339 cams, 328 usable); 74 published in the feed (11-30 01:25Z); every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -19,6 +19,8 @@ updated: 2026-11-30T09:45Z (scheduled run: stream-path cams, Solitude cams, dup 
   46358068258: +8 fields (Vail snowmaking, Telluride fresh+guns, Okemo/Mount Snow fresh, 4 others).
 - 11-30 (d247c84, faf296c): 9 ipcamlive stream-path cams retired (5 dead 404, 4 duplicates of alias cams read twice);
   5 live Solitude streams added (profiles at first daylight); health flags duplicate streams (`dup:<cam>`).
+- 11-30 (7bcce9e): resorts off the pages score snow_cover on v0.7 reads only (bar unchanged, 2+ days); cover cam blocks
+  re-judge on v0.7 checks after 10. Recurring 7-day avg $2.32; at $3.35/day it passes $3.00 on 12-02.
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner

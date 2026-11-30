@@ -1,6 +1,7 @@
 # Snowcam queue (top to bottom; the health issue and data requests come first)
 
 ## S0 Recurring spend under $100/month (owner 11-29)
+11-30 13Z: 7-day window math: if days stay at $3.35, the average passes $3.00 on 12-02 (not 12-04) as 11-23/24 drop out.
 11-30: 11-29 was $7.07 ($3.35 recurring); 7-day recurring avg $2.32 but crosses $3.00 by ~12-04 if days
 stay at $3.35. Re-checks of the 8 resorts taken off the pages cost ~$0.67/day (171 checks); S1 v0.7 targets them.
 Stake reads are slot-bound (61 on 11-29 = 31 cams x 2), so the 110-min snowfall cadence saves little;
@@ -22,6 +23,9 @@ v0.7 shipped 11-30 (4df514f, cover judged on the run surfaces only; lab 77% -> 9
 56% -> 95%). Next: on 12-01 and 12-02 read v0.7 snow_cover agreement in production checks per resort;
 if it holds, these resorts should clear as their re-check windows roll over (~23 checks/day each),
 which also ends ~$0.67/day of re-checks (S0). Fresh snow misses are mostly checker 'unknown' vs read 'none'.
+11-30 13Z (7bcce9e): off-page resorts now score snow_cover only on v0.7+ reads (same 90%/20 bar, 2+ days), and
+cover blocks re-judge on v0.7 checks once a cam has 10, so they can return ~12-02 instead of after the window rolls.
+Re-checks counted 220/day on 11-29 (~$0.86/day). On 12-01/12-02 read per-resort v0.7 cover agreement in the collect log.
 Also (DR2a): 11-30 d247c84: Sunlight's 3 dead stream-path cams retired (its 3 alias cams remain, incl. the
 snow stake); Solitude +5 live page streams (2 stale ones stay, gate-held at no cost); Sierra West Bowl stale on
 YouTube's side. Left: Alyeska no read (roundshot dark/pass), Mount Snow 2 cams + Stevens stake held by
