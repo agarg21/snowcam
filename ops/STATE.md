@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-11-30T05:10Z (scheduled)
 updated: 2026-11-30T01:40Z (scheduled run: prompt v0.7 snow cover)
 
 ## Now
