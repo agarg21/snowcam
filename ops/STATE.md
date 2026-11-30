@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-11-30T05:10Z (scheduled)
-updated: 2026-11-30T01:40Z (scheduled run: prompt v0.7 snow cover)
+run: none
+updated: 2026-11-30T05:35Z (scheduled run: late fields, DR1)
 
 ## Now
 - 105 resorts monitored (333 cams); 74 published in the feed (11-30 01:25Z); every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -15,6 +15,8 @@ updated: 2026-11-30T01:40Z (scheduled run: prompt v0.7 snow cover)
   11-29: $7.07 ($3.35 recurring, $3.72 onboarding); 7-day recurring avg $2.32/day, crosses $3.00 ~12-04 at this rate.
 - Prompt v0.7 (11-30, 4df514f): snow cover judged on the runs only; lab pair agreement 77% -> 94%. Not yet seen
   in production (shipped at night): verify per-resort snow_cover agreement on 12-01.
+- 11-30 (39ad4a2): published resorts gain fields their initial checks pass under current cam blocks; collect
+  46358068258: +8 fields (Vail snowmaking, Telluride fresh+guns, Okemo/Mount Snow fresh, 4 others).
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner

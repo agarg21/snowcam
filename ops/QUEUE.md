@@ -26,9 +26,12 @@ Also (DR2a, family-tripwise wants these before its 105-page launch): Sunlight (n
 read (roundshot dark/pass), Solitude 2 YouTube cams stale 27/41, Mount Snow 2 cams + Stevens stake
 held by visibility: playbooks 4/5.
 
-## S1b DR1 (family-tripwise data request, 11-29)
-Vail new snow and snow guns read "Can't tell" 5 of 5 days: find whether it is the cam angle (no stake,
-no gun in view) or the reader; block or re-crop, or say plainly the field is not visible from Vail's cams.
+## S1b DR1 follow-up: stake fields on published resorts
+11-30 (39ad4a2): DR1 answered. Vail's "Can't tell" was the field list frozen at its first 100 checks, not
+the cam angle; published resorts now gain fields their initial checks pass with current cam blocks (+8
+fields at 8 resorts). Left: Vail fresh snow 89% on 36 (needs 90%); stake_inches at Vail has 10 checks
+(needs 20) and published resorts get no more initial checks, so stake fields can never qualify late.
+Next: let spot checks of an unpublished stake/fresh field count untriaged (full tie-break) toward it.
 
 ## S3 Family facts drafts for resort pages (owner 11-29)
 33 published resorts have no page because the family layer (lift ticket prices with basis and
