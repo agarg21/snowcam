@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-11-30T01:10Z (scheduled run)
 updated: 2026-11-29T21:25Z (scheduled run: DR2b feed location fields)
 
 ## Now
