@@ -21,7 +21,7 @@ from PIL import Image
 
 from .config import Cam
 
-PROMPT_VERSION = "v0.6"  # v0.4 (2026-11-26): 768 px regular reads, prompt cache; v0.5: flat stake_inches + stake_inches_conf; v0.6: shared field definitions with the check
+PROMPT_VERSION = "v0.7"  # v0.7 (2026-11-30): snow cover judged on the runs only; v0.4 (2026-11-26): 768 px regular reads, prompt cache; v0.5: flat stake_inches + stake_inches_conf; v0.6: shared field definitions with the check
 DEFAULT_MODEL = os.environ.get("SNOWCAM_MODEL", "claude-haiku-5-5")
 ESCALATE_MODEL = os.environ.get("SNOWCAM_ESCALATE_MODEL", "claude-sonnet-5-5")
 # Image width sent to the model. Regular reads use 768 px (2026-11-26: same answers as 1092 px in
@@ -44,10 +44,12 @@ FIELDS: dict[str, dict] = {
                             "reference shows less. dusting = a thin coat under 1 in.; light = about 1-3 in.; "
                             "heavy = more than 3 in.")},
     "snow_cover": {"enum": ["full", "mostly", "patchy", "bare", "unknown"],
-                   "help": ("Share of the visible ski slope or trail surface covered by snow (natural or man-made); "
-                            "ignore trees, sky, buildings and parking. full = 90% or more; mostly = 70-90%; "
-                            "patchy = 20-70% with grass, dirt or rock showing; bare = under 20%. "
-                            "unknown if no ski slope is in view.")},
+                   "help": ("Share of the ski runs in view covered by snow (natural or man-made). Judge only the "
+                            "run and trail surfaces themselves, open or not: ignore trees, sky, buildings, parking, "
+                            "roads, and ground in the woods, between runs or beside their edges, even when it is "
+                            "brown. full = 90% or more of the run surface; mostly = 70-90%, small bare spots or thin "
+                            "edges only; patchy = 20-70%, grass, dirt or rock showing in patches across the runs "
+                            "themselves; bare = under 20%. unknown if no ski run is in view.")},
     "surface_look": {"enum": ["corduroy", "packed", "icy_sheen", "slushy", "unknown"],
                      "help": "Groomed lines, packed snow, glare suggesting ice, or wet slush. Use unknown unless clear."},
     "snowmaking": {"enum": ["on", "off", "unknown"],
