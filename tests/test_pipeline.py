@@ -169,7 +169,7 @@ def test_verify_compare_and_publish_gate(tmp_path):
     assert c["fresh_snow"] is False and "visibility" not in c       # low-confidence fields are not judged
     assert c["stake_inches"] == 0.5 and verify.false_fresh(first, check)
     con = sqlite3.connect(tmp_path / "v.db"); con.row_factory = sqlite3.Row
-    verify.ensure(con)
+    con.executescript(store.SCHEMA); verify.ensure(con)
     good = json.dumps({"compare": {"snow_cover": True, "stake_inches": 0.5}, "false_fresh": False})
     for i in range(100):
         con.execute("insert into verifications(reading_id, resort, ts, phase, tiebreak) values (?,?,?,?,?)",
@@ -582,3 +582,37 @@ def test_late_fields_join_after_a_cam_block(tmp_path):
     assert verify.late_fields(con, "v", ["snow_cover"], blocks={}) == []
     assert verify.late_fields(con, "v", ["snow_cover"], blocks={"v-summit": {"snowmaking"}}) == ["snowmaking"]
     assert verify.late_fields(con, "v", ["snow_cover", "snowmaking"], blocks={"v-summit": {"snowmaking"}}) == []
+
+
+def test_redefined_field_scores_only_current_definition_reads_off_the_pages(tmp_path):
+    """S1 (2026-11-30): prompt v0.7 redefined snow_cover (runs only). A resort not on the pages scores it
+    only on v0.7+ reads, at the unchanged bar, over 2+ days; a published resort keeps its full record."""
+    import sqlite3, json
+    from snowcam import store, verify
+    con = sqlite3.connect(tmp_path / "t.db"); con.row_factory = sqlite3.Row
+    con.executescript(store.SCHEMA); verify.ensure(con)
+    n = [0]
+    def add(pv, day, ok):
+        n[0] += 1
+        con.execute("insert into readings(id, frame_id, cam, ts, model, prompt_version, fields, notes, raw) "
+                    "values (?,1,'k-cam','t','m',?,'{}','','{}')", (n[0], pv))
+        con.execute("insert into verifications(reading_id, cam, resort, ts, phase, model, fields, tiebreak, created) "
+                    "values (?,'k-cam','k',?,'initial','m','{}',?,'t')",
+                    (n[0], f"2026-11-{day}T15:00:00+00:00", json.dumps({"compare": {"snow_cover": ok}, "false_fresh": False})))
+    for i in range(40):  # old definition: the readers split on cover (brown ground beside the runs)
+        add("v0.6", 26 + i % 3, i % 2 == 0)
+    assert "snow_cover" not in verify.evaluate(con, "k", blocks={}, current_defs=False)["fields_ok"]
+    for i in range(20):  # v0.7 reads all on one day: not enough spread yet
+        add("v0.7", 30, True)
+    ev = verify.evaluate(con, "k", blocks={})
+    assert ev["detail"]["snow_cover"] == {"n": 20, "agreement": 1.0} and not ev["ready"]
+    add("v0.7", 29, True)  # a second day of current-definition checks
+    assert verify.evaluate(con, "k", blocks={})["ready"]
+    assert not verify.evaluate(con, "k", blocks={}, current_defs=False)["ready"]  # old record alone would keep it off
+    # Published resorts keep the full record (keep given): 41/61 = 67%, below the 85% hold.
+    assert "snow_cover" not in verify.evaluate(con, "k", blocks={}, keep={"snow_cover"})["fields_ok"]
+
+    # Cam blocks: the old record stands until a cam has 10 current-definition checks, then those decide.
+    assert verify.cam_blocks(con) == {}  # 21 v0.7 checks, all agree: judged on those alone
+    con.execute("delete from verifications where reading_id > 45")  # leave 5 v0.7 checks
+    assert verify.cam_blocks(con) == {"k-cam": {"snow_cover"}}  # 25/45 on the old record: still blocked

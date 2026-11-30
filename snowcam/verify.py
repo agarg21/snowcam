@@ -413,13 +413,22 @@ BLOCK_BELOW = 0.70
 
 def cam_blocks(con) -> dict[str, set]:
     per: dict[tuple, list] = {}
+    cur: dict[tuple, list] = {}
     # Initial and spot checks both count, so a cam that starts slipping after the first 100 is caught.
-    for r in con.execute("select cam, tiebreak from verifications where phase in ('initial', 'spot')"):
+    # A redefined field (FIELD_DEFINED) is judged on current-definition checks alone once a cam has
+    # BLOCK_MIN of them; until then the old record stands, so a block never lifts without new evidence.
+    for r in con.execute("select v.cam, v.tiebreak, r.prompt_version pv from verifications v "
+                         "left join readings r on r.id=v.reading_id where v.phase in ('initial', 'spot')"):
+        pv = _pv(r["pv"])
         for f, ok in json.loads(r["tiebreak"] or "{}").get("compare", {}).items():
             if ok is not None and f != "stake_inches":
                 per.setdefault((r["cam"], f), []).append(bool(ok))
+                if f in FIELD_DEFINED and (pv is None or pv >= FIELD_DEFINED[f]):
+                    cur.setdefault((r["cam"], f), []).append(bool(ok))
     out: dict[str, set] = {}
     for (cam, f), xs in per.items():
+        if f in FIELD_DEFINED and len(cur.get((cam, f), [])) >= BLOCK_MIN:
+            xs = cur[(cam, f)]
         if len(xs) >= BLOCK_MIN and sum(xs) / len(xs) < BLOCK_BELOW:
             out.setdefault(cam, set()).add(f)
     return out
@@ -429,26 +438,55 @@ def has_snow(fields) -> bool:
     return bool(SNOW_FIELDS & set(fields))
 
 
-def evaluate(con, resort: str, keep: set | None = None, blocks: dict | None = None) -> dict:
+# When a field's definition changes in the shared reader/checker prompt, checks of reads made under the
+# old definition say nothing about the values now published (2026-11-30, S1: v0.7 judges snow cover on
+# the runs only; Keystone, Schweitzer and Jackson Hole were held off by checks of v0.6 cover reads).
+# A resort that is not on the pages (new, or taken off) scores such a field only on reads made with
+# the current definition, at the unchanged bar, and those checks must span MIN_DAYS days, like a new
+# resort. Published resorts keep their record (dropping it could take a correct field off the pages);
+# spot checks judge them as before.
+FIELD_DEFINED = {"snow_cover": (0, 7)}
+
+
+def _pv(version: str | None) -> tuple | None:
+    """'v0.7' -> (0, 7); None when missing or unparsable (such checks are counted)."""
+    try:
+        return tuple(int(x) for x in (version or "").lstrip("v").split("."))
+    except ValueError:
+        return None
+
+
+def evaluate(con, resort: str, keep: set | None = None, blocks: dict | None = None,
+             current_defs: bool | None = None) -> dict:
     """Pass/fail per field for a resort from its latest initial checks. A field already published
-    (in keep) stays while it holds 85%; a new field needs 90%."""
+    (in keep) stays while it holds 85%; a new field needs 90%. Unless told otherwise, a resort with
+    nothing published scores redefined fields (FIELD_DEFINED) only on current-definition reads."""
     keep = keep or set()
+    current_defs = (not keep) if current_defs is None else current_defs
     blocks = cam_blocks(con) if blocks is None else blocks
     # The latest 100 initial checks; for a resort taken off the pages, only those made since.
     since = window_start(con, resort)
-    rows = con.execute("select cam, ts, fields, tiebreak from verifications v where resort=? and phase='initial' "
-                       "and (? is null or ts > ?) order by id desc limit ?",
+    rows = con.execute("select v.cam, v.ts, v.fields, v.tiebreak, r.prompt_version pv from verifications v "
+                       "left join readings r on r.id=v.reading_id where v.resort=? and v.phase='initial' "
+                       "and (? is null or v.ts > ?) order by v.id desc limit ?",
                        (resort, since, since, SAMPLE_TARGET)).fetchall()
     days = {r["ts"][:10] for r in rows}
     agree: dict[str, list] = {}
     stake: list[float] = []
     falsefresh = 0
+    fdays: dict[str, set] = {}
     for r in rows:
         res = json.loads(r["tiebreak"] or "{}")
         blocked = blocks.get(r["cam"], set())
         for f, ok in res.get("compare", {}).items():
             if f in blocked:
                 continue
+            if current_defs and f in FIELD_DEFINED:
+                pv = _pv(r["pv"])
+                if pv is not None and pv < FIELD_DEFINED[f]:
+                    continue
+                if ok is not None:
+                    fdays.setdefault(f, set()).add(r["ts"][:10])
             if f == "stake_inches":
                 if ok is not None:
                     stake.append(ok)
@@ -461,7 +499,8 @@ def evaluate(con, resort: str, keep: set | None = None, blocks: dict | None = No
         rate = sum(xs) / len(xs)
         detail[f] = {"n": len(xs), "agreement": round(rate, 3)}
         bar = DROP_AGREE if f in keep else PASS_AGREE
-        if len(xs) >= FIELD_MIN and rate >= bar and not (f == "fresh_snow" and falsefresh):
+        spread = f not in fdays or len(fdays[f]) >= MIN_DAYS
+        if len(xs) >= FIELD_MIN and rate >= bar and spread and not (f == "fresh_snow" and falsefresh):
             fields_ok.append(f)
     if stake:
         within1 = sum(d <= 1 for d in stake) / len(stake)
