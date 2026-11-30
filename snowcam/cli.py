@@ -506,6 +506,10 @@ def check_publish(reg, con) -> None:
                             (json.dumps({"unpublished": why}), when, rid))
                 verify.mark_unpublished(con, rid, when)
                 print(f"{rid:16s} UNPUBLISHED: {why}")
+            elif extra := verify.late_fields(con, rid, fields):
+                con.execute("update publish_state set fields=? where resort=?",
+                            (json.dumps(sorted(set(fields) | set(extra))), rid))
+                print(f"{rid:16s} fields + {extra} (initial checks re-scored with current cam blocks)")
             continue
         ev = verify.evaluate(con, rid)
         if ev["ready"]:

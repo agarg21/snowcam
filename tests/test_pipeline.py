@@ -556,3 +556,22 @@ def test_student_report_scores_against_random_sonnet_checks(tmp_path):
     out = student.report(con, days=100000)
     line = next(l for l in out.splitlines() if l.startswith("snow_cover"))
     assert "100%" in line and "33%" in line and "n=3" in line   # student 3/3, Haiku 1/3
+
+
+def test_late_fields_join_after_a_cam_block(tmp_path):
+    import sqlite3, json
+    from snowcam import store, verify
+    con = sqlite3.connect(tmp_path / "t.db"); con.row_factory = sqlite3.Row
+    con.executescript(store.SCHEMA); verify.ensure(con)
+    def add(cam, day, cmp):
+        con.execute("insert into verifications(reading_id, cam, resort, ts, phase, model, fields, tiebreak, created) "
+                    "values (null,?,'v',?,'initial','m','{}',?,'t')", (cam, f"2026-11-{day}T15:00:00+00:00",
+                                                                       json.dumps({"compare": cmp, "false_fresh": False})))
+    for i in range(30):
+        add("v-good", 15 + i % 3, {"snow_cover": True, "snowmaking": True})
+    for i in range(9):  # a summit cam the readers split on for guns: 1/9 agree
+        add("v-summit", 15 + i % 3, {"snowmaking": i == 0})
+    # 31/39 = 79% with the summit cam counted; once it is blocked (<70% on 10+), 30/30
+    assert verify.late_fields(con, "v", ["snow_cover"], blocks={}) == []
+    assert verify.late_fields(con, "v", ["snow_cover"], blocks={"v-summit": {"snowmaking"}}) == ["snowmaking"]
+    assert verify.late_fields(con, "v", ["snow_cover", "snowmaking"], blocks={"v-summit": {"snowmaking"}}) == []

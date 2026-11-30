@@ -476,6 +476,16 @@ def evaluate(con, resort: str, keep: set | None = None, blocks: dict | None = No
             "agreement": round(sum(allv) / len(allv), 3) if allv else None, "detail": detail, "ready": ready}
 
 
+def late_fields(con, resort: str, fields: list | set, blocks: dict | None = None) -> list[str]:
+    """Fields a published resort has earned since its field list was set (2026-11-30, family-tripwise
+    DR1): the same initial checks re-scored with today's cam blocks, at the unchanged new-field bar
+    (90% on 20+ checks, no false fresh snow). Before this, a field that missed while a bad cam still
+    counted (Vail snowmaking 68% -> 98% once Eagle's Nest was blocked) stayed off for good."""
+    have = set(fields or [])
+    ev = evaluate(con, resort, keep=have, blocks=blocks)
+    return sorted(set(ev["fields_ok"]) - have)
+
+
 def spot_ok(con, resort: str, fields: list[str]) -> tuple[bool, str]:
     """Keep publishing? Last 50 spot checks per published field, after tie-breaks."""
     rows = con.execute("select cam, tiebreak from verifications where resort=? and phase='spot' order by id desc limit ?",
