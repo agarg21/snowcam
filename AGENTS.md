@@ -23,6 +23,8 @@ Tripwise's operator builds and maintains the **pages**. A scheduled task runs th
 5. **Verify** before pushing: `python -m pytest -q`; for pipeline changes, dispatch `collect`
    (`gh api -X POST repos/agarg21/snowcam/actions/workflows/collect.yml/dispatches -f ref=main`)
    or wait for the next pass, and read its log. Never report a result you did not see succeed.
+   Read the public feed with `gh api -H "Accept: application/vnd.github.raw" repos/agarg21/snowcam-feed/contents/conditions.json`
+   (raw.githubusercontent.com can be refused in operator sessions).
 6. **Record**: update `ops/QUEUE.md` and `ops/STATE.md` (≤6 KB), append at most 6 lines to
    `ops/runs/YYYY-MM.md`, answer any data request you acted on, set `run: none`, commit, push
    (fast-forward only).
