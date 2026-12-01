@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-01T13:15Z (scheduled run)
 updated: 2026-12-01T09:40Z (scheduled run: S0b snow-line gate, shadow)
 
 ## Now
