@@ -9,6 +9,14 @@ Lab test on the saved Sonnet stake readings (stakelab, Nov 15-26, train on each 
 days, test on its last 40%): 0 of 14 frames with snow on the board were called clean, and 50 of
 79 confident 0 in. frames were caught. Shadow mode logs the gate next to every Sonnet stake read;
 SKIP stays off until the log shows at least 30 snow-on-board frames and none called clean.
+
+Change gate (12-01, S0b, shadow): the same region is also compared with the frame of this cam's
+previous Sonnet stake read (same day/night). A close match (CHANGE_TAU) means the board has not
+changed, so a later switch could carry the previous value instead of paying for a read. Lab
+(lab/stake_change.py, 808 archived reads, 20 cams, Nov 15-30; first read of each day always read,
+none while snow falls): 30% of reads skippable, 9.2% of those 1 in+ off the new Sonnet value (Sonnet
+itself reads near-identical boards 1 in+ apart 8% of the time), 2 real missed gains of 239. Shadow
+only: the score is logged next to each read; nothing is skipped.
 """
 from __future__ import annotations
 
@@ -26,6 +34,7 @@ MARGIN = 0.02       # per cam: also above every logged snow-on-board frame
 KEEP_REFS = 30
 SKIP = False        # shadow mode; see docstring for the switch-on rule
 MIN_SNOW_SEEN = 30
+CHANGE_TAU = 0.90   # lab 12-01: global score vs the previous read's frame
 
 SCHEMA = """
 create table if not exists stake_refs (id integer primary key, cam text not null, night integer not null,
@@ -33,11 +42,17 @@ create table if not exists stake_refs (id integer primary key, cam text not null
 create table if not exists stake_gate_log (id integer primary key, cam text not null, ts text not null,
   frame_id integer, reading_id integer, score real, tau real, clean integer,
   sonnet_inches real, sonnet_conf real);
+create table if not exists stake_last (cam text not null, night integer not null, ts text not null,
+  vec blob not null, inches real, primary key (cam, night));
 """
 
 
 def ensure(con) -> None:
     con.executescript(SCHEMA)
+    cols = {r[1] for r in con.execute("pragma table_info(stake_gate_log)")}
+    for c in ("change_score", "prev_inches"):
+        if c not in cols:
+            con.execute(f"alter table stake_gate_log add column {c} real")
 
 
 def vec(path: str | Path, roi) -> np.ndarray:
@@ -73,15 +88,26 @@ def record(con, cam: str, ts: str, frame_id, reading_id, path: str, night: bool,
     """Log the gate next to a Sonnet stake read; keep confident 0 in. frames as references."""
     if cam not in ROIS:
         return
+    ensure(con)
     s, tau = score(con, cam, path, night)
     st = fields.get("stake_inches") or {}
     val, conf = st.get("value"), st.get("conf") or 0
-    con.execute("insert into stake_gate_log(cam, ts, frame_id, reading_id, score, tau, clean, sonnet_inches, sonnet_conf) "
-                "values (?,?,?,?,?,?,?,?,?)", (cam, ts, frame_id, reading_id, s, tau,
-                                               None if s is None else int(s >= tau), val, conf))
+    v = vec(path, ROIS[cam])
+    last = con.execute("select vec, inches from stake_last where cam=? and night=?", (cam, int(night))).fetchone()
+    change = float(np.frombuffer(last[0], dtype=np.float32) @ v) if last else None
+    con.execute("insert into stake_gate_log(cam, ts, frame_id, reading_id, score, tau, clean, sonnet_inches, sonnet_conf, "
+                "change_score, prev_inches) values (?,?,?,?,?,?,?,?,?,?,?)",
+                (cam, ts, frame_id, reading_id, s, tau, None if s is None else int(s >= tau), val, conf, change,
+                 last[1] if last else None))
+    try:
+        num = float(val) if val is not None else None
+    except (TypeError, ValueError):
+        num = None
+    con.execute("insert or replace into stake_last(cam, night, ts, vec, inches) values (?,?,?,?,?)",
+                (cam, int(night), ts, v.tobytes(), num))
     if conf >= 0.6 and val is not None and float(val) == 0:
         con.execute("insert into stake_refs(cam, night, ts, vec) values (?,?,?,?)",
-                    (cam, int(night), ts, vec(path, ROIS[cam]).tobytes()))
+                    (cam, int(night), ts, v.tobytes()))
         con.execute("delete from stake_refs where cam=? and night=? and id not in (select id from stake_refs "
                     "where cam=? and night=? order by id desc limit ?)", (cam, int(night), cam, int(night), KEEP_REFS))
 
@@ -103,4 +129,16 @@ def report(con) -> str:
     ready = tot[4] >= MIN_SNOW_SEEN and tot[3] == 0
     lines.append(f"skip switch: {'ready to turn on' if ready else 'stay in shadow'} "
                  f"(needs {MIN_SNOW_SEEN}+ snow-on-board frames, none called clean; SKIP={SKIP})")
+    rows = con.execute("select change_score, prev_inches, sonnet_inches from stake_gate_log "
+                       "where change_score is not null and prev_inches is not null").fetchall()
+    same = [r for r in rows if r[0] >= CHANGE_TAU]
+    def num(x):
+        try:
+            return float(x)
+        except (TypeError, ValueError):
+            return None
+    off = [r for r in same if num(r[2]) is not None and abs(num(r[2]) - r[1]) >= 1]
+    gain = [r for r in off if num(r[2]) > r[1]]
+    lines.append(f"change gate (shadow, tau {CHANGE_TAU}): {len(same)}/{len(rows)} reads matched the previous read's board; "
+                 f"{len(off)} of those 1 in+ off ({len(gain)} gains)")
     return "\n".join(lines)

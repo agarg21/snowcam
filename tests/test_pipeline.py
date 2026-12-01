@@ -436,6 +436,13 @@ def test_stake_gate_shadow(tmp_path):
     assert con.execute("select clean from stake_gate_log where ts='t9'").fetchone()[0] == 0
     assert con.execute("select count(*) from stake_refs").fetchone()[0] == 3  # snow frames never become references
     assert stakegate.SKIP is False
+    # change gate (shadow): the score against the previous read's board is logged with its value
+    stakegate.record(con, cam, "t10", 10, 10, board(120, 10), False, {"stake_inches": {"value": "5", "conf": 0.8}})
+    ch, prev = con.execute("select change_score, prev_inches from stake_gate_log where ts='t10'").fetchone()
+    assert ch >= stakegate.CHANGE_TAU and prev == 5
+    stakegate.record(con, cam, "t11", 11, 11, board(0, 11), False, {"stake_inches": {"value": 0, "conf": 0.9}})
+    assert con.execute("select change_score from stake_gate_log where ts='t11'").fetchone()[0] < stakegate.CHANGE_TAU
+    assert "change gate (shadow" in stakegate.report(con)
 
 
 def test_spot_triage_only_tiebreaks_confident_published_contradictions():
