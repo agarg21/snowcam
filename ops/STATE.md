@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-01T21:10Z (scheduled)
 updated: 2026-12-01T17:30Z (scheduled run: data branch db over 100 MB, now gzipped)
 
 ## Now
