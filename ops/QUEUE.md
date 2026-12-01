@@ -35,6 +35,11 @@ finds frozen YouTube cams and diffs the resort page. Scan 11-30: Boyne (2 stale,
 Solitude (2 stale, 2 new), Sugarbush (dr2py9l3md8 off its page but still reads; 10 new IDs) — new IDs are new views (adds
 read cost): consider only within S0. Sierra's page lists no IDs in HTML (script players).
 
+12-01 01Z: v0.7 production 11-30: cover 84% overall; Keystone 1/8, Schweitzer 2/9, Deer Valley 1/9, Sunlight 0/5, Killington
+22/23, Copper 7/7, Crested Butte 6/6. Misses = Haiku 'patchy' vs Sonnet 'mostly' on thin new snow over grass. v0.8 (c0c912d)
+defines stubble through white as thin cover; lab 86% -> 91%, hard 62% -> 76%. Next: 12-01 daytime, per-resort v0.8 cover
+agreement (readings.prompt_version='v0.8'); cams still under the bar get blocked by the existing re-judge (10+ checks).
+
 ## S1b DR1 follow-up: stake fields on published resorts
 11-30 (39ad4a2): DR1 answered. Vail's "Can't tell" was the field list frozen at its first 100 checks, not
 the cam angle; published resorts now gain fields their initial checks pass with current cam blocks (+8

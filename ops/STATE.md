@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-01T01:10Z (scheduled)
-updated: 2026-11-30T21:35Z (scheduled run: Donner stream moved, yt-scan)
+run: none
+updated: 2026-12-01T01:45Z (scheduled run: prompt v0.8)
 
 ## Now
 - 105 resorts monitored (339 cams, 328 usable); 74 published in the feed (11-30 01:25Z); every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -25,6 +25,11 @@ updated: 2026-11-30T21:35Z (scheduled run: Donner stream moved, yt-scan)
 - 11-30 owner pacing (a844d0e) live: collect 46471096534 skipped 77 calm reads in one pass. 11-30 to 16Z: $2.01 ($1.15 recurring).
 - 11-30 21Z (e30170c): Donner's frozen YouTube cam replaced by the stream its page now embeds (collect 46514528121: PASS,
   profiled, read); `cli yt-scan` (playbook 5c) diffs frozen YouTube cams against resort pages. 11-30 to 21Z: $3.98 ($2.26 recurring).
+- 12-01 01Z (c0c912d): v0.7 in production 11-30 agreed on snow_cover only 84% (462/548); 67/86 misses read patchy vs check
+  mostly (thin new snow over grass: Eldora, Schweitzer, Deer Valley, Keystone, Angel Fire, Afton). Prompt v0.8: stubble poking
+  through a white surface is thin cover. Lab 46551346548 on v0.7 frames ($0.85): cover 86% -> 91% (confident pairs 37 -> 53),
+  hard resorts 62% -> 76%; other fields flat. Shipped; collect 46551700296 green (night, no reads yet). Verify v0.8 cover on 12-01.
+  11-30 spend $5.23 ($2.94 recurring, $2.29 onboarding); 7-day recurring avg $2.49.
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner
