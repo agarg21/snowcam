@@ -15,6 +15,17 @@ fewer reads of cams that rarely change. Target: 7-day recurring average under $2
 for growth. 11-30 owner session shipped calm pacing + stake 180 min + $150 month cap: measure them first. Meter (S2 done 11-29, 547265a): the health line now gives real recurring vs onboarding.
 11-28: $8.32 = $3.34 recurring + $4.99 onboarding; 7-day recurring average $2.16/day and rising.
 
+## S0b Stake reader without Sonnet (owner 12-01: "we should be able to train a model for that")
+Data: 797 Sonnet stake_inches labels on archived full-size stake frames, 20 cams, Nov 15-30
+(53% zero, max 22 in). Lab 12-01 (lab/stake_student.py, frozen CLIP+DINOv2 on the board ROI + 4
+bands, ridge + zero gate): test 11-27+: MAE 0.86 in vs 1.16 for "previous Sonnet read"; test 11-24+:
+0.78 vs 0.72, within 1 in 72% vs 88%. Generic embeddings are not enough. Next: per-cam geometry.
+Widen each ROI to the whole ruler; per horizontal band (8-16), compare with the cam's clean-board
+reference (stakegate.py NCC) to find the snow line; map line height to inches per cam from the
+Sonnet labels (monotone fit). Clean labels first (parse "4", "0.5", drop old garbage, prefer v0.5+).
+Ship as: Sonnet only at the morning slot (daily truth) + when the snow line moves by 1 in or more;
+model value otherwise, labelled as model read. Target: stake Sonnet reads 69/day -> under 15.
+
 ## S1 Unpublished resorts (health #1)
 Killington (visibility 80%), Jackson Hole, Keystone, Schweitzer (snow cover 55-67%), Copper (fresh
 snow 76%), Park City, Stevens Pass, Deer Valley, Crested Butte (no snow field at 85% since 11-17/18).
