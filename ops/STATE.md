@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-01T17:11Z (scheduled run)
 updated: 2026-12-01T13:40Z (scheduled run: health stuck lines show what holds new resorts)
 
 ## Now
