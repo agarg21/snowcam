@@ -31,6 +31,11 @@ matches the previous Sonnet read's board (stakegate.vec, global >= 0.90), mornin
 Band-min scoring was worse (8-12% skips). Now logged in shadow (stake_gate_log.change_score/prev_inches; `cli stake-gate`).
 Switch on (carry value, labelled) once shadow shows 100+ matched reads with gains <= 1%; saves ~$0.25/day. Together with the
 clean-board gate (45/79 zeros caught) maybe ~45% of stake reads. Snow-line regression still needed for the <15/day target.
+12-01 09Z (78ae299): snow line (lab/stake_line.py, snowcam/stakeline.py): ruler texture vs the cam's clean boards, height tracks
+Sonnet (rho >= 0.8) on 7/18 cams but as a value reader loses to previous read (MAE 0.78 vs 0.58 in). As a gate: 46% skips at 6.2%
+off on 11-24+, 15% off in the 11-27 storm week. Replay through record(): line + change gate together 40% of daylight reads, 7.3% off
+(5 gains/479). Now logged in shadow (line_height, stake_line_refs; needs 3 clean daylight boards per cam first). Next: read shadow
+after 2-3 days; a per-cam isotonic value reader only on the 7 cams that track.
 
 ## S1 Unpublished resorts (health #1)
 Killington (visibility 80%), Jackson Hole, Keystone, Schweitzer (snow cover 55-67%), Copper (fresh

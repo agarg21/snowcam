@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-01T09:10Z (scheduled)
-updated: 2026-12-01T05:20Z (scheduled run: S0b stake change gate, shadow)
+run: none
+updated: 2026-12-01T09:40Z (scheduled run: S0b snow-line gate, shadow)
 
 ## Now
 - 105 resorts monitored (339 cams, 328 usable); 74 published in the feed (11-30 01:25Z); every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -32,6 +32,8 @@ updated: 2026-12-01T05:20Z (scheduled run: S0b stake change gate, shadow)
   11-30 spend $5.23 ($2.94 recurring, $2.29 onboarding); 7-day recurring avg $2.49.
 - 12-01 05Z (8e38649): S0b stake change gate in shadow (lab: 30% of stake reads skippable, 9.2% 1 in+ off vs Sonnet's own 8%).
   11-30 reads: Haiku 1874 (11-29: 2492, pacing -25%), Sonnet stake 69 (11-29: 61).
+- 12-01 09Z (78ae299): S0b snow-line gate in shadow; replay: line + change gate keep 40% of daylight stake reads at 7.3% 1 in+ off.
+  Collect 46614716364 green (night). 12-01 to 09Z $0.37. v0.8 cover still unverified (no daytime reads yet).
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner
@@ -39,4 +41,5 @@ updated: 2026-12-01T05:20Z (scheduled run: S0b stake change gate, shadow)
 - S4: the pages side now reads new snow, base depth and open/closed itself (D63). Still move status reads into snowcam? (QUEUE S4)
 
 ## Holds
-- Stake gate (stakegate.py) stays shadow until 30+ snow-on-board frames with none called clean.
+- Stake gate (stakegate.py) stays shadow until 30+ snow-on-board frames with none called clean; change/line gates until 100+
+  matched shadow reads with gains <= 1%.
