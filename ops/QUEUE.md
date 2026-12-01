@@ -69,6 +69,10 @@ Bridger, Greek Peak) gain ~2 checks/day: stake_inches 20/20 in ~1 week. Cannon (
 (snow_cover 0/1, snowmaking 78%) are the only agreement problems. Mt Shasta no_read 11-30 = rain/fog all day (NWS 95%): nothing to fix.
 
 12-01 17Z: v0.8 production cover 87/93 (94%) to 15:17Z, up from 84% on v0.7. Next: watch unpublished resorts clear (feed 79 published at 17:25Z).
+12-01 21Z (4aeba80): per-cam `fresh_snow:low` blocks (reads at conf<0.7 on cams where that band fails the block rule). Unpublished resorts'
+snow fields now (window since taken off): Park City cover 14 v0.7+ at 93%, Crested Butte cover 12 at 100%, Jackson cover 6 at 100% -> likely back
+as v0.7+ cover reaches 20 over 2 days. Fresh snow stays the weak field: Keystone 14 at 64%, Copper 13 at 54%, Sunlight 11 at 64%; misses are
+mostly Sonnet at conf 0.35-0.5 calling dusting/light/unknown vs Haiku none. Next: if they don't clear by 12-03, look at those cams' frames.
 
 ## S1b DR1 follow-up: stake fields on published resorts
 11-30 (39ad4a2): DR1 answered. Vail's "Can't tell" was the field list frozen at its first 100 checks, not

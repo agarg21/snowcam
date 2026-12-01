@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-01T21:10Z (scheduled)
-updated: 2026-12-01T17:30Z (scheduled run: data branch db over 100 MB, now gzipped)
+run: none
+updated: 2026-12-01T21:35Z (scheduled run: per-cam low-confidence fresh_snow blocks)
 
 ## Now
 - 105 resorts monitored (339 cams, 328 usable); 74 published in the feed (11-30 01:25Z); every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -41,6 +41,9 @@ updated: 2026-12-01T17:30Z (scheduled run: data branch db over 100 MB, now gzipp
   .github/scripts/restore-db.sh, which fails loudly; collect never saves after a failed restore; save fails at 90 MB packed. Collect
   46700882789 green, feed 79 published (was 74). Read the db: `git show origin/data:snowcam.db.gz | gunzip > /tmp/s.db`.
 - v0.8 snow_cover (to 15:17Z): 87/93 = 94% vs Sonnet (v0.7 was 84%); misses 4x patchy-vs-mostly; Keystone 0/1, Powderhorn 0/2.
+- 12-01 21Z (4aeba80): Haiku fresh_snow at conf 0.6 agrees 84% vs 98% at 0.7+ (unblocked cams). Cam block rule now also runs on each
+  cam's conf<0.7 band (`fresh_snow:low`, 43 cams): those reads unpublished + unscored; 7 cams regain confident fresh_snow. Global 0.7 floor
+  rejected (sim: A-Basin, Wildcat off). Collect 46746765006 green: Windham +fresh_snow, 79 published. 12-01 to 20Z $3.62 ($2.09 recurring).
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner
