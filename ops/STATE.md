@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-01T13:15Z (scheduled run)
-updated: 2026-12-01T09:40Z (scheduled run: S0b snow-line gate, shadow)
+run: none
+updated: 2026-12-01T13:40Z (scheduled run: health stuck lines show what holds new resorts)
 
 ## Now
 - 105 resorts monitored (339 cams, 328 usable); 74 published in the feed (11-30 01:25Z); every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -34,6 +34,8 @@ updated: 2026-12-01T09:40Z (scheduled run: S0b snow-line gate, shadow)
   11-30 reads: Haiku 1874 (11-29: 2492, pacing -25%), Sonnet stake 69 (11-29: 61).
 - 12-01 09Z (78ae299): S0b snow-line gate in shadow; replay: line + change gate keep 40% of daylight stake reads at 7.3% 1 in+ off.
   Collect 46614716364 green (night). 12-01 to 09Z $0.37. v0.8 cover still unverified (no daytime reads yet).
+- 12-01 13Z: health `stuck:` lines now score never-published resorts live (were "None checks"): 16/17 lack snow-field COUNT, not
+  agreement (Haiku conf < bar on far cams; snow_cover counts v0.7+ only). v0.8 cover: 3 checks so far, judge at 17Z/21Z.
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner

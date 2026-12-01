@@ -40,6 +40,8 @@ def test_stuck_resort_and_no_read_and_dead_cam():
     keys = {f.key for f in found}
     assert "no_read:beta" in keys and "no_read:alpha" not in keys
     assert "stuck:beta" in keys and "stalled:beta" in keys and "stuck:alpha" not in keys
+    stuck = next(f.line for f in found if f.key == "stuck:beta")
+    assert "None" not in stuck and "0 checks" in stuck and "snow_cover 0/20" in stuck
     assert "cam:alpha-2" in keys and "dark 10" in next(f.line for f in found if f.key == "cam:alpha-2")
     assert "Model spend" in spend_line
 

@@ -102,13 +102,27 @@ def resort_findings(reg, con, now: datetime) -> list[Finding]:
                                f"{name}: taken off the pages {str(ps['changed'])[:10]}: {summary['unpublished']}.",
                                FIX["unpublished"]))
         elif age > timedelta(days=STUCK_DAYS):
-            reads, agr = summary.get("reads"), summary.get("agreement")
-            weak = sorted(((k, v.get("agreement")) for k, v in (summary.get("detail") or {}).items()
+            # A resort never published has no publish_state summary: score it live (same evaluate() the
+            # publish step uses), so the line says what holds it back instead of "None checks".
+            ev = summary if summary.get("detail") else verify.evaluate(con, rid)
+            reads, agr = ev.get("reads"), ev.get("agreement")
+            detail = ev.get("detail") or {}
+            weak = sorted(((k, v.get("agreement")) for k, v in detail.items()
                            if isinstance(v, dict) and v.get("agreement") is not None), key=lambda kv: kv[1])[:2]
             weak_s = ", ".join(f"{k} {a:.0%}" for k, a in weak)
+            snow = []  # what the snow fields still lack: count (FIELD_MIN) or agreement (90%)
+            for f in sorted(verify.SNOW_FIELDS):
+                d = detail.get(f) or {}
+                n, a = d.get("n", 0), d.get("agreement", d.get("within_1in"))
+                if f in (ev.get("fields_ok") or []):
+                    snow = None
+                    break
+                snow.append(f"{f} {n}/{verify.FIELD_MIN}" + (f" at {a:.0%}" if a is not None else ""))
+            snow_s = f"; no snow field passes yet ({', '.join(snow)})" if snow else ""
             out.append(Finding(f"stuck:{rid}", "stuck",
                                f"{name}: not published {age.days} days after its first read "
-                               f"({reads} checks, agreement {agr}{'; weakest ' + weak_s if weak_s else ''}).",
+                               f"({reads or 0} checks, agreement {agr if agr is not None else 'n/a'}"
+                               f"{'; weakest ' + weak_s if weak_s else ''}{snow_s}).",
                                FIX["stuck"]))
         since = verify.window_start(con, rid)
         if since:

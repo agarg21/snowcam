@@ -62,6 +62,12 @@ read cost): consider only within S0. Sierra's page lists no IDs in HTML (script 
 defines stubble through white as thin cover; lab 86% -> 91%, hard 62% -> 76%. Next: 12-01 daytime, per-resort v0.8 cover
 agreement (readings.prompt_version='v0.8'); cams still under the bar get blocked by the existing re-judge (10+ checks).
 
+12-01 13Z: 17 new resorts (11-26/28) `stuck:` — health now says why. 16/17 have too few judged snow fields, not low agreement:
+Snowbasin 45 checks but fresh_snow 1/20, snow_cover 0/20 (Haiku conf 0.3-0.5 on its far cam, below the publish conf, so not
+judged); Beech/Smugglers snow_cover passed on v0.6 but only v0.7+ counts. Single-stake resorts (Hood Meadows, Brian Head,
+Bridger, Greek Peak) gain ~2 checks/day: stake_inches 20/20 in ~1 week. Cannon (snow_cover 0/1, precip 38%) and White Pass
+(snow_cover 0/1, snowmaking 78%) are the only agreement problems. Mt Shasta no_read 11-30 = rain/fog all day (NWS 95%): nothing to fix.
+
 ## S1b DR1 follow-up: stake fields on published resorts
 11-30 (39ad4a2): DR1 answered. Vail's "Can't tell" was the field list frozen at its first 100 checks, not
 the cam angle; published resorts now gain fields their initial checks pass with current cam blocks (+8
