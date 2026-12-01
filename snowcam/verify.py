@@ -337,7 +337,7 @@ def pick(con, reg, since_iso: str, rng: random.Random) -> list[tuple]:
             items = spot_stage[rid]
             snowy_short = short & (SNOW_FIELDS | {"stake_new_snow"})
             useful = [(bool(snowy_short & got), it) for it in items
-                      if (got := confident_on(json.loads(it[0]["fields"] or "{}"), short) - blocks.get(it[1].id, set()))]
+                      if (got := usable_on(json.loads(it[0]["fields"] or "{}"), short, blocks.get(it[1].id, set())))]
             hit = max(useful, key=lambda u: u[0])[1] if useful else None
             if hit:
                 out.append((hit[0], hit[1], "late"))
@@ -432,27 +432,61 @@ SNOW_FIELDS = {"snow_cover", "fresh_snow", "stake_inches"}
 # published and not scored. Computed from all checks, for every resort alike (2026-11-25).
 BLOCK_MIN = 10
 BLOCK_BELOW = 0.70
+# The same rule on a cam's low-confidence reads alone (12-01, S1). Haiku's fresh_snow at the minimum
+# publish confidence (0.6) agreed with the Sonnet check 84% on unblocked cams, against 98% at 0.7+;
+# most misses are the checker unable to tell (12-01: 132 of 192 fresh_snow misses since 11-29). A
+# global 0.7 floor would also drop cams whose 0.6 reads agree (Wildcat 98%, Cataloochee 100%), so it is
+# judged per cam: when a cam's reads under LOW_BAND[f] fail the block rule, those reads are dropped
+# (`<field>:low` in the block set; not published, not judged), and the full block is judged on that
+# cam's confident reads once it has BLOCK_MIN of them.
+LOW_BAND = {"fresh_snow": 0.7}
+LOW = ":low"
+
+
+def dropped(blocked: set, f: str, first_field) -> bool:
+    """Is field f of a first read off the pages (and out of the score) for a cam with these blocks?"""
+    if f in blocked:
+        return True
+    if f in LOW_BAND and f + LOW in blocked:
+        conf = (first_field.get("conf") or 0) if isinstance(first_field, dict) else 0
+        return conf < LOW_BAND[f]
+    return False
 
 
 def cam_blocks(con) -> dict[str, set]:
     per: dict[tuple, list] = {}
     cur: dict[tuple, list] = {}
+    high: dict[tuple, list] = {}
     # Initial and spot checks both count, so a cam that starts slipping after the first 100 is caught.
     # A redefined field (FIELD_DEFINED) is judged on current-definition checks alone once a cam has
     # BLOCK_MIN of them; until then the old record stands, so a block never lifts without new evidence.
-    for r in con.execute("select v.cam, v.tiebreak, r.prompt_version pv from verifications v "
+    for r in con.execute("select v.cam, v.tiebreak, r.prompt_version pv, r.fields first from verifications v "
                          "left join readings r on r.id=v.reading_id where v.phase in ('initial', 'spot', 'late')"):
         pv = _pv(r["pv"])
+        first = json.loads(r["first"] or "{}")
         for f, ok in json.loads(r["tiebreak"] or "{}").get("compare", {}).items():
             if ok is not None and f != "stake_inches":
                 per.setdefault((r["cam"], f), []).append(bool(ok))
+                if f in LOW_BAND:
+                    a = first.get(f)
+                    low = ((a.get("conf") or 0) if isinstance(a, dict) else 0) < LOW_BAND[f]
+                    (per.setdefault((r["cam"], f + LOW), []) if low else high.setdefault((r["cam"], f), [])).append(bool(ok))
                 if f in FIELD_DEFINED and (pv is None or pv >= FIELD_DEFINED[f]):
                     cur.setdefault((r["cam"], f), []).append(bool(ok))
+    def fails(xs: list) -> bool:
+        return len(xs) >= BLOCK_MIN and sum(xs) / len(xs) < BLOCK_BELOW
+
     out: dict[str, set] = {}
     for (cam, f), xs in per.items():
+        if f.endswith(LOW):
+            continue
         if f in FIELD_DEFINED and len(cur.get((cam, f), [])) >= BLOCK_MIN:
             xs = cur[(cam, f)]
-        if len(xs) >= BLOCK_MIN and sum(xs) / len(xs) < BLOCK_BELOW:
+        if f in LOW_BAND and fails(per.get((cam, f + LOW), [])):
+            out.setdefault(cam, set()).add(f + LOW)
+            if len(high.get((cam, f), [])) >= BLOCK_MIN:
+                xs = high[(cam, f)]
+        if fails(xs):
             out.setdefault(cam, set()).add(f)
     return out
 
@@ -489,12 +523,12 @@ def evaluate(con, resort: str, keep: set | None = None, blocks: dict | None = No
     blocks = cam_blocks(con) if blocks is None else blocks
     # The latest 100 initial checks; for a resort taken off the pages, only those made since.
     since = window_start(con, resort)
-    rows = con.execute("select v.cam, v.ts, v.fields, v.tiebreak, r.prompt_version pv from verifications v "
+    rows = con.execute("select v.cam, v.ts, v.fields, v.tiebreak, r.prompt_version pv, r.fields first from verifications v "
                        "left join readings r on r.id=v.reading_id where v.resort=? and v.phase='initial' "
                        "and (? is null or v.ts > ?) order by v.id desc limit ?",
                        (resort, since, since, SAMPLE_TARGET)).fetchall()
     if late:  # top-up checks of a published resort's short fields (LATE_*), same model and bar
-        rows += con.execute("select v.cam, v.ts, v.fields, v.tiebreak, r.prompt_version pv from verifications v "
+        rows += con.execute("select v.cam, v.ts, v.fields, v.tiebreak, r.prompt_version pv, r.fields first from verifications v "
                             "left join readings r on r.id=v.reading_id where v.resort=? and v.phase='late' "
                             "and (? is null or v.ts > ?) order by v.id desc", (resort, since, since)).fetchall()
     days = {r["ts"][:10] for r in rows}
@@ -505,8 +539,9 @@ def evaluate(con, resort: str, keep: set | None = None, blocks: dict | None = No
     for r in rows:
         res = json.loads(r["tiebreak"] or "{}")
         blocked = blocks.get(r["cam"], set())
+        first = json.loads(r["first"] or "{}")
         for f, ok in res.get("compare", {}).items():
-            if f in blocked:
+            if dropped(blocked, f, first.get(f)):
                 continue
             if current_defs and f in FIELD_DEFINED:
                 pv = _pv(r["pv"])
@@ -519,7 +554,7 @@ def evaluate(con, resort: str, keep: set | None = None, blocks: dict | None = No
                     stake.append(ok)
             elif ok is not None:
                 agree.setdefault(f, []).append(ok)
-        falsefresh += bool(res.get("false_fresh")) and "fresh_snow" not in blocked
+        falsefresh += bool(res.get("false_fresh")) and not dropped(blocked, "fresh_snow", first.get("fresh_snow"))
     fields_ok = []
     detail = {}
     for f, xs in agree.items():
@@ -583,6 +618,11 @@ def confident_on(first: dict, fields: set) -> set:
     return out
 
 
+def usable_on(first: dict, fields: set, blocked: set) -> set:
+    """confident_on, less what this cam's blocks drop."""
+    return {f for f in confident_on(first, fields) if not dropped(blocked, f, first.get(f))}
+
+
 def late_used_today(con) -> int:
     con.executescript(PENDING)
     day = now_iso()[:10]
@@ -592,17 +632,18 @@ def late_used_today(con) -> int:
 
 def spot_ok(con, resort: str, fields: list[str]) -> tuple[bool, str]:
     """Keep publishing? Last 50 spot checks per published field, after tie-breaks."""
-    rows = con.execute("select cam, tiebreak from verifications where resort=? and phase='spot' order by id desc limit ?",
-                       (resort, DROP_WINDOW)).fetchall()
+    rows = con.execute("select v.cam, v.tiebreak, r.fields first from verifications v left join readings r on r.id=v.reading_id "
+                       "where v.resort=? and v.phase='spot' order by v.id desc limit ?", (resort, DROP_WINDOW)).fetchall()
     blocks = cam_blocks(con)
     per: dict[str, list] = {}
     for r in rows:
         res = json.loads(r["tiebreak"] or "{}")
         blocked = blocks.get(r["cam"], set())
-        if res.get("false_fresh") and "fresh_snow" not in blocked:
+        first = json.loads(r["first"] or "{}")
+        if res.get("false_fresh") and not dropped(blocked, "fresh_snow", first.get("fresh_snow")):
             return False, "false fresh-snow read in a spot check"
         for f, ok in res.get("compare", {}).items():
-            if f in fields and ok is not None and f != "stake_inches" and f not in blocked:
+            if f in fields and ok is not None and f != "stake_inches" and not dropped(blocked, f, first.get(f)):
                 per.setdefault(f, []).append(ok)
     for f, xs in per.items():
         if len(xs) >= 20 and sum(xs) / len(xs) < DROP_AGREE:

@@ -337,7 +337,8 @@ def fuse_all(reg, con, window_min: int = 45) -> list[fusion.ResortState]:
                                  (cam.id, carry_since)).fetchone()
             if rd:
                 f = json.loads(rd["fields"])
-                readings.append((cam.role, {k: v for k, v in f.items() if k not in blocks.get(cam.id, set())}))
+                blocked = blocks.get(cam.id, set())
+                readings.append((cam.role, {k: v for k, v in f.items() if not verify.dropped(blocked, k, v)}))
                 continue
             fr = con.execute("select gate_status, gates from frames where cam=? and ts>=? order by ts desc limit 1",
                              (cam.id, since)).fetchone()

@@ -633,6 +633,41 @@ def test_redefined_field_scores_only_current_definition_reads_off_the_pages(tmp_
     assert verify.cam_blocks(con) == {"k-cam": {"snow_cover"}}  # 25/45 on the old record: still blocked
 
 
+def test_low_confidence_band_blocked_per_cam(tmp_path):
+    """S1 (2026-12-01): a cam whose fresh_snow reads at conf < 0.7 keep failing the block rule loses only
+    those reads (not published, not scored); its full block is then judged on its confident reads.
+    A cam whose 0.6 reads agree keeps them."""
+    import sqlite3, json
+    from snowcam import store, verify
+    con = sqlite3.connect(tmp_path / "t.db"); con.row_factory = sqlite3.Row
+    con.executescript(store.SCHEMA); verify.ensure(con)
+    n = [0]
+    def add(cam, conf, ok, day=15):
+        n[0] += 1
+        first = {"fresh_snow": {"value": "none", "conf": conf}}
+        con.execute("insert into readings(id, frame_id, cam, ts, model, prompt_version, fields, notes, raw) "
+                    "values (?,1,?,'t','m','v0.8',?,'','{}')", (n[0], cam, json.dumps(first)))
+        con.execute("insert into verifications(reading_id, cam, resort, ts, phase, model, fields, tiebreak, created) "
+                    "values (?,?,'r',?,'initial','m','{}',?,'t')",
+                    (n[0], cam, f"2026-11-{day}T15:00:00+00:00", json.dumps({"compare": {"fresh_snow": ok}, "false_fresh": False})))
+    for i in range(12):
+        add("r-far", 0.6, i < 3, 15 + i % 2)       # unsure reads: 25% agree
+        add("r-far", 0.8, True, 15 + i % 2)        # confident reads: all agree
+        add("r-near", 0.6, True, 15 + i % 2)       # unsure but right
+    assert verify.cam_blocks(con) == {"r-far": {"fresh_snow:low"}}  # 15/24 overall would block the field; 12/12 high
+    blocks = verify.cam_blocks(con)
+    assert verify.dropped(blocks["r-far"], "fresh_snow", {"value": "none", "conf": 0.6})
+    assert not verify.dropped(blocks["r-far"], "fresh_snow", {"value": "none", "conf": 0.8})
+    ev = verify.evaluate(con, "r", blocks=blocks)
+    assert ev["detail"]["fresh_snow"] == {"n": 24, "agreement": 1.0} and "fresh_snow" in ev["fields_ok"]
+    # Mostly-wrong low band that dragged the whole cam under 70%: the full block lifts on 10+ confident agreements.
+    for i in range(20):
+        add("r-x", 0.6, False)
+    for i in range(10):
+        add("r-x", 0.9, True)
+    assert verify.cam_blocks(con)["r-x"] == {"fresh_snow:low"}
+
+
 def test_late_checks_top_up_short_fields_only_to_the_sample_size(tmp_path):
     """S1b (2026-11-30): a published resort past its first 100 checks gets batched Sonnet 'late' checks
     on reads confident on a field with under 20 checks; they count toward late_fields at the same bar
