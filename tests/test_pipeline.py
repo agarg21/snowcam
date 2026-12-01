@@ -418,8 +418,8 @@ def test_stake_gate_shadow(tmp_path):
         im = Image.new("L", (640, 360), 90)
         d = ImageDraw.Draw(im)
         d.rectangle([340, 40, 380, 320], fill=235)          # ruler
-        for y in range(60, 320, 20):
-            d.rectangle([350, y, 370, y + 6], fill=20)       # marks
+        for y in range(60, 320, 8):
+            d.rectangle([350, y, 370, y + 3], fill=20)       # marks
         if snow:
             d.rectangle([300, 320 - snow, 430, 340], fill=250)  # snow over the lower ruler
         a = np.clip(np.asarray(im, dtype=np.float32) + rng.normal(0, 4, (360, 640)), 0, 255).astype("uint8")
@@ -443,6 +443,14 @@ def test_stake_gate_shadow(tmp_path):
     stakegate.record(con, cam, "t11", 11, 11, board(0, 11), False, {"stake_inches": {"value": 0, "conf": 0.9}})
     assert con.execute("select change_score from stake_gate_log where ts='t11'").fetchone()[0] < stakegate.CHANGE_TAU
     assert "change gate (shadow" in stakegate.report(con)
+    # line gate (shadow): snow line height against the clean daylight boards, logged with the previous one
+    lh = dict(con.execute("select ts, line_height from stake_gate_log where ts in ('t9','t10','t11')").fetchall())
+    assert lh["t9"] > 0.2 and abs(lh["t10"] - lh["t9"]) < 0.05 and lh["t11"] < 0.05
+    assert con.execute("select prev_line_height from stake_gate_log where ts='t10'").fetchone()[0] == lh["t9"]
+    assert con.execute("select count(*) from stake_line_refs").fetchone()[0] == 4
+    stakegate.record(con, cam, "n1", 12, 12, board(0, 12), True, {"stake_inches": {"value": 0, "conf": 0.9}})
+    assert con.execute("select line_height from stake_gate_log where ts='n1'").fetchone()[0] is None  # night
+    assert "line gate (shadow" in stakegate.report(con)
 
 
 def test_spot_triage_only_tiebreaks_confident_published_contradictions():
