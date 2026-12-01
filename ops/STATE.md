@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-01T17:11Z (scheduled run)
-updated: 2026-12-01T13:40Z (scheduled run: health stuck lines show what holds new resorts)
+run: none
+updated: 2026-12-01T17:30Z (scheduled run: data branch db over 100 MB, now gzipped)
 
 ## Now
 - 105 resorts monitored (339 cams, 328 usable); 74 published in the feed (11-30 01:25Z); every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -36,6 +36,11 @@ updated: 2026-12-01T13:40Z (scheduled run: health stuck lines show what holds ne
   Collect 46614716364 green (night). 12-01 to 09Z $0.37. v0.8 cover still unverified (no daytime reads yet).
 - 12-01 13Z: health `stuck:` lines now score never-published resorts live (were "None checks"): 16/17 lack snow-field COUNT, not
   agreement (Haiku conf < bar on far cams; snow_cover counts v0.7+ only). v0.8 cover: 3 checks so far, judge at 17Z/21Z.
+- 12-01 17Z (672226c): snowcam.db reached 100.4 MB; GitHub rejected the 16:00Z and 16:17Z saves (their reads and ~$0.3-0.5 of
+  calls rows are lost; the 16:27Z feed did publish). Data branch now holds snowcam.db.gz (105 MB -> 14.9 MB); all workflows restore via
+  .github/scripts/restore-db.sh, which fails loudly; collect never saves after a failed restore; save fails at 90 MB packed. Collect
+  46700882789 green, feed 79 published (was 74). Read the db: `git show origin/data:snowcam.db.gz | gunzip > /tmp/s.db`.
+- v0.8 snow_cover (to 15:17Z): 87/93 = 94% vs Sonnet (v0.7 was 84%); misses 4x patchy-vs-mostly; Keystone 0/1, Powderhorn 0/2.
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner

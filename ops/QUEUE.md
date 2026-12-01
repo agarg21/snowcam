@@ -68,6 +68,8 @@ judged); Beech/Smugglers snow_cover passed on v0.6 but only v0.7+ counts. Single
 Bridger, Greek Peak) gain ~2 checks/day: stake_inches 20/20 in ~1 week. Cannon (snow_cover 0/1, precip 38%) and White Pass
 (snow_cover 0/1, snowmaking 78%) are the only agreement problems. Mt Shasta no_read 11-30 = rain/fog all day (NWS 95%): nothing to fix.
 
+12-01 17Z: v0.8 production cover 87/93 (94%) to 15:17Z, up from 84% on v0.7. Next: watch unpublished resorts clear (feed 79 published at 17:25Z).
+
 ## S1b DR1 follow-up: stake fields on published resorts
 11-30 (39ad4a2): DR1 answered. Vail's "Can't tell" was the field list frozen at its first 100 checks, not
 the cam angle; published resorts now gain fields their initial checks pass with current cam blocks (+8
@@ -106,6 +108,10 @@ resorts when sure; Haiku elsewhere). Switch only by the readers rule in AGENTS.m
 Remaining: Sun Valley, Sugar Bowl, Mt Rose, Bolton Valley, Mountain Creek, Mt Baker, and US resorts
 outside the 11-27 list, in search-demand order; stills and unsigned public streams only.
 docs/cam-inventory-2026-11-27/ has the scan tools.
+
+## S8 Database growth
+Raw snowcam.db grows ~7 MB/day (frames.gates JSON 31 of 105 MB). Packed 14.9 MB, so ~2 MB/day: fine for weeks. When packed passes
+~60 MB, slim gates JSON on frames older than 3 days to status + sun_elevation/edges (auto_reference and student-shadow need those).
 
 ## S7 Weekly (Mondays): retrain from archived embeddings; prune dead cams; cost review
 11-30: prune done (d247c84) and health now flags dead/duplicate cams daily. Cost review 11-29 recurring $3.35:
