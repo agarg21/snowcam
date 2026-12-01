@@ -30,7 +30,9 @@ from snowcam.cli import _local_label, _ref
 from snowcam.config import load_registry
 
 FIELDS = ["snow_cover", "fresh_snow", "visibility", "snowmaking", "precip_now"]
-HARD = {"park-city", "stevens-pass", "deer-valley", "crested-butte", "schweitzer", "keystone", "copper"}
+HARD = {"park-city", "stevens-pass", "deer-valley", "crested-butte", "schweitzer", "keystone", "copper",
+        # 12-01: cams where v0.7 production reads said patchy and the check said mostly
+        "eldora", "angel-fire", "afton-alps", "wildcat", "powderhorn", "sunlight", "arapahoe-basin"}
 SCALE = {"fresh_snow": {"dusting": "some", "light": "some", "heavy": "some"},
          "visibility": {"fog": "poor", "whiteout": "poor"}}
 
@@ -48,6 +50,7 @@ def main() -> None:
     ap.add_argument("frames")
     ap.add_argument("--n", type=int, default=100)
     ap.add_argument("--out", default="lab-out")
+    ap.add_argument("--pv", default="", help="only stored reads made with this prompt version (e.g. v0.7)")
     a = ap.parse_args()
     reg = load_registry()
     con = sqlite3.connect(store.DATA / "snowcam.db")
@@ -56,7 +59,8 @@ def main() -> None:
     rows = [r for r in con.execute(
         "select r.id, r.cam, r.ts, r.model, r.fields first, v.fields chk, v.resort from verifications v "
         "join readings r on r.id=v.reading_id join frames f on f.id=r.frame_id "
-        "where v.model='claude-sonnet-5-5' order by v.id desc limit 3000") if True]
+        "where v.model='claude-sonnet-5-5' and (?='' or r.prompt_version=?) order by v.id desc limit 3000",
+        (a.pv, a.pv)) if True]
     paths = {r["id"]: con.execute("select f.path from readings r join frames f on f.id=r.frame_id where r.id=?",
                                   (r["id"],)).fetchone()[0] for r in rows}
     rows = [r for r in rows if key_of(paths[r["id"]]) in idx]

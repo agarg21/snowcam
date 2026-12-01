@@ -9,6 +9,9 @@ on:
       n:
         description: "Checked non-stake reads to sample"
         default: "100"
+      pv:
+        description: "Only stored reads of this prompt version (blank = all)"
+        default: ""
 
 permissions:
   contents: read
@@ -44,7 +47,7 @@ jobs:
             xargs -P 6 -I{} sh -c 'gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/{}/zip" > frames/{}.zip && mkdir -p frames/{} && unzip -q frames/{}.zip -d frames/{} && rm frames/{}.zip'
           find frames -name '*.jpg' | wc -l
       - name: Run the experiment
-        run: python -m lab.prompt_experiment frames --n "${{ inputs.n }}" --out lab-out
+        run: python -m lab.prompt_experiment frames --n "${{ inputs.n }}" --pv "${{ inputs.pv }}" --out lab-out
       - uses: actions/upload-artifact@v4
         with:
           name: lab-prompt-${{ github.run_id }}
