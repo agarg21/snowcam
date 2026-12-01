@@ -25,8 +25,7 @@ jobs:
       - name: Restore database from the data branch
         run: |
           git fetch origin data:data
-          mkdir -p data
-          git show data:snowcam.db > data/snowcam.db
+          bash .github/scripts/restore-db.sh
 
       - uses: actions/setup-python@v5
         with:

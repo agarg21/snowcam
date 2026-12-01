@@ -27,11 +27,12 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Restore database from the data branch
+        id: restore
         run: |
           git fetch origin data:data 2>/dev/null || true
           mkdir -p data
           if git show-ref --quiet refs/heads/data; then
-            git show data:snowcam.db > data/snowcam.db || true
+            bash .github/scripts/restore-db.sh
             git show data:offline_hashes.txt > data/offline_hashes.txt 2>/dev/null || true
             git archive data refs 2>/dev/null | tar -x -C data 2>/dev/null || true
             git archive data last 2>/dev/null | tar -x -C data 2>/dev/null || true
@@ -124,12 +125,17 @@ jobs:
       # Only the database, reference frames and each cam's last read frame go to the data
       # branch (one commit, replaced every run). Raw frames stay in the run artifact above.
       - name: Save database to the data branch
-        if: always()
+        # never after a failed restore: that would push an empty or partial database over the real one
+        if: always() && steps.restore.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           tmp=$(mktemp -d)
-          cp data/snowcam.db "$tmp/"
+          # gzip: the raw database passed GitHub's 100 MB file limit on 12-01 (about 7x smaller packed)
+          gzip -6 -c data/snowcam.db > "$tmp/snowcam.db.gz"
+          size=$(stat -c %s "$tmp/snowcam.db.gz")
+          echo "snowcam.db $(stat -c %s data/snowcam.db) bytes, packed $size"
+          [ "$size" -lt 90000000 ] || { echo "::error::snowcam.db.gz is $size bytes, near GitHub's 100 MB limit"; exit 1; }
           [ -d data/refs ] && cp -r data/refs "$tmp/" || true
           [ -d data/last ] && cp -r data/last "$tmp/" || true
           [ -f data/offline_hashes.txt ] && cp data/offline_hashes.txt "$tmp/" || true

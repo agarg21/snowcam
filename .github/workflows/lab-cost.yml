@@ -34,8 +34,7 @@ jobs:
       - name: Restore database, references and last frames
         run: |
           git fetch origin data:data
-          mkdir -p data
-          git show data:snowcam.db > data/snowcam.db
+          bash .github/scripts/restore-db.sh
           git archive data refs | tar -x -C data || true
           git archive data last | tar -x -C data || true
       - name: Download recent daytime frame artifacts

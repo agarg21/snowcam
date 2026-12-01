@@ -18,6 +18,8 @@ Tripwise's operator builds and maintains the **pages**. A scheduled task runs th
 3. **Health first.** Check the last 6 `collect` runs, feed freshness (`generated_at` under 2 h old
    in US daytime), today's real spend (`calls` table on the `data` branch; never the EST_COST
    estimate), and the health issue. A broken pipeline beats every queue item.
+   The database is gzipped on the `data` branch since 12-01 (it passed GitHub's 100 MB limit):
+   `git fetch origin data && git show origin/data:snowcam.db.gz | gunzip > /tmp/s.db`.
 4. **One piece of work** (about 60 minutes): the first unblocked item in `ops/QUEUE.md`, or an open
    data request. Follow the playbooks and the fix-twice rule in `docs/operations.md`.
 5. **Verify** before pushing: `python -m pytest -q`; for pipeline changes, dispatch `collect`
