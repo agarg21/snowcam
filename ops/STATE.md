@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-01T09:10Z (scheduled)
 updated: 2026-12-01T05:20Z (scheduled run: S0b stake change gate, shadow)
 
 ## Now
