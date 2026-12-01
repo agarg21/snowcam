@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-01T01:10Z (scheduled)
 updated: 2026-11-30T21:35Z (scheduled run: Donner stream moved, yt-scan)
 
 ## Now
