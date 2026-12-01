@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-01T05:10Z (scheduled run)
-updated: 2026-12-01T01:45Z (scheduled run: prompt v0.8)
+run: none
+updated: 2026-12-01T05:20Z (scheduled run: S0b stake change gate, shadow)
 
 ## Now
 - 105 resorts monitored (339 cams, 328 usable); 74 published in the feed (11-30 01:25Z); every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -30,6 +30,8 @@ updated: 2026-12-01T01:45Z (scheduled run: prompt v0.8)
   through a white surface is thin cover. Lab 46551346548 on v0.7 frames ($0.85): cover 86% -> 91% (confident pairs 37 -> 53),
   hard resorts 62% -> 76%; other fields flat. Shipped; collect 46551700296 green (night, no reads yet). Verify v0.8 cover on 12-01.
   11-30 spend $5.23 ($2.94 recurring, $2.29 onboarding); 7-day recurring avg $2.49.
+- 12-01 05Z (8e38649): S0b stake change gate in shadow (lab: 30% of stake reads skippable, 9.2% 1 in+ off vs Sonnet's own 8%).
+  11-30 reads: Haiku 1874 (11-29: 2492, pacing -25%), Sonnet stake 69 (11-29: 61).
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner

@@ -25,6 +25,12 @@ reference (stakegate.py NCC) to find the snow line; map line height to inches pe
 Sonnet labels (monotone fit). Clean labels first (parse "4", "0.5", drop old garbage, prefer v0.5+).
 Ship as: Sonnet only at the morning slot (daily truth) + when the snow line moves by 1 in or more;
 model value otherwise, labelled as model read. Target: stake Sonnet reads 69/day -> under 15.
+12-01 05Z (8e38649): change gate first (lab/stake_change.py on 808 archived reads, 20 cams): skip when the board region
+matches the previous Sonnet read's board (stakegate.vec, global >= 0.90), morning read always, never while snowing:
+30% of reads skippable, 9.2% of skips 1 in+ off (Sonnet itself 8% on near-identical boards), 2 real missed gains of 239.
+Band-min scoring was worse (8-12% skips). Now logged in shadow (stake_gate_log.change_score/prev_inches; `cli stake-gate`).
+Switch on (carry value, labelled) once shadow shows 100+ matched reads with gains <= 1%; saves ~$0.25/day. Together with the
+clean-board gate (45/79 zeros caught) maybe ~45% of stake reads. Snow-line regression still needed for the <15/day target.
 
 ## S1 Unpublished resorts (health #1)
 Killington (visibility 80%), Jackson Hole, Keystone, Schweitzer (snow cover 55-67%), Copper (fresh
