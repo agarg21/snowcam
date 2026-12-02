@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-02T01:09Z (scheduled run)
 updated: 2026-12-01T21:35Z (scheduled run: per-cam low-confidence fresh_snow blocks)
 
 ## Now
