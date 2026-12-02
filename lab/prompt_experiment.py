@@ -32,7 +32,7 @@ from snowcam.config import load_registry
 FIELDS = ["snow_cover", "fresh_snow", "visibility", "snowmaking", "precip_now"]
 HARD = {"park-city", "stevens-pass", "deer-valley", "crested-butte", "schweitzer", "keystone", "copper",
         # 12-01: cams where v0.7 production reads said patchy and the check said mostly
-        "eldora", "angel-fire", "afton-alps", "wildcat", "powderhorn", "sunlight", "arapahoe-basin"}
+        "eldora", "angel-fire", "vail", "afton-alps", "wildcat", "powderhorn", "sunlight", "arapahoe-basin"}
 SCALE = {"fresh_snow": {"dusting": "some", "light": "some", "heavy": "some"},
          "visibility": {"fog": "poor", "whiteout": "poor"}}
 
@@ -104,6 +104,10 @@ def main() -> None:
 
     agg = {k: defaultdict(lambda: [0, 0]) for k in ("old_pair", "new_pair", "first_stable", "check_stable")}
     hard_agg = {k: defaultdict(lambda: [0, 0]) for k in ("old_pair", "new_pair")}
+    # 12-02: cams whose profile describes bare/thin ground (stale since mid-November)
+    import re
+    bare_re = re.compile(r"\b(bare|brown|grass\w*|patch\w*|thin|green|golden|dry)\b", re.I)
+    bare_agg = {k: defaultdict(lambda: [0, 0]) for k in ("old_pair", "new_pair")}
     rows_out, errors = [], 0
     for r, cam, first, check, err in res:
         if err:
@@ -122,6 +126,9 @@ def main() -> None:
                     if r["resort"] in HARD and k in hard_agg:
                         hard_agg[k][f][0] += x == y
                         hard_agg[k][f][1] += 1
+                    if bare_re.search(cam.describe or "") and k in bare_agg:
+                        bare_agg[k][f][0] += x == y
+                        bare_agg[k][f][1] += 1
             # how often each pair gives a usable (confident) answer at all
             for k, (x, y) in (("old_pair", pairs["old_pair"]), ("new_pair", pairs["new_pair"])):
                 agg[k][f + "_both_confident"][1] += 1
@@ -130,7 +137,8 @@ def main() -> None:
                          "new_first": first, "new_check": check})
     fmt = lambda d: {f: f"{v[0]}/{v[1]} ({v[0] / v[1]:.0%})" if v[1] else "-" for f, v in sorted(d.items())}
     summary = {"frames": len(sample), "errors": errors, **{k: fmt(v) for k, v in agg.items()},
-               "hard_resorts": {k: fmt(v) for k, v in hard_agg.items()}}
+               "hard_resorts": {k: fmt(v) for k, v in hard_agg.items()},
+               "bare_described_cams": {k: fmt(v) for k, v in bare_agg.items()}}
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / "results.json").write_text(json.dumps({"summary": summary, "rows": rows_out}, indent=1))

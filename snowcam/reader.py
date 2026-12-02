@@ -136,9 +136,21 @@ def _schema(fields: list[str], stake: bool) -> dict:
     return {"type": "object", "properties": props, "required": list(props.keys())}
 
 
+# 12-02 (S1, Vail off the pages): cam profiles were written in mid-November and 319 of 327 describe the snow,
+# grass and weather of that day ("brown grassy slopes with only patches of snow"). The text sat in every read
+# and check as if current: cams described as bare agreed on snow cover 84% (741 v0.7+ checks) vs 92-95%
+# elsewhere, 103 of 118 misses with Haiku reading lower than the check. The description is kept for layout
+# (where the runs, lifts and stake are) and marked as out of date for conditions, for reader and checker alike.
+def view_note(cam: Cam) -> str:
+    if not cam.describe:
+        return ""
+    return ("Layout (noted when the cam was catalogued; any snow, grass, light or weather it mentions is out "
+            f"of date, so judge those from the current image only): {cam.describe}")
+
+
 def _instructions(cam: Cam, fields: list[str], labels: list[str], burst: int) -> str:
     lines = [
-        f"Cam: {cam.resort_name} - {cam.name} (role: {cam.role}). {cam.describe}",
+        f"Cam: {cam.resort_name} - {cam.name} (role: {cam.role}). {view_note(cam)}",
         "Images above: " + "; ".join(labels) + ".",
     ]
     if burst > 1:

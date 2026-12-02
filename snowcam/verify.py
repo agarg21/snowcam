@@ -106,7 +106,7 @@ def build_request(cam, frame: Image.Image, ref: Image.Image | None, model: str) 
         n += 1
     content += [{"type": "text", "text": f"Image {n} (the image to check):"},
                 {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": reader._b64(frame)}}]
-    lines = [f"Camera at {cam.resort_name}: {cam.describe}", f"Check Image {n}. For each item pick one option:"]
+    lines = [f"Camera at {cam.resort_name}. {reader.view_note(cam)}", f"Check Image {n}. For each item pick one option:"]
     for f in fields:
         lines.append(f"- {f}: {HELP[f]} Options: {', '.join(reader.FIELDS[f]['enum'])}.")
     if cam.role == "stake":
