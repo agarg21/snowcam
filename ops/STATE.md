@@ -1,10 +1,10 @@
 # Snowcam operator state
 
-run: 2026-12-02T09:10Z (scheduled run)
-updated: 2026-12-02T05:25Z (scheduled run: S0c student calm reads)
+run: none
+updated: 2026-12-02T09:35Z (scheduled run: S6 Snowshoe)
 
 ## Now
-- 105 resorts monitored (339 cams, 328 usable); 74 published in the feed (11-30 01:25Z); every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
+- 106 resorts monitored (341 cams, 330 usable); 74 published in the feed (11-30 01:25Z); every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
   (the other published resorts wait for the family facts layer, QUEUE S3).
 - First reader: Haiku 5.5. Student v3 (CLIP + DINOv2, CPU) in shadow. 11-29 report: random checks
   student >= Haiku on every field; storm checks (146) student behind on visibility 78% vs 88% and
@@ -47,6 +47,8 @@ updated: 2026-12-02T05:25Z (scheduled run: S0c student calm reads)
   "student-v3-..."); base/lift/stake cams and snowy resorts stay Haiku; guard turns it off at 3+ pts below Haiku-read agreement
   (7 days). Since 11-28, all-sure frames vs checks: cover 95.0/88.2 (student/Haiku), snowmaking 95.3/93.2, visibility 82.2/79.8,
   precip 97.6/97.7, fresh 89.7/90.0. Collect 46815693763 green (night: no student reads yet). Verify first daytime pass.
+- 12-02 09Z (4cb8c1d): Snowshoe added (2 live streams), feed 106 resorts / 79 published. Mountain Creek cam offline since March; Mt Baker no cams.
+  S0c student reads not yet seen (night). Storm checks 386 (S5 gate 400).
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner

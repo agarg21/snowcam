@@ -132,6 +132,11 @@ resorts when sure; Haiku elsewhere). Switch only by the readers rule in AGENTS.m
 Remaining: Sun Valley, Sugar Bowl, Mt Rose, Bolton Valley, Mountain Creek, Mt Baker, and US resorts
 outside the 11-27 list, in search-demand order; stills and unsigned public streams only.
 docs/cam-inventory-2026-11-27/ has the scan tools.
+12-02 09Z (4cb8c1d): Snowshoe WV added (2 unsigned Wowza streams its own cam pages embed: boathouse base/lift, village trail;
+collect 46849932904 grabbed both, dark gate at night; feed 106 resorts). Mountain Creek NJ: one HDRelay cam
+(b15.hdrelay.com/camera/6927942e2fc3303fedc919cc/snapshot) serves a 2026-03-17 image, player says offline: re-check weekly.
+Mt Baker: no cams on its site. Sun Valley, Sugar Bowl, Mt Rose, Bolton were player-only in the 11-27 scan. Next by demand:
+Big Sky/Steamboat/Sunday River/Loon have no public still or stream (11-27); try Holimont, Ski Butternut, Catamount, Thunder Ridge.
 
 ## S8 Database growth
 Raw snowcam.db grows ~7 MB/day (frames.gates JSON 31 of 105 MB). Packed 14.9 MB, so ~2 MB/day: fine for weeks. When packed passes
