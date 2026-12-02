@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-02T21:10Z (scheduled)
-updated: 2026-12-02T17:45Z (scheduled run: S1 v0.9 profile text layout only)
+run: none
+updated: 2026-12-02T21:45Z (scheduled run: broken checker replies unscored)
 
 ## Now
 - 106 resorts monitored (341 cams, 330 usable); 74 published in the feed (11-30 01:25Z); every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -11,15 +11,7 @@ updated: 2026-12-02T17:45Z (scheduled run: S1 v0.9 profile text layout only)
   falling snow 8/11 vs 11/11. Not ready to switch.
 - Weather: NWS forecast per resort every 3 h; 35 snowy resorts on 11-28; storm checks up to 150/day.
 - Spend history 11-27..11-30 in ops/runs/2026-11.md; 7-day recurring avg $2.56/day on 12-01 (budget $3.00).
-- 12-01 01Z (c0c912d): v0.7 in production 11-30 agreed on snow_cover only 84% (462/548); 67/86 misses read patchy vs check
-  mostly (thin new snow over grass: Eldora, Schweitzer, Deer Valley, Keystone, Angel Fire, Afton). Prompt v0.8: stubble poking
-  through a white surface is thin cover. Lab 46551346548 on v0.7 frames ($0.85): cover 86% -> 91% (confident pairs 37 -> 53),
-  hard resorts 62% -> 76%; other fields flat. Shipped; collect 46551700296 green (night, no reads yet). Verify v0.8 cover on 12-01.
-  11-30 spend $5.23 ($2.94 recurring, $2.29 onboarding); 7-day recurring avg $2.49.
-- 12-01 05Z (8e38649): S0b stake change gate in shadow (lab: 30% of stake reads skippable, 9.2% 1 in+ off vs Sonnet's own 8%).
-  11-30 reads: Haiku 1874 (11-29: 2492, pacing -25%), Sonnet stake 69 (11-29: 61).
-- 12-01 09Z (78ae299): S0b snow-line gate in shadow; replay: line + change gate keep 40% of daylight stake reads at 7.3% 1 in+ off.
-  Collect 46614716364 green (night). 12-01 to 09Z $0.37. v0.8 cover still unverified (no daytime reads yet).
+- 12-01 01-09Z: v0.8 cover prompt (c0c912d); S0b change + snow-line stake gates in shadow (8e38649, 78ae299). Details in ops/runs/2026-12.md.
 - 12-01 13Z: health `stuck:` lines now score never-published resorts live (were "None checks"): 16/17 lack snow-field COUNT, not
   agreement (Haiku conf < bar on far cams; snow_cover counts v0.7+ only). v0.8 cover: 3 checks so far, judge at 17Z/21Z.
 - 12-01 17Z (672226c): snowcam.db reached 100.4 MB; GitHub rejected the 16:00Z and 16:17Z saves (their reads and ~$0.3-0.5 of
@@ -47,6 +39,9 @@ updated: 2026-12-02T17:45Z (scheduled run: S1 v0.9 profile text layout only)
   cam profiles (11-15) describe that day's bare/brown snow and sit in every read and check; bare-described cams agreed on cover 84% (741) vs 92-95%.
   v0.9 marks profile text layout-only. Lab 46932643892 (141 v0.8 frames): cover 86% -> 98%, hard 76% -> 97%, others flat. Labs before this ran
   without profiles (fixed). Collect 46932851069 green, 78 v0.9 reads, vail-ch21 now 'mostly'; feed 79 published (Mt Ashland back, Vail re-checking).
+- 12-02 21Z (4844cae): broken checker replies (tool-call markup as values, 6 checks 11-29..12-02 incl. Killington, Bryce) were scored as
+  misses in every field; now unscored, rescored in collect 46972126015 (green, 81 published: Crested Butte back). v0.9 production cover so far
+  89% (101) vs v0.8 90%: lab 98% not yet seen; misses Haiku patchy 0.6 vs Sonnet mostly 0.5. Re-checks 12-02: 62, 49 score a snow field.
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner

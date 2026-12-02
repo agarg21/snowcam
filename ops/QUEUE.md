@@ -102,6 +102,12 @@ Lab cover 86% -> 98% on v0.8 frames. Next: 12-03/04 read v0.9 production cover a
 whether Vail, Keystone, Copper, Deer Valley, Park City, Crested Butte, Jackson return. If profiles still mislead (e.g. role/stake text), consider
 re-profiling layout-only (Sonnet ~$0.005/cam, one-time).
 
+12-02 21Z (4844cae): broken checker replies ('<parameter name="value">patchy' in every field, 6 checks) no longer count as misses (rescored).
+v0.9 production cover to 20Z: 90/101 (89%), v0.8 90%; by Haiku conf (v0.7-v0.9, unblocked cams) 0.6 band 87% (n 382) vs 0.7+ 99% (n 776).
+Off-page misses are mostly Haiku patchy 0.6 vs Sonnet mostly 0.5 (cover) and Haiku none vs checker unknown 0.5 (fresh). Per-cam `snow_cover:low`
+(as fresh_snow) would fire on no cam yet (schweitzer 2/9). Next 12-03/04: v0.9 cover by conf band; if the 0.6 band stays <90%, lab the cover
+LOW_BAND per cam vs a 0.7 floor (fresh_snow precedent 4aeba80) and count published cover lost.
+
 ## S1b DR1 follow-up: stake fields on published resorts
 11-30 (39ad4a2): DR1 answered. Vail's "Can't tell" was the field list frozen at its first 100 checks, not
 the cam angle; published resorts now gain fields their initial checks pass with current cam blocks (+8
