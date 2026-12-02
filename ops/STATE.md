@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-02T13:12Z (scheduled run)
 updated: 2026-12-02T09:35Z (scheduled run: S6 Snowshoe)
 
 ## Now
