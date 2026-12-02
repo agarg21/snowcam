@@ -21,7 +21,7 @@ from PIL import Image
 
 from .config import Cam
 
-PROMPT_VERSION = "v0.8"  # v0.8 (2026-12-01): thin snow with stubble poking through is thin cover, not patchy; v0.7 (2026-11-30): snow cover judged on the runs only; v0.4 (2026-11-26): 768 px regular reads, prompt cache; v0.5: flat stake_inches + stake_inches_conf; v0.6: shared field definitions with the check
+PROMPT_VERSION = "v0.9"  # v0.9 (2026-12-02): cam profile text marked as layout only, its snow and weather out of date; v0.8 (2026-12-01): thin snow with stubble poking through is thin cover, not patchy; v0.7 (2026-11-30): snow cover judged on the runs only; v0.4 (2026-11-26): 768 px regular reads, prompt cache; v0.5: flat stake_inches + stake_inches_conf; v0.6: shared field definitions with the check
 DEFAULT_MODEL = os.environ.get("SNOWCAM_MODEL", "claude-haiku-5-5")
 ESCALATE_MODEL = os.environ.get("SNOWCAM_ESCALATE_MODEL", "claude-sonnet-5-5")
 # Image width sent to the model. Regular reads use 768 px (2026-11-26: same answers as 1092 px in

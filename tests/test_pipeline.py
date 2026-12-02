@@ -801,3 +801,19 @@ def test_student_read_alone_is_stored_as_a_reading(tmp_path, monkeypatch):
     night = {**row, "gates": json.dumps({"metrics": {"sun_elevation": -20}})}
     assert not cli._student_reads(con, cam, night)
     cli._SOLO_STATE.clear()
+
+
+def test_view_note_marks_profile_conditions_stale():
+    # 12-02 (v0.9): the mid-November profile text stays for layout only, in the read and the check alike.
+    from PIL import Image as _I
+    from snowcam import verify
+    from snowcam.config import Cam
+    cam = Cam(id="c", name="C", feed="x", role="trail", resort_id="r", resort_name="R", lat=0, lon=0, tz="UTC",
+              describe="Brown grassy slopes with patches of snow; a lift at left.")
+    note = reader.view_note(cam)
+    assert "out of date" in note and note.endswith(cam.describe)
+    assert note in reader._instructions(cam, ["snow_cover"], ["current"], 1)
+    req = verify.build_request(cam, _I.new("RGB", (8, 8)), None, verify.INITIAL_MODEL)
+    assert note in req["messages"][0]["content"][-1]["text"]
+    assert reader.view_note(Cam(id="d", name="D", feed="x", role="trail", resort_id="r", resort_name="R",
+                                lat=0, lon=0, tz="UTC")) == ""
