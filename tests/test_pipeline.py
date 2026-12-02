@@ -716,3 +716,73 @@ def test_recheck_picks_only_reads_that_can_score_a_snow_field():
     got = verify.recheck_picks(items, blocks, {("c", "snow_cover")})
     assert [cam.id for _, cam in got] == ["a", "c"]
     assert verify.recheck_picks(items[:3], blocks, set()) == []
+
+
+def test_student_reads_alone_only_when_sure_and_guard_switches_off(tmp_path):
+    import sqlite3, json
+    from snowcam import store, verify, student
+    # stored reading only when the student is sure on every field it reads
+    f = {"snow_cover": {"value": "full", "conf": 0.97}, "fresh_snow": {"value": "none", "conf": 0.8}}
+    assert student.solo_fields(f, {"snow_cover": True, "fresh_snow": True}) == f
+    assert student.solo_fields(f, {"snow_cover": True, "fresh_snow": False}) is None
+    assert student.solo_fields({}, {}) is None
+    # an even share of frames
+    assert 200 < sum(student.solo_pick(i, 0.25) for i in range(1000)) < 300
+    assert not any(student.solo_pick(i, 0.0) for i in range(100))
+    # guard: student-read agreement 3+ points below Haiku-read on the same cams switches it off
+    con = sqlite3.connect(tmp_path / "t.db"); con.row_factory = sqlite3.Row
+    con.executescript(store.SCHEMA); verify.ensure(con)
+    from datetime import datetime, timezone
+    ts = datetime.now(timezone.utc).isoformat()
+
+    def add(i, model, ok):
+        con.execute("insert into readings(id, frame_id, cam, ts, model, prompt_version, fields, notes, raw) values (?,?,?,?,?,?,?,?,?)",
+                    (i, i, "c", ts, model, "v", "{}", "", "{}"))
+        con.execute("insert into verifications(reading_id, cam, resort, ts, phase, model, fields, tiebreak, created) values (?,?,?,?,?,?,?,?,?)",
+                    (i, "c", "r", ts, "initial", "claude-sonnet-5-5", "{}", json.dumps({"compare": {"snow_cover": ok}}), "t"))
+    for i in range(50):
+        add(i, "claude-haiku-5-5", i % 10 != 0)            # Haiku 90%
+    for i in range(50, 50 + student.SOLO_GUARD_MIN):
+        add(i, "student-v3", (i - 50) % 10 > 1)             # student 80%
+    ok, why = student.solo_guard(con)
+    assert not ok and "80.0%" in why and "90.0%" in why
+    con.execute("update verifications set tiebreak=? where reading_id>=50", (json.dumps({"compare": {"snow_cover": True}}),))
+    assert student.solo_guard(con)[0]
+
+
+def test_student_read_alone_is_stored_as_a_reading(tmp_path, monkeypatch):
+    import sqlite3, json
+    from PIL import Image
+    from snowcam import cli, store, student, verify
+    from snowcam.config import Cam
+    con = sqlite3.connect(tmp_path / "t.db"); con.row_factory = sqlite3.Row
+    con.executescript(store.SCHEMA); verify.ensure(con)
+    p = tmp_path / "f.jpg"; Image.new("RGB", (64, 48), "white").save(p)
+    monkeypatch.setattr(store, "DATA", tmp_path)
+    monkeypatch.setattr(student, "EMB_DIR", tmp_path / "emb")
+
+    class Fake:
+        version, backbones = "v3", ["x"]
+        def read_path(self, cam_id, path):
+            return ({"snow_cover": {"value": "full", "conf": 0.95}}, {"snow_cover": sure[0]}, [np.zeros(4)])
+    import numpy as np
+    sure = [True]
+    monkeypatch.setattr(student, "solo_reader", lambda: Fake())
+    monkeypatch.setattr(cli, "_calm", lambda con, rid: True)
+    cli._SOLO_STATE.clear()
+    cam = Cam(id="c", name="C", feed="x", role="trail", resort_id="r", resort_name="R", lat=0, lon=0, tz="UTC")
+    fid = next(i for i in range(100) if student.solo_pick(i))
+    gates = json.dumps({"metrics": {"sun_elevation": 20}})
+    row = {"id": fid, "ts": "2099-01-01T15:00:00+00:00", "path": str(p), "gates": gates}
+    assert cli._student_reads(con, cam, row)
+    r = con.execute("select model, fields from readings").fetchone()
+    assert r["model"] == "student-v3" and json.loads(r["fields"])["snow_cover"]["value"] == "full"
+    assert con.execute("select count(*) from student_preds").fetchone()[0] == 1
+    sure[0] = False   # unsure on a field: Haiku reads it
+    assert not cli._student_reads(con, cam, {**row, "id": fid})
+    base = Cam(id="b", name="B", feed="x", role="base", resort_id="r", resort_name="R", lat=0, lon=0, tz="UTC")
+    sure[0] = True
+    assert not cli._student_reads(con, base, row)   # base cams stay on Haiku
+    night = {**row, "gates": json.dumps({"metrics": {"sun_elevation": -20}})}
+    assert not cli._student_reads(con, cam, night)
+    cli._SOLO_STATE.clear()

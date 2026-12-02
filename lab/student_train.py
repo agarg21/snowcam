@@ -67,7 +67,9 @@ def load(dataset: Path, emb_dir: Path):
         is_sonnet = "sonnet" in (chk.get("model") or "")
         sonnet = chk.get("fields") if is_sonnet and chk.get("phase") == "initial" else None
         rows.append({"i": i, "key": k, "cam": j["cam"], "resort": j["resort"], "day": j["time_local"][:10],
-                     "first": j["teacher"]["fields"], "sonnet": sonnet,
+                     # never learn from the student's own calm reads (S0c, model "student-...")
+                     "first": {} if str(j["teacher"].get("model") or "").startswith("student-") else j["teacher"]["fields"],
+                     "sonnet": sonnet,
                      # any Sonnet answer is a good training label (tie-breaks included)
                      "sonnet_any": chk.get("fields") if is_sonnet else None})
     return E, rows

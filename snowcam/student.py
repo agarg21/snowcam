@@ -108,6 +108,27 @@ class Student:
         return out, sure
 
 
+    def read_path(self, cam_id: str, path) -> tuple[dict, dict, list]:
+        from PIL import Image
+        im = Image.open(path).convert("RGB")
+        if im.width > 640:  # trained on the 640 px archive copies
+            im = im.resize((640, round(im.height * 640 / im.width)), Image.LANCZOS)
+        embs = self.embed(im)
+        fields, sure = self.predict(cam_id, embs)
+        return fields, sure, embs
+
+
+def log_pred(con, s: "Student", reading_id: int, frame_id: int, cam: str, ts: str, fields: dict, sure: dict,
+             embs: list) -> None:
+    """Log the student's answer for a reading and keep its embeddings for the archive."""
+    con.executescript(SCHEMA)
+    EMB_DIR.mkdir(parents=True, exist_ok=True)
+    np.savez(EMB_DIR / f"{reading_id}.npz", backbones=np.array(s.backbones),
+             **{f"enc{i}": e.astype(np.float16) for i, e in enumerate(embs)})
+    con.execute("insert or ignore into student_preds(reading_id, frame_id, cam, ts, version, fields, sure) "
+                "values (?,?,?,?,?,?,?)", (reading_id, frame_id, cam, ts, s.version, json.dumps(fields), json.dumps(sure)))
+
+
 EMB_DIR = ROOT / "data" / "student-emb"  # this pass only (never committed); the archive packs them
 
 
@@ -136,17 +157,8 @@ def shadow(reg, con, since_iso: str) -> int:
         return 0
     s = Student()
     for r in todo:
-        im = Image.open(r["path"]).convert("RGB")
-        if im.width > 640:  # trained on the 640 px archive copies
-            im = im.resize((640, round(im.height * 640 / im.width)), Image.LANCZOS)
-        embs = s.embed(im)
-        fields, sure = s.predict(r["cam"], embs)
-        EMB_DIR.mkdir(parents=True, exist_ok=True)
-        np.savez(EMB_DIR / f"{r['id']}.npz", backbones=np.array(s.backbones),
-                 **{f"enc{i}": e.astype(np.float16) for i, e in enumerate(embs)})
-        con.execute("insert or ignore into student_preds(reading_id, frame_id, cam, ts, version, fields, sure) "
-                    "values (?,?,?,?,?,?,?)", (r["id"], r["frame_id"], r["cam"], r["ts"], s.version,
-                                               json.dumps(fields), json.dumps(sure)))
+        fields, sure, embs = s.read_path(r["cam"], r["path"])
+        log_pred(con, s, r["id"], r["frame_id"], r["cam"], r["ts"], fields, sure, embs)
     con.commit()
     print(f"student {s.version}: read {len(todo)} frames in shadow mode")
     return len(todo)
@@ -178,7 +190,7 @@ def report(con, days: int = 14) -> str:
         rows = con.execute(
             "select p.fields sf, p.sure, r.fields ff, v.fields vf from student_preds p join readings r on r.id=p.reading_id "
             "join verifications v on v.reading_id=p.reading_id where v.phase=? and v.model like 'claude-sonnet%' "
-            "and p.ts >= datetime('now', ?)", (phase, f"-{days} days")).fetchall()
+            "and r.model not like 'student-%' and p.ts >= datetime('now', ?)", (phase, f"-{days} days")).fetchall()
         if not rows and phase != "initial":
             continue
         lines += [f"student vs Haiku against {what}, last {days} days ({len(rows)} checked frames)",
@@ -202,4 +214,86 @@ def report(con, days: int = 14) -> str:
             if n:
                 snow = f"{s_pos}/{pos} / {h_pos}/{pos}" if f in ("fresh_snow", "precip_now") else ""
                 lines.append(f"{f:12s}  {s_ok / n:6.0%}   {h_ok / n:6.0%}    | {g_ok}/{g_n} ({g_n / n:.0%})  n={n} | {snow}")
+    allowed, why = solo_guard(con)
+    lines.append(f"calm reads by the student alone (S0c): {'on' if allowed else 'OFF'}; {why}")
     return "\n".join(lines)
+
+
+# --- Student reads alone at calm resorts (owner session 12-02, queue S0c) ---------------------------
+# A trail or summit cam at a resort whose NWS forecast is known and not snowy is read by the student
+# instead of Haiku when the student is sure on every field it reads. Those cams publish only student
+# fields (fresh snow, cover, visibility, snowmaking, precipitation; lifts, busyness and lift lines come
+# from base cams, which Haiku keeps reading). Random and spot checks sample student reads like any
+# other, so the D49 bar still guards every published field. Rolled out on SOLO_SHARE of eligible
+# frames; switched off automatically when student reads agree with the random checks 3+ points less
+# than Haiku reads of the same cam roles over 7 days.
+import os
+
+SOLO_ROLES = {"trail", "summit"}
+SOLO_SHARE = float(os.environ.get("SNOWCAM_STUDENT_SHARE", "0.25"))  # 12-02: 25% for 2 days, then 1.0
+SOLO_MODEL_PREFIX = "student-"
+SOLO_GUARD_DAYS = 7
+SOLO_GUARD_MIN = 40      # judged field checks on student reads before the guard can switch it off
+SOLO_GUARD_DROP = 0.03   # 3 points below Haiku's agreement
+
+
+def solo_pick(frame_id: int, share: float = SOLO_SHARE) -> bool:
+    """Deterministic share of frames (spread evenly by frame id)."""
+    return (frame_id * 2654435761 % 1000) < share * 1000
+
+
+def solo_agreement(con, days: int = SOLO_GUARD_DAYS) -> dict:
+    """Agreement of random (initial) and spot Sonnet checks with trail/summit first reads, by reader:
+    {"student": (agree, n), "haiku": (agree, n)}, counted per judged field."""
+    out = {"student": [0, 0], "haiku": [0, 0]}
+    try:
+        rows = con.execute(
+            "select r.model, v.tiebreak from verifications v join readings r on r.id=v.reading_id "
+            "where v.phase in ('initial','spot') and v.model like 'claude-sonnet%' and v.ts >= datetime('now', ?) "
+            "and r.cam in (select cam from readings where model like 'student-%' "
+            "              and ts >= datetime('now', ?) group by cam)",
+            (f"-{days} days", f"-{days} days")).fetchall()
+    except Exception:
+        return {k: tuple(v) for k, v in out.items()}
+    for model, tb in rows:
+        k = "student" if (model or "").startswith(SOLO_MODEL_PREFIX) else "haiku" if "haiku" in (model or "") else None
+        if k is None:
+            continue
+        for f, ok in (json.loads(tb or "{}").get("compare") or {}).items():
+            if isinstance(ok, bool):
+                out[k][0] += ok
+                out[k][1] += 1
+    return {k: tuple(v) for k, v in out.items()}
+
+
+def solo_guard(con) -> tuple[bool, str]:
+    """(allowed, why). Off when student reads trail Haiku reads of the same cams by 3+ points."""
+    (sa, sn), (ha, hn) = (solo_agreement(con)[k] for k in ("student", "haiku"))
+    if sn < SOLO_GUARD_MIN or not hn:
+        return True, f"student reads checked {sn} fields in {SOLO_GUARD_DAYS} days (guard from {SOLO_GUARD_MIN})"
+    s, h = sa / sn, ha / hn
+    why = f"student-read agreement {s:.1%} ({sn}) vs Haiku-read {h:.1%} ({hn}), same cams, {SOLO_GUARD_DAYS} days"
+    return (s >= h - SOLO_GUARD_DROP), why
+
+
+_SOLO: list = []
+
+
+def solo_reader():
+    """The loaded Student, or None when the model file or its packages are missing (Haiku reads)."""
+    if not _SOLO:
+        s = None
+        if MODEL.exists() and SOLO_SHARE > 0:
+            try:
+                s = Student()
+            except Exception as e:  # missing torch/open_clip/timm or a bad file: Haiku reads everything
+                print(f"student: not loaded for calm reads ({type(e).__name__}: {str(e)[:120]})")
+        _SOLO.append(s)
+    return _SOLO[0]
+
+
+def solo_fields(fields: dict, sure: dict) -> dict | None:
+    """The reading to store when the student is sure on every field it reads, else None."""
+    if not fields or not all(sure.get(f) for f in fields):
+        return None
+    return {f: {"value": v["value"], "conf": v["conf"]} for f, v in fields.items()}

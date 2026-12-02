@@ -204,6 +204,46 @@ def _burst_paths(path: Path) -> list[Path]:
     return [path] + sorted(path.parent.glob(path.stem + "_b*.jpg"))
 
 
+_SOLO_STATE: dict = {}
+
+
+def _student_reads(con, cam, row) -> bool:
+    """S0c: at a calm resort, a trail or summit cam's daylight frame may be read by the student alone
+    (no model call) when it is sure on every field it reads. True when it stored the reading."""
+    from . import student
+    if cam.role not in student.SOLO_ROLES or not student.solo_pick(row["id"]) or not _calm(con, cam.resort_id):
+        return False
+    sun = ((json.loads(row["gates"] or "{}") or {}).get("metrics", {}) or {}).get("sun_elevation")
+    if (sun if sun is not None else -90) < -6 or not row["path"] or not Path(row["path"]).exists():
+        return False
+    if "ok" not in _SOLO_STATE:
+        s = student.solo_reader()
+        ok, why = student.solo_guard(con) if s is not None else (False, "")
+        _SOLO_STATE.update(ok=ok, s=s, tried=0, share=student.SOLO_SHARE,
+                           why=(why if ok else f"OFF: {why}") if s is not None else "")
+    if not _SOLO_STATE["ok"]:
+        return False
+    s = _SOLO_STATE["s"]
+    _SOLO_STATE["tried"] += 1
+    try:
+        fields, sure, embs = s.read_path(cam.id, row["path"])
+    except Exception as e:  # a bad frame or model error: Haiku reads it
+        print(f"{cam.id:22s} student error {type(e).__name__}: {str(e)[:120]}")
+        return False
+    out = student.solo_fields(fields, sure)
+    if out is None:
+        return False
+    rid = store.insert_reading(con, row["id"], cam.id, row["ts"], f"student-{s.version}", f"student-{s.version}",
+                               out, "student read alone (calm resort)", {})
+    student.log_pred(con, s, rid, row["id"], cam.id, row["ts"], fields, sure, embs)
+    con.commit()
+    last = store.DATA / "last" / f"{cam.id}.jpg"
+    last.parent.mkdir(parents=True, exist_ok=True)
+    Image.open(row["path"]).convert("RGB").save(last, format="JPEG", quality=85)
+    print(f"{cam.id:22s} student " + ", ".join(f"{k}={v['value']}({v['conf']})" for k, v in out.items()))
+    return True
+
+
 def read_pending(reg, con, dry_run: bool, samples: int, since_hours: float, limit: int | None) -> None:
     global _REG
     _REG = reg
@@ -230,6 +270,7 @@ def read_pending(reg, con, dry_run: bool, samples: int, since_hours: float, limi
     jobs = []
     skipped: dict[str, int] = {}
     saved = 0.0
+    solo = 0
     for row in rows:
         try:
             cam = reg.cam(row["cam"])
@@ -252,6 +293,9 @@ def read_pending(reg, con, dry_run: bool, samples: int, since_hours: float, limi
                         (row["ts"], cam.id, row["id"], why, model, EST_COST.get(model, 0.0006), detail))
             skipped[why] = skipped.get(why, 0) + 1
             saved += EST_COST.get(model, 0.0006)
+            continue
+        if not dry_run and _student_reads(con, cam, row):
+            solo += 1
             continue
         cur = [Image.open(p).convert("RGB") for p in _burst_paths(Path(row["path"]))]
         prev_t = None
@@ -277,6 +321,9 @@ def read_pending(reg, con, dry_run: bool, samples: int, since_hours: float, limi
     print(f"skips: {sum(skipped.values())} model calls saved this pass "
           f"({', '.join(f'{k} {v}' for k, v in sorted(skipped.items())) or 'none'}), about ${saved:.3f}; "
           f"{len(jobs)} to read; gates already held back {gate_held} frames (dark, fog, frozen, moved)")
+    if _SOLO_STATE.get("why"):
+        print(f"student calm reads: {solo} this pass ({_SOLO_STATE['tried']} tried, share {_SOLO_STATE['share']:.0%}); "
+              f"{_SOLO_STATE['why']}")
     con.commit()
 
     def run(job):
