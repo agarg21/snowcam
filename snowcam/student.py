@@ -292,8 +292,29 @@ def solo_reader():
     return _SOLO[0]
 
 
+# The student predicts on the public scales (SCALE values), the readers on the finer prompt scales.
+# A solo reading must use values the rest of the pipeline knows (12-02 13Z: the first five solo reads
+# stored "thin"/"good" cover, which fusion's verdict did not recognise). Cover stays on its public
+# grade (fusion and the check map both scales to it); a value with several reader equivalents
+# (new snow "some", visibility "poor", precipitation "wet") cannot be stored, so Haiku reads that frame.
+SOLO_VALUE = {
+    "snow_cover": {"good": "good", "thin": "thin"},
+    "fresh_snow": {"none": "none"},
+    "visibility": {"clear": "clear", "hazy": "hazy"},
+    "snowmaking": {"on": "on", "off": "off"},
+    "precip_now": {"none": "none", "snow": "snow"},
+}
+
+
 def solo_fields(fields: dict, sure: dict) -> dict | None:
-    """The reading to store when the student is sure on every field it reads, else None."""
+    """The reading to store when the student is sure on every field it reads and every value has
+    one reader-scale equivalent, else None (Haiku reads the frame)."""
     if not fields or not all(sure.get(f) for f in fields):
         return None
-    return {f: {"value": v["value"], "conf": v["conf"]} for f, v in fields.items()}
+    out = {}
+    for f, v in fields.items():
+        val = SOLO_VALUE.get(f, {}).get(v.get("value"))
+        if val is None:
+            return None
+        out[f] = {"value": val, "conf": v["conf"]}
+    return out

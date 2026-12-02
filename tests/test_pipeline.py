@@ -722,10 +722,25 @@ def test_student_reads_alone_only_when_sure_and_guard_switches_off(tmp_path):
     import sqlite3, json
     from snowcam import store, verify, student
     # stored reading only when the student is sure on every field it reads
-    f = {"snow_cover": {"value": "full", "conf": 0.97}, "fresh_snow": {"value": "none", "conf": 0.8}}
+    f = {"snow_cover": {"value": "thin", "conf": 0.97}, "fresh_snow": {"value": "none", "conf": 0.8}}
     assert student.solo_fields(f, {"snow_cover": True, "fresh_snow": True}) == f
     assert student.solo_fields(f, {"snow_cover": True, "fresh_snow": False}) is None
     assert student.solo_fields({}, {}) is None
+    # values with several reader-scale equivalents are not stored: Haiku reads the frame
+    for fld, v in (("fresh_snow", "some"), ("visibility", "poor"), ("precip_now", "wet")):
+        assert student.solo_fields({**f, fld: {"value": v, "conf": 0.99}}, {"snow_cover": True, "fresh_snow": True, fld: True}) is None
+    # every value the student can predict is either stored as a known value or refused
+    for fld, scale in student.SCALE.items():
+        for v in set(scale.values()):
+            out = student.solo_fields({fld: {"value": v, "conf": 0.9}}, {fld: True})
+            assert out is None or out[fld]["value"] in set(scale) | set(scale.values())
+    # fusion and the check treat a graded cover read like the reader's fine one
+    from snowcam import fusion
+    st = fusion.fuse("R", [("trail", {"snow_cover": {"value": "thin", "conf": 0.97}}),
+                           ("summit", {"snow_cover": {"value": "patchy", "conf": 0.8}}),
+                           ("base", {"snow_cover": {"value": "full", "conf": 0.7}})], [])
+    assert st.fused["snow_cover"] == "thin" and st.verdict == "Thin cover" and "thin cover" in st.line
+    assert verify.compare({"snow_cover": {"value": "thin", "conf": 0.97}}, {"snow_cover": {"value": "bare", "conf": 0.8}}) == {"snow_cover": True}
     # an even share of frames
     assert 200 < sum(student.solo_pick(i, 0.25) for i in range(1000)) < 300
     assert not any(student.solo_pick(i, 0.0) for i in range(100))
@@ -764,7 +779,7 @@ def test_student_read_alone_is_stored_as_a_reading(tmp_path, monkeypatch):
     class Fake:
         version, backbones = "v3", ["x"]
         def read_path(self, cam_id, path):
-            return ({"snow_cover": {"value": "full", "conf": 0.95}}, {"snow_cover": sure[0]}, [np.zeros(4)])
+            return ({"snow_cover": {"value": "good", "conf": 0.95}}, {"snow_cover": sure[0]}, [np.zeros(4)])
     import numpy as np
     sure = [True]
     monkeypatch.setattr(student, "solo_reader", lambda: Fake())
@@ -776,7 +791,7 @@ def test_student_read_alone_is_stored_as_a_reading(tmp_path, monkeypatch):
     row = {"id": fid, "ts": "2099-01-01T15:00:00+00:00", "path": str(p), "gates": gates}
     assert cli._student_reads(con, cam, row)
     r = con.execute("select model, fields from readings").fetchone()
-    assert r["model"] == "student-v3" and json.loads(r["fields"])["snow_cover"]["value"] == "full"
+    assert r["model"] == "student-v3" and json.loads(r["fields"])["snow_cover"]["value"] == "good"
     assert con.execute("select count(*) from student_preds").fetchone()[0] == 1
     sure[0] = False   # unsure on a field: Haiku reads it
     assert not cli._student_reads(con, cam, {**row, "id": fid})

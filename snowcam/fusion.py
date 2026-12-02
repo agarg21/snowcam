@@ -13,7 +13,8 @@ SNOW_RANK = {"none": 0, "dusting": 1, "light": 2, "heavy": 3}
 BUSY_RANK = {"empty": 0, "light": 1, "normal": 2, "busy": 3, "packed": 4}
 # Public scales (also what the D49 check compares): cover in two grades, busyness in three.
 # Patchy and bare were split by the two readers too often to publish apart (D49, 2026-11-16).
-COVER = {"full": "good", "mostly": "good", "patchy": "thin", "bare": "thin"}
+COVER = {"full": "good", "mostly": "good", "patchy": "thin", "bare": "thin",
+         "good": "good", "thin": "thin"}  # student solo reads (S0c) store the public grade itself
 BUSY3 = {"empty": "quiet", "light": "quiet", "normal": "normal", "busy": "busy", "packed": "busy"}
 FUSED_FIELDS = ["fresh_snow", "stake_new_snow", "snow_cover", "visibility", "snowmaking",
                 "lifts_moving", "base_busyness", "lift_line", "precip_now"]
@@ -48,18 +49,20 @@ def fuse(resort_name: str, readings: list[tuple[str, dict]], no_read_reasons: li
 
     conf: dict[str, float] = {}
 
-    def best(field: str, roles: list[str], rank: dict | None = None):
-        vals = [v for r in roles for f in by_role.get(r, []) if (v := _val(f, field)) is not None]
+    def best(field: str, roles: list[str], rank: dict | None = None, scale: dict | None = None):
+        # scale: vote on the public grade, so a fine read ("patchy") and a graded one ("thin") agree
+        val = (lambda f: scale.get(_val(f, field), _val(f, field))) if scale else (lambda f: _val(f, field))
+        vals = [v for r in roles for f in by_role.get(r, []) if (v := val(f)) is not None]
         if not vals:
             return None
         v = max(vals, key=lambda v: rank.get(v, -1)) if rank else max(set(vals), key=vals.count)
-        conf[field] = max(f[field]["conf"] for r in roles for f in by_role.get(r, []) if _val(f, field) == v)
+        conf[field] = max(f[field]["conf"] for r in roles for f in by_role.get(r, []) if val(f) == v)
         return v
 
     fused = {
         "fresh_snow": best("fresh_snow", ["summit", "trail", "base"], SNOW_RANK),
         "stake_new_snow": best("stake_new_snow", ["stake"], SNOW_RANK),
-        "snow_cover": best("snow_cover", ["trail", "summit", "base"]),
+        "snow_cover": best("snow_cover", ["trail", "summit", "base"], scale=COVER),
         "visibility": best("visibility", ["summit", "trail"]),
         "snowmaking": best("snowmaking", ["summit", "trail", "base"]),
         "lifts_moving": best("lifts_moving", ["base", "trail", "summit"]),
