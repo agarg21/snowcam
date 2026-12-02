@@ -15,6 +15,18 @@ fewer reads of cams that rarely change. Target: 7-day recurring average under $2
 for growth. 11-30 owner session shipped calm pacing + stake 180 min + $150 month cap: measure them first. Meter (S2 done 11-29, 547265a): the health line now gives real recurring vs onboarding.
 11-28: $8.32 = $3.34 recurring + $4.99 onboarding; 7-day recurring average $2.16/day and rising.
 
+## S0c Student reads alone at calm resorts (owner session 12-02; biggest remaining saving)
+Haiku reads were $0.74 on 12-01 (1577). Route trail/summit cams at resorts weather.snowy() is False
+(and known) to the student when it is sure on every field it reads; Haiku reads the rest, every base
+and lift cam, and every snowy resort. Steps: (1) check which fields fusion takes from trail/summit cams
+that the student lacks (lifts_moving, base_busyness, others) and keep those cams on Haiku if any is
+published; (2) install the student before the read step and write its answer as a reading
+(model "student-v3", conf = probability); (3) make sure random and spot checks sample student-read
+frames like any other read (the D49 bar then guards quality automatically); (4) ship at 25% of eligible
+frames for 2 days, compare student-read vs Haiku-read agreement on random checks, then 100%; fall back
+to Haiku automatically if student-read agreement is 3+ points below Haiku's over 7 days. Target: Haiku
+reads under 500/day.
+
 ## S0b Stake reader without Sonnet (owner 12-01: "we should be able to train a model for that")
 Data: 797 Sonnet stake_inches labels on archived full-size stake frames, 20 cams, Nov 15-30
 (53% zero, max 22 in). Lab 12-01 (lab/stake_student.py, frozen CLIP+DINOv2 on the board ROI + 4

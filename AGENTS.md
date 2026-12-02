@@ -49,9 +49,11 @@ Tripwise's operator builds and maintains the **pages**. A scheduled task runs th
   7-day recurring average is above $3.00, cutting cost is the top item before anything else, and no
   new resorts are added until the student or another saving makes room. No new paid services,
   accounts or API keys.
-- **Readers.** The student model replaces a reader only when the report shows it matching or
-  beating that reader on the random checks *and* on the snow-day (storm) checks for every field it
-  publishes; record the numbers in the run log.
+- **Readers.** The student model may read alone at calm resorts (weather known and not snowy) on the
+  fields where the random checks show it matching or beating Haiku (owner session 12-02, S0c), with
+  checks sampling its reads like any other. Anywhere else it replaces a reader only when the report
+  shows it matching or beating that reader on the random checks *and* the snow-day (storm) checks
+  for every field it publishes. Record the numbers in the run log.
 - **Data stays private where it should.** This repo is public. Frames, labels and models live in
   the private `agarg21/snowcam-lab`. Never commit secrets, frames or per-image labels here.
 - **Family Tripwise boundary (owner D62).** In agarg21/family-tripwise, write only
