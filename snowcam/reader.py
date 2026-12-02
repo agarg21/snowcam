@@ -320,7 +320,13 @@ def normalize(data: dict) -> dict:
                 c = max(0.0, min(1.0, float(c)))
             except (TypeError, ValueError):
                 c = 0.0
-            out[k] = dict(v, value=v.get("value"), conf=c)
+            val = v.get("value")
+            enum = FIELDS.get(k, {}).get("enum")
+            if isinstance(val, str) and enum and val not in enum:
+                # broken reply (tool-call markup or nested JSON in the value, 12-02): no answer, never published
+                out[k] = {"value": None, "conf": 0.0, "malformed": val[:60]}
+                continue
+            out[k] = dict(v, value=val, conf=c)
         else:
             out[k] = {"value": v, "conf": 0.0}  # a bare value has no confidence: never published
     return out

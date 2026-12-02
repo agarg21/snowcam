@@ -241,6 +241,25 @@ def test_reader_normalizes_fields_missing_conf():
     assert "snow_cover_note" not in out and "conf" not in out
 
 
+def test_broken_reply_values_are_not_answers():
+    from snowcam.reader import normalize
+    from snowcam.verify import compare
+    out = normalize({"snow_cover": {"value": '<parameter name="value">patchy', "conf": 0.0},
+                     "visibility": {"value": '{"value": "hazy", "conf": 0.7}', "conf": 0.7},
+                     "fresh_snow": {"value": "none", "conf": 0.8}})
+    assert out["snow_cover"]["value"] is None and out["snow_cover"]["conf"] == 0.0
+    assert out["visibility"]["value"] is None and out["visibility"]["conf"] == 0.0
+    assert out["fresh_snow"] == {"value": "none", "conf": 0.8}
+    first = {"snow_cover": {"value": "patchy", "conf": 0.8}, "visibility": {"value": "clear", "conf": 0.8},
+             "fresh_snow": {"value": "none", "conf": 0.8}}
+    # a stored broken check (as saved before this fix) leaves those fields unscored; 'unknown' still counts
+    check = {"snow_cover": {"value": '<parameter name="value">patchy', "conf": 0.0},
+             "visibility": {"value": "unknown", "conf": 0.4}, "fresh_snow": {"value": "none", "conf": 0.7}}
+    assert compare(first, check) == {"snow_cover": None, "visibility": False, "fresh_snow": True}
+    # the public grade a student read stores is a known value
+    assert compare({"snow_cover": {"value": "thin", "conf": 0.8}}, {"snow_cover": {"value": "patchy", "conf": 0.7}}) == {"snow_cover": True}
+
+
 def test_early_release_rules(tmp_path):
     import sqlite3, json
     from snowcam import store, verify

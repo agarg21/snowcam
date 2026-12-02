@@ -158,13 +158,28 @@ def spot_triage(first: dict, check: dict, published: set) -> tuple[bool, dict]:
     return False, scored
 
 
+def answered(field: str, f) -> bool:
+    """Did the checker give an answer for this field? 'unknown' is an answer (it counts against the read);
+    a value outside the field's scale is a broken reply, not an answer (12-02: four Sonnet checks returned
+    tool-call markup such as '<parameter name="value">patchy' in every field, scored as 18 misses)."""
+    v = f.get("value") if isinstance(f, dict) else None
+    if not isinstance(v, str):
+        return True
+    enum = reader.FIELDS.get(field, {}).get("enum")
+    return not enum or v in enum or v in SCALES.get(field, {}).values()
+
+
 def compare(first: dict, check: dict) -> dict:
-    """Per field: True (agree), False (disagree) or None (first read published nothing)."""
+    """Per field: True (agree), False (disagree) or None (first read published nothing, or the
+    checker's reply for that field was broken)."""
     out = {}
     for f in CHECK_FIELDS:
         a = first.get(f)
         if not isinstance(a, dict) or a.get("conf", 0) < MIN_CONF or _val(f, a) is None:
             continue  # not published, so not judged
+        if not answered(f, check.get(f)):
+            out[f] = None
+            continue
         out[f] = _val(f, a) == _val(f, check.get(f))
     a, b = first.get("stake_inches"), check.get("stake_inches")
     if isinstance(a, dict) and a.get("conf", 0) >= MIN_CONF and a.get("value") is not None:
