@@ -73,6 +73,9 @@ Bridger, Greek Peak) gain ~2 checks/day: stake_inches 20/20 in ~1 week. Cannon (
 snow fields now (window since taken off): Park City cover 14 v0.7+ at 93%, Crested Butte cover 12 at 100%, Jackson cover 6 at 100% -> likely back
 as v0.7+ cover reaches 20 over 2 days. Fresh snow stays the weak field: Keystone 14 at 64%, Copper 13 at 54%, Sunlight 11 at 64%; misses are
 mostly Sonnet at conf 0.35-0.5 calling dusting/light/unknown vs Haiku none. Next: if they don't clear by 12-03, look at those cams' frames.
+12-02 01Z (e8775f1): re-checks now pick only reads confident on a snow field the cam isn't blocked on (or a v0.7 cover block still
+under re-judge, <10 checks). Next daytime: confirm re-check count/day drops (~88 vs 128) and every one scores a snow field.
+Most absent cover compares are honest: reader conf 0.5 or 'unknown' (Crested Butte 'mostly' 0.5 vs check 'full').
 
 ## S1b DR1 follow-up: stake fields on published resorts
 11-30 (39ad4a2): DR1 answered. Vail's "Can't tell" was the field list frozen at its first 100 checks, not
