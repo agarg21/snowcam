@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-02T17:11Z (scheduled run)
 updated: 2026-12-02T13:40Z (scheduled run: S0c solo values fix)
 
 ## Now
