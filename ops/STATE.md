@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-02T05:10Z (scheduled run)
-updated: 2026-12-02T01:45Z (scheduled run: targeted re-checks)
+run: none
+updated: 2026-12-02T05:25Z (scheduled run: S0c student calm reads)
 
 ## Now
 - 105 resorts monitored (339 cams, 328 usable); 74 published in the feed (11-30 01:25Z); every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -17,12 +17,8 @@ updated: 2026-12-02T01:45Z (scheduled run: targeted re-checks)
   in production (shipped at night): verify per-resort snow_cover agreement on 12-01.
 - 11-30 (39ad4a2): published resorts gain fields their initial checks pass under current cam blocks; collect
   46358068258: +8 fields (Vail snowmaking, Telluride fresh+guns, Okemo/Mount Snow fresh, 4 others).
-- 11-30 (d247c84, faf296c): 9 ipcamlive stream-path cams retired (5 dead 404, 4 duplicates of alias cams read twice);
-  5 live Solitude streams added (profiles at first daylight); health flags duplicate streams (`dup:<cam>`).
 - 11-30 (7bcce9e): resorts off the pages score snow_cover on v0.7 reads only (bar unchanged, 2+ days); cover cam blocks
   re-judge on v0.7 checks after 10. Recurring 7-day avg $2.32; at $3.35/day it passes $3.00 on 12-02.
-- 11-30 (1b57960): late top-up checks for published fields under 20 checks (30/day max, ~$0.12/day); 4 batched in 46471096534.
-- 11-30 owner pacing (a844d0e) live: collect 46471096534 skipped 77 calm reads in one pass. 11-30 to 16Z: $2.01 ($1.15 recurring).
 - 11-30 21Z (e30170c): Donner's frozen YouTube cam replaced by the stream its page now embeds (collect 46514528121: PASS,
   profiled, read); `cli yt-scan` (playbook 5c) diffs frozen YouTube cams against resort pages. 11-30 to 21Z: $3.98 ($2.26 recurring).
 - 12-01 01Z (c0c912d): v0.7 in production 11-30 agreed on snow_cover only 84% (462/548); 67/86 misses read patchy vs check
@@ -47,6 +43,10 @@ updated: 2026-12-02T01:45Z (scheduled run: targeted re-checks)
 - 12-02 01Z (e8775f1): re-checks of the 8 off-page resorts go only to reads that can score a snow field (12-01: 46/128 could);
   replay 117 -> 88/day, all useful. 12-01 $4.68 ($2.59 recurring); 7-day recurring avg $2.56. Off-page snow fields now: Crested Butte
   cover 17/20 at 100%, Park City 11 at 100%, Jackson 10 at 100% (window still ~60% pre-v0.7 checks); Keystone/Deer Valley/Copper/Stevens weak.
+- 12-02 05Z (faff0e2): S0c live at 25%: student reads calm resorts' trail/summit cams alone when sure on all fields (model
+  "student-v3-..."); base/lift/stake cams and snowy resorts stay Haiku; guard turns it off at 3+ pts below Haiku-read agreement
+  (7 days). Since 11-28, all-sure frames vs checks: cover 95.0/88.2 (student/Haiku), snowmaking 95.3/93.2, visibility 82.2/79.8,
+  precip 97.6/97.7, fresh 89.7/90.0. Collect 46815693763 green (night: no student reads yet). Verify first daytime pass.
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner

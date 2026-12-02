@@ -26,6 +26,11 @@ frames like any other read (the D49 bar then guards quality automatically); (4) 
 frames for 2 days, compare student-read vs Haiku-read agreement on random checks, then 100%; fall back
 to Haiku automatically if student-read agreement is 3+ points below Haiku's over 7 days. Target: Haiku
 reads under 500/day.
+12-02 05Z (faff0e2): steps 1-3 done. (1) trail/summit cams publish only student fields (lifts_moving never published;
+base_busyness from base cams only). (2) read step: eligible frame -> student; all-sure -> reading model "student-v3-...", else Haiku.
+(3) pick() samples every reading; storm picks stay Haiku-only (calm resorts only here). Guard in code (student.solo_guard, 40+ fields).
+Share SNOWCAM_STUDENT_SHARE=0.25 (code default). Next: first daytime pass, confirm "student calm reads: N" in the read log and
+student-model rows; 12-04 compare `student-report` last line (student-read vs Haiku-read agreement), then default share 1.0.
 
 ## S0b Stake reader without Sonnet (owner 12-01: "we should be able to train a model for that")
 Data: 797 Sonnet stake_inches labels on archived full-size stake frames, 20 cams, Nov 15-30
