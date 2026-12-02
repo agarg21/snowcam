@@ -698,3 +698,21 @@ def test_late_checks_top_up_short_fields_only_to_the_sample_size(tmp_path):
     assert verify.late_fields(con, "v", ["snow_cover"], blocks={}) == ["stake_inches"]  # 20/20 within 1 in
     # late checks never change what a published resort's kept fields are judged on
     assert verify.evaluate(con, "v", keep={"snow_cover"}, blocks={})["reads"] == 100
+
+
+def test_recheck_picks_only_reads_that_can_score_a_snow_field():
+    import json
+    from types import SimpleNamespace
+    from snowcam import verify
+    f = lambda v, c=0.8: {"value": v, "conf": c}
+    def it(cam, **fields):
+        return ({"fields": json.dumps(fields)}, SimpleNamespace(id=cam))
+    items = [it("a", visibility=f("good")),                  # no snow field: skipped
+             it("a", snow_cover=f("full", 0.4)),              # not confident: skipped
+             it("b", snow_cover=f("full")),                   # blocked, block settled: skipped
+             it("c", snow_cover=f("mostly")),                 # blocked, still re-judged: rank 1
+             it("a", fresh_snow=f("none"))]                   # unblocked: rank 0
+    blocks = {"b": {"snow_cover"}, "c": {"snow_cover"}}
+    got = verify.recheck_picks(items, blocks, {("c", "snow_cover")})
+    assert [cam.id for _, cam in got] == ["a", "c"]
+    assert verify.recheck_picks(items[:3], blocks, set()) == []

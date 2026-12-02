@@ -42,6 +42,10 @@ PER_RESORT_PER_RUN = 4
 # taken off (the latest 100), at the same bar, so a fixed cam can earn its way back on fresh
 # frames and old passing checks never re-publish it. About $0.03 a pass per resort.
 RECHECK_PER_RUN = 2
+# 12-02 (S0/S1): a resort off the pages lacks only a checked snow field, so a re-check goes to a read
+# that can score one: confident on a snow field its cam is not blocked on (or whose block is still
+# waiting on current-definition checks, so blocks can lift). On 12-01 only 46 of 128 re-checks could
+# score a snow field; reads that cannot are no longer re-checked (fewer Sonnet calls, faster returns).
 
 # Fields compared, by role. Busyness (quiet / normal / busy) and snow cover (good / thin)
 # are compared on the same three-grade scales the feed publishes.
@@ -312,6 +316,8 @@ def pick(con, reg, since_iso: str, rng: random.Random) -> list[tuple]:
     late_left = max(0, min(LATE_PER_PASS, LATE_PER_DAY - late_used_today(con)))
     blocks = cam_blocks(con) if late_left else {}
     spot_stage: dict[str, list] = {}
+    rblocks: dict | None = None
+    rejudge: set = set()
     for rid, items in by_resort.items():
         rng.shuffle(items)
         n = checks_in_window(con, rid) + pending_count(con, rid)
@@ -324,7 +330,10 @@ def pick(con, reg, since_iso: str, rng: random.Random) -> list[tuple]:
         elif window_start(con, rid) is None and n < SAMPLE_TARGET:
             out += [(row, cam, "initial") for row, cam in items[:PER_RESORT_PER_RUN]]
         else:  # taken off, or all 100 used without passing: keep re-checking on fresh frames
-            out += [(row, cam, "initial") for row, cam in items[:RECHECK_PER_RUN]]
+            if rblocks is None:
+                rejudge = set()
+                rblocks = cam_blocks(con, rejudge)
+            out += [(row, cam, "initial") for row, cam in recheck_picks(items, rblocks, rejudge)]
     # Late top-ups first (snow fields before the rest, random order within), then ~10% spot checks.
     if late_left:
         cands = []
@@ -453,7 +462,9 @@ def dropped(blocked: set, f: str, first_field) -> bool:
     return False
 
 
-def cam_blocks(con) -> dict[str, set]:
+def cam_blocks(con, rejudge: set | None = None) -> dict[str, set]:
+    """Per cam, the fields it is blocked on. If `rejudge` is given, it is filled with the (cam, field)
+    pairs of redefined fields (FIELD_DEFINED) that still have fewer than BLOCK_MIN current checks."""
     per: dict[tuple, list] = {}
     cur: dict[tuple, list] = {}
     high: dict[tuple, list] = {}
@@ -480,6 +491,8 @@ def cam_blocks(con) -> dict[str, set]:
     for (cam, f), xs in per.items():
         if f.endswith(LOW):
             continue
+        if rejudge is not None and f in FIELD_DEFINED and len(cur.get((cam, f), [])) < BLOCK_MIN:
+            rejudge.add((cam, f))
         if f in FIELD_DEFINED and len(cur.get((cam, f), [])) >= BLOCK_MIN:
             xs = cur[(cam, f)]
         if f in LOW_BAND and fails(per.get((cam, f + LOW), [])):
@@ -597,6 +610,24 @@ def late_fields(con, resort: str, fields: list | set, blocks: dict | None = None
 # spend: at most LATE_PER_DAY batched Sonnet checks (~$0.004 each, ~$0.12/day).
 LATE_PER_DAY = 30
 LATE_PER_PASS = 4
+
+
+def recheck_picks(items: list, blocks: dict, rejudge: set, n: int = RECHECK_PER_RUN) -> list:
+    """Up to n of a re-checked resort's (shuffled) reads that can score a snow field: unblocked
+    snow fields first, then those whose cam block is still being re-judged."""
+    ranked = []
+    for row, cam in items:
+        conf = confident_on(json.loads(row["fields"] or "{}"), SNOW_FIELDS)
+        if not conf:
+            continue
+        first = json.loads(row["fields"] or "{}")
+        blocked = blocks.get(cam.id, set())
+        if any(not dropped(blocked, f, first.get(f)) for f in conf):
+            ranked.append((0, row, cam))
+        elif any((cam.id, f) in rejudge for f in conf):
+            ranked.append((1, row, cam))
+    ranked.sort(key=lambda t: t[0])  # stable: keeps the shuffled order within a rank
+    return [(row, cam) for _, row, cam in ranked[:n]]
 
 
 def short_fields(con, resort: str, fields: list | set, blocks: dict | None = None) -> set:
