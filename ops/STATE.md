@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-02T13:12Z (scheduled run)
-updated: 2026-12-02T09:35Z (scheduled run: S6 Snowshoe)
+run: none
+updated: 2026-12-02T13:40Z (scheduled run: S0c solo values fix)
 
 ## Now
 - 106 resorts monitored (341 cams, 330 usable); 74 published in the feed (11-30 01:25Z); every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -10,15 +10,7 @@ updated: 2026-12-02T09:35Z (scheduled run: S6 Snowshoe)
   student >= Haiku on every field; storm checks (146) student behind on visibility 78% vs 88% and
   falling snow 8/11 vs 11/11. Not ready to switch.
 - Weather: NWS forecast per resort every 3 h; 35 snowy resorts on 11-28; storm checks up to 150/day.
-- Spend (calls table, health line since 547265a): 11-27 $6.82 ($2.29 recurring), 11-28 $8.32 ($3.34
-  recurring, $4.99 onboarding); 7-day recurring average $2.16/day (budget $3.00), rising with storm checks.
-  11-29: $7.07 ($3.35 recurring, $3.72 onboarding); 7-day recurring avg $2.32/day, crosses $3.00 ~12-04 at this rate.
-- Prompt v0.7 (11-30, 4df514f): snow cover judged on the runs only; lab pair agreement 77% -> 94%. Not yet seen
-  in production (shipped at night): verify per-resort snow_cover agreement on 12-01.
-- 11-30 (39ad4a2): published resorts gain fields their initial checks pass under current cam blocks; collect
-  46358068258: +8 fields (Vail snowmaking, Telluride fresh+guns, Okemo/Mount Snow fresh, 4 others).
-- 11-30 (7bcce9e): resorts off the pages score snow_cover on v0.7 reads only (bar unchanged, 2+ days); cover cam blocks
-  re-judge on v0.7 checks after 10. Recurring 7-day avg $2.32; at $3.35/day it passes $3.00 on 12-02.
+- Spend history 11-27..11-30 in ops/runs/2026-11.md; 7-day recurring avg $2.56/day on 12-01 (budget $3.00).
 - 11-30 21Z (e30170c): Donner's frozen YouTube cam replaced by the stream its page now embeds (collect 46514528121: PASS,
   profiled, read); `cli yt-scan` (playbook 5c) diffs frozen YouTube cams against resort pages. 11-30 to 21Z: $3.98 ($2.26 recurring).
 - 12-01 01Z (c0c912d): v0.7 in production 11-30 agreed on snow_cover only 84% (462/548); 67/86 misses read patchy vs check
@@ -49,6 +41,10 @@ updated: 2026-12-02T09:35Z (scheduled run: S6 Snowshoe)
   precip 97.6/97.7, fresh 89.7/90.0. Collect 46815693763 green (night: no student reads yet). Verify first daytime pass.
 - 12-02 09Z (4cb8c1d): Snowshoe added (2 live streams), feed 106 resorts / 79 published. Mountain Creek cam offline since March; Mt Baker no cams.
   S0c student reads not yet seen (night). Storm checks 386 (S5 gate 400).
+- 12-02 13Z (ba53146): S0c live in daytime (12Z: 5 solo reads, 13Z: 2). Bug found: solo reads stored the student's public-scale values
+  (cover thin/good), which fusion's verdict ignored (Thin cover verdict/line dropped, cover vote split thin vs patchy). Fusion now votes cover on
+  the public grade; solo reads refuse values with several reader equivalents (fresh some, visibility poor, precip wet; 11% of all-sure frames -> Haiku).
+  Collect 46889502943 green: Boyne "Thin cover" from a student read; feed 79 published, all values on contract. Stake line refs 1-2/cam (need 3): line gate not yet logging.
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner

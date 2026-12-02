@@ -31,6 +31,9 @@ base_busyness from base cams only). (2) read step: eligible frame -> student; al
 (3) pick() samples every reading; storm picks stay Haiku-only (calm resorts only here). Guard in code (student.solo_guard, 40+ fields).
 Share SNOWCAM_STUDENT_SHARE=0.25 (code default). Next: first daytime pass, confirm "student calm reads: N" in the read log and
 student-model rows; 12-04 compare `student-report` last line (student-read vs Haiku-read agreement), then default share 1.0.
+12-02 13Z (ba53146): verified daytime (12Z 5 solo reads, 13Z 2). Fixed: solo reads now store only values the pipeline knows (cover good/thin,
+which fusion now votes on the public grade; fresh "some", visibility "poor", precip "wet" refused -> Haiku). Before 1.0, also confirm the
+guard's student-read n reaches 40 (5 fields checked at 13Z).
 
 ## S0b Stake reader without Sonnet (owner 12-01: "we should be able to train a model for that")
 Data: 797 Sonnet stake_inches labels on archived full-size stake frames, 20 cams, Nov 15-30
