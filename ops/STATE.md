@@ -11,8 +11,6 @@ updated: 2026-12-02T17:45Z (scheduled run: S1 v0.9 profile text layout only)
   falling snow 8/11 vs 11/11. Not ready to switch.
 - Weather: NWS forecast per resort every 3 h; 35 snowy resorts on 11-28; storm checks up to 150/day.
 - Spend history 11-27..11-30 in ops/runs/2026-11.md; 7-day recurring avg $2.56/day on 12-01 (budget $3.00).
-- 11-30 21Z (e30170c): Donner's frozen YouTube cam replaced by the stream its page now embeds (collect 46514528121: PASS,
-  profiled, read); `cli yt-scan` (playbook 5c) diffs frozen YouTube cams against resort pages. 11-30 to 21Z: $3.98 ($2.26 recurring).
 - 12-01 01Z (c0c912d): v0.7 in production 11-30 agreed on snow_cover only 84% (462/548); 67/86 misses read patchy vs check
   mostly (thin new snow over grass: Eldora, Schweitzer, Deer Valley, Keystone, Angel Fire, Afton). Prompt v0.8: stubble poking
   through a white surface is thin cover. Lab 46551346548 on v0.7 frames ($0.85): cover 86% -> 91% (confident pairs 37 -> 53),
