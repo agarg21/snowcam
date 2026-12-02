@@ -55,6 +55,9 @@ def main() -> None:
     reg = load_registry()
     con = sqlite3.connect(store.DATA / "snowcam.db")
     con.row_factory = sqlite3.Row
+    # 12-02: load cam profiles as production does (cli main). Labs before this ran without the description.
+    from snowcam import describe
+    describe.apply(reg, con)
     idx = frame_index(Path(a.frames))
     rows = [r for r in con.execute(
         "select r.id, r.cam, r.ts, r.model, r.fields first, v.fields chk, v.resort from verifications v "
