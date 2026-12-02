@@ -3039,3 +3039,28 @@ resorts:
       url: "https://stream.resortcams.com/live/cataloochee1.stream/playlist.m3u8"
       role: trail
       describe: ''
+  # Added 2026-12-02 (S6): Snowshoe's two public live streams, the ones its own cam pages embed
+  # (media-room/boathouse-and-ballhooter-lift-live-cam, media-room/village-camera). Unsigned Wowza
+  # playlists, no Referer, no robots.txt on the stream host; both live (media sequence moving).
+  # Not added: Silver Creek and Basin feeds on the same server (no video track), Shavers Centre (404).
+  snowshoe:
+    name: "Snowshoe"
+    state: WV
+    lat: 38.41
+    lon: -79.99
+    tz: America/New_York
+    cam_page: "https://www.snowshoemtn.com/mountain-info/webcams"
+    publish: false
+    cams:
+    - id: snowshoe-boathouse
+      name: "boathouse"
+      feed: hls
+      url: "https://stream.citynet.net/Snowshoe/smil:boathouse.smil/playlist.m3u8"
+      role: base
+      describe: ''
+    - id: snowshoe-village
+      name: "village"
+      feed: hls
+      url: "https://stream.citynet.net/Snowshoe/smil:village.smil/playlist.m3u8"
+      role: trail
+      describe: ''
