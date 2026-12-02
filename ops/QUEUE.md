@@ -97,6 +97,11 @@ mostly Sonnet at conf 0.35-0.5 calling dusting/light/unknown vs Haiku none. Next
 under re-judge, <10 checks). Next daytime: confirm re-check count/day drops (~88 vs 128) and every one scores a snow field.
 Most absent cover compares are honest: reader conf 0.5 or 'unknown' (Crested Butte 'mostly' 0.5 vs check 'full').
 
+12-02 17Z (fd5d84f): prompt v0.9, cam profile text is layout only (its mid-Nov snow/weather marked out of date) in read and check.
+Lab cover 86% -> 98% on v0.8 frames. Next: 12-03/04 read v0.9 production cover agreement per resort (readings.prompt_version='v0.9') and
+whether Vail, Keystone, Copper, Deer Valley, Park City, Crested Butte, Jackson return. If profiles still mislead (e.g. role/stake text), consider
+re-profiling layout-only (Sonnet ~$0.005/cam, one-time).
+
 ## S1b DR1 follow-up: stake fields on published resorts
 11-30 (39ad4a2): DR1 answered. Vail's "Can't tell" was the field list frozen at its first 100 checks, not
 the cam angle; published resorts now gain fields their initial checks pass with current cam blocks (+8

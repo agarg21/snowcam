@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-02T17:11Z (scheduled run)
-updated: 2026-12-02T13:40Z (scheduled run: S0c solo values fix)
+run: none
+updated: 2026-12-02T17:45Z (scheduled run: S1 v0.9 profile text layout only)
 
 ## Now
 - 106 resorts monitored (341 cams, 330 usable); 74 published in the feed (11-30 01:25Z); every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -45,6 +45,10 @@ updated: 2026-12-02T13:40Z (scheduled run: S0c solo values fix)
   (cover thin/good), which fusion's verdict ignored (Thin cover verdict/line dropped, cover vote split thin vs patchy). Fusion now votes cover on
   the public grade; solo reads refuse values with several reader equivalents (fresh some, visibility poor, precip wet; 11% of all-sure frames -> Haiku).
   Collect 46889502943 green: Boyne "Thin cover" from a student read; feed 79 published, all values on contract. Stake line refs 1-2/cam (need 3): line gate not yet logging.
+- 12-02 17Z (fd5d84f): Vail off the pages 12-02 (spot snow_cover 80%/20; all misses vail-ch21 patchy vs mostly). Cause for the class: 319/327
+  cam profiles (11-15) describe that day's bare/brown snow and sit in every read and check; bare-described cams agreed on cover 84% (741) vs 92-95%.
+  v0.9 marks profile text layout-only. Lab 46932643892 (141 v0.8 frames): cover 86% -> 98%, hard 76% -> 97%, others flat. Labs before this ran
+  without profiles (fixed). Collect 46932851069 green, 78 v0.9 reads, vail-ch21 now 'mostly'; feed 79 published (Mt Ashland back, Vail re-checking).
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner
