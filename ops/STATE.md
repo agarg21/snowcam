@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-02T09:10Z (scheduled run)
 updated: 2026-12-02T05:25Z (scheduled run: S0c student calm reads)
 
 ## Now
