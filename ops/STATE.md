@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-03T13:12Z (scheduled)
 updated: 2026-12-03T09:40Z (scheduled run: DR3 Vail cover flip; fusion ties)
 
 ## Now
