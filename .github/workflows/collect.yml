@@ -88,6 +88,10 @@ jobs:
           if [ -n "$ANTHROPIC_API_KEY" ]; then
             python -m snowcam.cli describe-new
             python -m snowcam.cli read --since-hours 0.5
+            # student answers before the checks, so storm-hard picks see this pass's frames (12-03: images
+            # of earlier passes are not on this runner, so storm-hard had picked 0 of 461)
+            m=$(python -c "from snowcam.student import MODEL; print(MODEL.relative_to(MODEL.parents[1]))")
+            if [ -s "$m" ]; then python -m snowcam.cli student-shadow --since-hours 0.5 || echo "student shadow before checks failed"; fi
             python -m snowcam.cli verify
           fi
           python -m snowcam.cli check-publish
