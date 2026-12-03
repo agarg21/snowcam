@@ -18,13 +18,7 @@ updated: 2026-12-03T14:45Z (scheduled run: S0d step 2 student v4 retrain, no gai
 - 12-01 21Z (4aeba80): Haiku fresh_snow at conf 0.6 agrees 84% vs 98% at 0.7+ (unblocked cams). Cam block rule now also runs on each
   cam's conf<0.7 band (`fresh_snow:low`, 43 cams): those reads unpublished + unscored; 7 cams regain confident fresh_snow. Global 0.7 floor
   rejected (sim: A-Basin, Wildcat off). Collect 46746765006 green: Windham +fresh_snow, 79 published. 12-01 to 20Z $3.62 ($2.09 recurring).
-- 12-02 01Z (e8775f1): re-checks of the 8 off-page resorts go only to reads that can score a snow field (12-01: 46/128 could);
-  replay 117 -> 88/day, all useful. 12-01 $4.68 ($2.59 recurring); 7-day recurring avg $2.56. Off-page snow fields now: Crested Butte
-  cover 17/20 at 100%, Park City 11 at 100%, Jackson 10 at 100% (window still ~60% pre-v0.7 checks); Keystone/Deer Valley/Copper/Stevens weak.
-- 12-02 05Z (faff0e2): S0c live at 25%: student reads calm resorts' trail/summit cams alone when sure on all fields (model
-  "student-v3-..."); base/lift/stake cams and snowy resorts stay Haiku; guard turns it off at 3+ pts below Haiku-read agreement
-  (7 days). Since 11-28, all-sure frames vs checks: cover 95.0/88.2 (student/Haiku), snowmaking 95.3/93.2, visibility 82.2/79.8,
-  precip 97.6/97.7, fresh 89.7/90.0. Collect 46815693763 green (night: no student reads yet). Verify first daytime pass.
+- 12-02 01-05Z (e8775f1, faff0e2): re-checks only to reads that can score a snow field; S0c student solo reads at calm resorts (guard: off at 3+ pts below Haiku-read, 7 days).
 - 12-02 09Z (4cb8c1d): Snowshoe added (2 live streams), feed 106 resorts / 79 published. Mountain Creek cam offline since March; Mt Baker no cams.
   S0c student reads not yet seen (night). Storm checks 386 (S5 gate 400).
 - 12-02 13Z (ba53146): S0c live in daytime (12Z: 5 solo reads, 13Z: 2). Bug found: solo reads stored the student's public-scale values
