@@ -11,13 +11,10 @@ updated: 2026-12-03T09:40Z (scheduled run: DR3 Vail cover flip; fusion ties)
   falling snow 8/11 vs 11/11. Not ready to switch.
 - Weather: NWS forecast per resort every 3 h; 35 snowy resorts on 11-28; storm checks up to 150/day.
 - Spend history 11-27..11-30 in ops/runs/2026-11.md; 7-day recurring avg $2.68/day on 12-02 ($4.22 = $2.60 recurring + $1.62 onboarding; budget $3.00).
-- 12-01 13Z: health `stuck:` lines now score never-published resorts live (were "None checks"): 16/17 lack snow-field COUNT, not
-  agreement (Haiku conf < bar on far cams; snow_cover counts v0.7+ only). v0.8 cover: 3 checks so far, judge at 17Z/21Z.
 - 12-01 17Z (672226c): snowcam.db reached 100.4 MB; GitHub rejected the 16:00Z and 16:17Z saves (their reads and ~$0.3-0.5 of
   calls rows are lost; the 16:27Z feed did publish). Data branch now holds snowcam.db.gz (105 MB -> 14.9 MB); all workflows restore via
   .github/scripts/restore-db.sh, which fails loudly; collect never saves after a failed restore; save fails at 90 MB packed. Collect
   46700882789 green, feed 79 published (was 74). Read the db: `git show origin/data:snowcam.db.gz | gunzip > /tmp/s.db`.
-- v0.8 snow_cover (to 15:17Z): 87/93 = 94% vs Sonnet (v0.7 was 84%); misses 4x patchy-vs-mostly; Keystone 0/1, Powderhorn 0/2.
 - 12-01 21Z (4aeba80): Haiku fresh_snow at conf 0.6 agrees 84% vs 98% at 0.7+ (unblocked cams). Cam block rule now also runs on each
   cam's conf<0.7 band (`fresh_snow:low`, 43 cams): those reads unpublished + unscored; 7 cams regain confident fresh_snow. Global 0.7 floor
   rejected (sim: A-Basin, Wildcat off). Collect 46746765006 green: Windham +fresh_snow, 79 published. 12-01 to 20Z $3.62 ($2.09 recurring).
