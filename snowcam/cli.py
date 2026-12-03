@@ -48,8 +48,8 @@ EST_COST = {reader.DEFAULT_MODEL: 0.0006, reader.ESCALATE_MODEL: 0.01}  # $ per 
 
 # Snow stakes (2026-11-26): the larger model reads each stake once in the morning and once in the
 # afternoon (resort time), plus every 2 hours while another cam at the resort sees snow falling.
-STAKE_SLOTS = [(5, 12, "morning"), (12, 18, "afternoon")]
-STAKE_SNOW_EVERY_MIN = 180  # re-read stakes while snow falls (owner 11-30 cost: was 110)
+STAKE_SLOTS = [(5, 12, "morning")]  # 12-03 API cost: afternoon slot dropped
+STAKE_SNOW_EVERY_MIN = 360  # re-read stakes while snow falls (12-03 cost: was 180, before that 110)
 STAKE_SNOW_LOOKBACK_H = 2.0
 
 

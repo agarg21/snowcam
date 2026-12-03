@@ -387,7 +387,7 @@ def test_requests_use_768_px_and_prompt_cache():
     assert widths(vreq) == [1092, 1092] and vreq["system"][0]["cache_control"]
 
 
-def test_stake_due_twice_a_day_plus_snowfall(tmp_path):
+def test_stake_due_morning_plus_snowfall(tmp_path):
     import sqlite3, json
     from datetime import datetime, timezone
     from snowcam import store, cli
@@ -402,14 +402,13 @@ def test_stake_due_twice_a_day_plus_snowfall(tmp_path):
     prev = lambda h: {"read_ts": at(h).isoformat()}
     assert cli.stake_due(con, cam, None, at(7)) == (True, "morning")
     assert cli.stake_due(con, cam, prev(7), at(9))[0] is False          # morning done
-    assert cli.stake_due(con, cam, prev(7), at(13)) == (True, "afternoon")
-    assert cli.stake_due(con, cam, prev(13), at(15))[0] is False
-    assert cli.stake_due(con, cam, prev(13), at(19))[0] is False        # evening: only if snowing
-    # another Okemo cam saw snow falling within 2 hours -> every 2 hours, any time of day
+    assert cli.stake_due(con, cam, prev(7), at(13))[0] is False         # no afternoon slot (12-03 cost)
+    assert cli.stake_due(con, cam, prev(7), at(19))[0] is False         # evening: only if snowing
+    # another Okemo cam saw snow falling within 2 hours -> every 6 hours, any time of day
     con.execute("insert into readings(frame_id, cam, ts, model, prompt_version, fields, notes, raw) values (1,'okemo-summit',?,?,?,?,?,?)",
                 (at(18, 30).isoformat(), "m", "v", json.dumps({"precip_now": {"value": "snow", "conf": 0.9}}), "", "{}"))
-    assert cli.stake_due(con, cam, prev(13), at(19)) == (True, "snow falling")
-    assert cli.stake_due(con, cam, prev(18), at(19))[0] is False        # read under 2 h ago
+    assert cli.stake_due(con, cam, prev(7), at(19)) == (True, "snow falling")
+    assert cli.stake_due(con, cam, prev(15), at(19))[0] is False        # read under 6 h ago
 
 
 def test_flat_stake_answer_and_legacy_text():

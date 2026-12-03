@@ -15,6 +15,14 @@ fewer reads of cams that rarely change. Target: 7-day recurring average under $2
 for growth. 11-30 owner session shipped calm pacing + stake 180 min + $150 month cap: measure them first. Meter (S2 done 11-29, 547265a): the health line now gives real recurring vs onboarding.
 11-28: $8.32 = $3.34 recurring + $4.99 onboarding; 7-day recurring average $2.16/day and rising.
 
+## S0d API spend under $1.50/day (owner 12-03): measure the 12-03 owner-session cuts first
+12-02: $4.23 total ($2.50 Sonnet checks incl. $1.62 first-100, $0.85 Haiku reads, $0.77 Sonnet stakes).
+Shipped 12-03 03Z: published resorts finish first-100 at 1 check/pass, all initial checks <= 150/day
+(unpublished first); storm checks 150 -> 40/day (461 collected, S5 unblocked); stakes morning slot only,
+snow re-reads every 6 h; student calm share 25% -> 100% (auto-off unchanged). Measure 12-04 by kind;
+next levers: student v4 (S5), stake gate from shadow (S0b), calm pacing 2 h -> 2.5 h, spot share.
+Also: storm-hard picks are 0 so far (student_preds lookback?): fix or drop.
+
 ## S0c Student reads alone at calm resorts (owner session 12-02; biggest remaining saving)
 Haiku reads were $0.74 on 12-01 (1577). Route trail/summit cams at resorts weather.snowy() is False
 (and known) to the student when it is sure on every field it reads; Haiku reads the rest, every base

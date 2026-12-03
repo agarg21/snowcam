@@ -29,6 +29,11 @@ SPOT_MODEL = reader.DEFAULT_MODEL
 # 2+ days (fields with 20+ checks at 90%+); checks continue at full rate to 100, a published
 # field drops below 85%, and spot checks take over after 100.
 SAMPLE_TARGET = 100
+# API cost (owner 12-03, "credits are burning"): resorts already on the pages finish their first 100
+# checks at 1 per pass instead of PER_RESORT_PER_RUN, and all initial checks (first-100 and re-checks)
+# share a daily budget, resorts not yet on the pages first. The bar is unchanged; it is reached slower.
+PUBLISHED_INITIAL_PER_RUN = 1
+INITIAL_PER_DAY = 150
 PUBLISH_MIN_READS = 20
 FIELD_MIN = 20
 MIN_DAYS = 2
@@ -311,6 +316,13 @@ def collect_batches(con) -> list[tuple]:
     return out
 
 
+def initial_used_today(con) -> int:
+    day = now_iso()[:10]
+    con.executescript(PENDING)
+    return (con.execute("select count(*) from verifications where phase='initial' and created>=?", (day,)).fetchone()[0]
+            + con.execute("select count(*) from pending_checks where phase='initial' and created>=?", (day,)).fetchone()[0])
+
+
 def pick(con, reg, since_iso: str, rng: random.Random) -> list[tuple]:
     """This run's reads to check: up to 4 per unpublished resort, about 10% for published ones,
     and 2 re-checks for a resort that was taken off or used all its checks without passing."""
@@ -327,7 +339,7 @@ def pick(con, reg, since_iso: str, rng: random.Random) -> list[tuple]:
         except KeyError:
             continue
         by_resort.setdefault(cam.resort_id, []).append((row, cam))
-    out = []
+    out, out_pub = [], []
     late_left = max(0, min(LATE_PER_PASS, LATE_PER_DAY - late_used_today(con)))
     blocks = cam_blocks(con) if late_left else {}
     spot_stage: dict[str, list] = {}
@@ -338,8 +350,8 @@ def pick(con, reg, since_iso: str, rng: random.Random) -> list[tuple]:
         n = checks_in_window(con, rid) + pending_count(con, rid)
         if rid in published:
             done = n < SAMPLE_TARGET and early_done(con, rid, published_fields.get(rid, []))
-            if n < SAMPLE_TARGET and not done:  # published early (or back early): full checking to 100
-                out += [(row, cam, "initial") for row, cam in items[:PER_RESORT_PER_RUN]]
+            if n < SAMPLE_TARGET and not done:  # published early (or back early): checking on to 100, slower
+                out_pub += [(row, cam, "initial") for row, cam in items[:PUBLISHED_INITIAL_PER_RUN]]
             else:
                 spot_stage[rid] = items
         elif window_start(con, rid) is None and n < SAMPLE_TARGET:
@@ -349,6 +361,8 @@ def pick(con, reg, since_iso: str, rng: random.Random) -> list[tuple]:
                 rejudge = set()
                 rblocks = cam_blocks(con, rejudge)
             out += [(row, cam, "initial") for row, cam in recheck_picks(items, rblocks, rejudge)]
+    left = max(0, INITIAL_PER_DAY - initial_used_today(con))
+    out = (out + out_pub)[:left]  # resorts not yet on the pages first
     # Late top-ups first (snow fields before the rest, random order within), then ~10% spot checks.
     if late_left:
         cands = []

@@ -230,7 +230,7 @@ def report(con, days: int = 14) -> str:
 import os
 
 SOLO_ROLES = {"trail", "summit"}
-SOLO_SHARE = float(os.environ.get("SNOWCAM_STUDENT_SHARE", "0.25"))  # 12-02: 25% for 2 days, then 1.0
+SOLO_SHARE = float(os.environ.get("SNOWCAM_STUDENT_SHARE", "1.0"))  # 12-02: 25%; 12-03: 100% (student-read 93.8% vs Haiku-read 90.6%), auto-off rule unchanged
 SOLO_MODEL_PREFIX = "student-"
 SOLO_GUARD_DAYS = 7
 SOLO_GUARD_MIN = 40      # judged field checks on student reads before the guard can switch it off

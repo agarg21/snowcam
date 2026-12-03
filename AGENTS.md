@@ -48,7 +48,9 @@ Tripwise's operator builds and maintains the **pages**. A scheduled task runs th
   run log. Any single day above $10 for any reason: stop adding spend and tell the owner. If the
   7-day recurring average is above $3.00, cutting cost is the top item before anything else, and no
   new resorts are added until the student or another saving makes room. No new paid services,
-  accounts or API keys.
+  accounts or API keys. **Target (owner 12-03, "credits are burning"): total API spend under
+  $1.50 a day by 12-10 and under $1 a day after student v4; every cost change gets its measured effect
+  in the run log.**
 - **Readers.** The student model may read alone at calm resorts (weather known and not snowy) on the
   fields where the random checks show it matching or beating Haiku (owner session 12-02, S0c), with
   checks sampling its reads like any other. Anywhere else it replaces a reader only when the report
