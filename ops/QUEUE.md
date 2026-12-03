@@ -126,6 +126,10 @@ Off-page misses are mostly Haiku patchy 0.6 vs Sonnet mostly 0.5 (cover) and Hai
 (as fresh_snow) would fire on no cam yet (schweitzer 2/9). Next 12-03/04: v0.9 cover by conf band; if the 0.6 band stays <90%, lab the cover
 LOW_BAND per cam vs a 0.7 floor (fresh_snow precedent 4aeba80) and count published cover lost.
 
+12-03 09Z (2dc512b): DR3 Vail flip = 1:1 cover ties decided by random set order; fixed (split -> no value). Next daytime: confirm fewer same-day
+cover flips (12-02: 49 across 28 resorts; replay suggests most flips are cams entering/leaving the 45-min window or dropping under conf 0.6,
+not ties) and watch vail-ch2 cover checks reach the block rule. If flips stay high, consider a 2-pass hold before a cover grade change.
+
 ## S1b DR1 follow-up: stake fields on published resorts
 11-30 (39ad4a2): DR1 answered. Vail's "Can't tell" was the field list frozen at its first 100 checks, not
 the cam angle; published resorts now gain fields their initial checks pass with current cam blocks (+8

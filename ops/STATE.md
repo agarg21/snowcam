@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-03T09:10Z (scheduled)
-updated: 2026-12-03T05:35Z (scheduled run: lab spend in the meter; storm-hard fix)
+run: none
+updated: 2026-12-03T09:40Z (scheduled run: DR3 Vail cover flip; fusion ties)
 
 ## Now
 - 106 resorts monitored (341 cams, 330 usable); 74 published in the feed (11-30 01:25Z); every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -45,6 +45,9 @@ updated: 2026-12-03T05:35Z (scheduled run: lab spend in the meter; storm-hard fi
   image not on its runner. Read now leaves such rows alone (also ends duplicate skip rows: 6678 for 5490 frames). Collect 47009537880 green, 82 published.
 - 12-03 05Z (8bbe33a +1): lab-run spend now metered (kind lab via labcost branch; 12-02 total $6.65 = $2.60 recurring + $1.62 onboarding + $2.43 lab,
   Console $6.46). Storm-hard picks fixed (student shadow before verify); verify first daytime pass. Collect 47040998024 green, 82 published.
+- 12-03 09Z (2dc512b): DR3 answered. Fusion majority ties fell to Python set order (random per process): 6% of cover, 8% of visibility
+  fusions on 12-02; Vail flipped good/thin hourly (ch11 good vs ch2 thin, ch21 under conf). Ties now go to summed conf, even split = no value.
+  vail-ch2 (ridge, mostly forest; Nov-15 profile "bare and brown") reads patchy/bare, Sonnet mostly/full 4/5: block rule needs more checks. Collect 47073816527 green, 82 published.
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner
