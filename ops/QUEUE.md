@@ -28,6 +28,13 @@ reads $0.15, stakes $0.20, checks $0.40, lab $0.15 avg.
    called for a cam at most every 3 h, and only when the student is unsure on a published field or snow is falling
    at that resort; unsure fields carry the last confident value (under 3 h) meanwhile. Readers rule still applies
    (random + storm checks; automatic fallback). Target: Haiku reads under 300/day.
+   12-03 17Z (8d28767): calm base cams done. Haiku was hourly on base cams (643 of 1846 Haiku reads on 12-02 were calm base).
+   Now Haiku reads a calm base cam at most every 3 h (SNOWCAM_BASE_HAIKU_EVERY_H); frames between get a student reading of the
+   snow fields (student >= Haiku on base cams, random checks 14 d: cover 97/95, fresh 99/99, guns 98/96, precip 99/99) with
+   busyness/lift line/lifts carried from that Haiku read (carried 1-3 h agrees with Sonnet 91.3% vs fresh 91.3-91.8%, n 1856).
+   Collect 47160318669: 84 student reads (41 base), 90 Haiku (16Z pass: 1 student, 109 Haiku). Next: 12-04 compare Haiku reads/day
+   and base_busyness check agreement on carried reads; then snowy resorts (781 of 1846 on 12-02): Haiku only while snow is
+   falling now/next 3 h instead of the 24 h window (student storm accuracy still behind: lab first).
 3. Stakes: turn the snow-line gate on (skip Sonnet when the board matches the last read; shadow showed 40-46%
    skips at 6-7% off by 1 in+). One batch lab test: Haiku at full size vs Sonnet on 100 saved stake frames; if
    within 1 in on 90%+, Haiku reads stakes and Sonnet checks a 10% sample. Target: stakes under $0.20/day.

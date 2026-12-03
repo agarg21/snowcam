@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-03T17:10Z (scheduled run)
-updated: 2026-12-03T14:45Z (scheduled run: S0d step 2 student v4 retrain, no gain)
+run: none
+updated: 2026-12-03T17:35Z (scheduled run: S0d step 2 calm base cams to the student)
 
 ## Now
 - 106 resorts monitored (341 cams, 330 usable); 74 published in the feed (11-30 01:25Z); every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -42,6 +42,8 @@ updated: 2026-12-03T14:45Z (scheduled run: S0d step 2 student v4 retrain, no gai
 - 12-03 13Z (lab only): S0d step 2 retrain. Archives 11-27+ carry no check labels; lab/student_v4.py joins verifications. v4 on all days
   (9125 Sonnet labels, 396 snow-day) = v3 within 2 pts except visibility (+1..+11): linear probe saturated, not shipped. Old-day embeddings on
   snowcam-lab branch emb-old. v0.9 production cover 143/147 (97%). 12-03 to 14Z $0.83 (Sonnet stakes $0.37). Collect 6/6 green.
+- 12-03 17Z (8d28767): S0d calm base cams: Haiku at most every 3 h, student reads between with base fields carried. Collect 47160318669 green:
+  84 student / 90 Haiku reads (16Z: 1 / 109); feed 82 published, base_busyness on 29. 12-03 to 17Z $1.60 (Haiku reads $0.31, stakes $0.46, checks $0.83).
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner
