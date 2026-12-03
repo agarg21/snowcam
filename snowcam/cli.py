@@ -204,6 +204,14 @@ def _burst_paths(path: Path) -> list[Path]:
     return [path] + sorted(path.parent.glob(path.stem + "_b*.jpg"))
 
 
+def _local_frames(rows) -> tuple[list, int]:
+    """Frames are not kept between cloud runs. Rows whose image is not on this runner were captured by an
+    earlier pass inside the --since-hours window and already read or skipped there: leave them (re-handling
+    them wrote duplicate skips and, once a skip no longer applied, crashed the read on a missing file)."""
+    keep = [r for r in rows if r["path"] and Path(r["path"]).exists()]
+    return keep, len(rows) - len(keep)
+
+
 _SOLO_STATE: dict = {}
 
 
@@ -252,6 +260,10 @@ def read_pending(reg, con, dry_run: bool, samples: int, since_hours: float, limi
         "select f.* from frames f left join readings r on r.frame_id=f.id "
         "where r.id is null and f.gate_status in ('pass','degraded') and f.ts>=? order by f.ts", (since,)
     ).fetchall()
+    if not dry_run:
+        rows, elsewhere = _local_frames(rows)
+        if elsewhere:
+            print(f"{elsewhere} unread frames from an earlier pass (images not on this runner) left alone")
     if limit:
         rows = rows[:limit]
     if not rows:

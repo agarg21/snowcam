@@ -836,3 +836,12 @@ def test_view_note_marks_profile_conditions_stale():
     assert note in req["messages"][0]["content"][-1]["text"]
     assert reader.view_note(Cam(id="d", name="D", feed="x", role="trail", resort_id="r", resort_name="R",
                                 lat=0, lon=0, tz="UTC")) == ""
+
+
+def test_local_frames_leaves_earlier_runner_frames(tmp_path):
+    from snowcam.cli import _local_frames
+    here = tmp_path / "a.jpg"
+    here.write_bytes(b"x")
+    rows = [{"path": str(here)}, {"path": str(tmp_path / "gone.jpg")}, {"path": None}]
+    keep, elsewhere = _local_frames(rows)
+    assert keep == [rows[0]] and elsewhere == 2
