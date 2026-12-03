@@ -33,7 +33,10 @@ SAMPLE_TARGET = 100
 # checks at 1 per pass instead of PER_RESORT_PER_RUN, and all initial checks (first-100 and re-checks)
 # share a daily budget, resorts not yet on the pages first. The bar is unchanged; it is reached slower.
 PUBLISHED_INITIAL_PER_RUN = 1
-INITIAL_PER_DAY = 150
+# 12-03 21Z (S0d step 4): 150 -> 80. On 12-03 the 150 went 65 to resorts off the pages (first 100 and re-checks)
+# and 85 to 36 published resorts still short of 100; 80 keeps every off-page check and ~15/day for the published
+# ones (shuffled, so no resort starves). Saves ~70 batched Sonnet checks (~$0.29/day). Same bar, reached slower.
+INITIAL_PER_DAY = 80
 PUBLISH_MIN_READS = 20
 FIELD_MIN = 20
 MIN_DAYS = 2
@@ -362,6 +365,7 @@ def pick(con, reg, since_iso: str, rng: random.Random) -> list[tuple]:
                 rblocks = cam_blocks(con, rejudge)
             out += [(row, cam, "initial") for row, cam in recheck_picks(items, rblocks, rejudge)]
     left = max(0, INITIAL_PER_DAY - initial_used_today(con))
+    rng.shuffle(out_pub)  # the published share is small now: spread it across resorts, not reading order
     out = (out + out_pub)[:left]  # resorts not yet on the pages first
     # Late top-ups first (snow fields before the rest, random order within), then ~10% spot checks.
     if late_left:
