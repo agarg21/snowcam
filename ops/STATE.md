@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-03T17:10Z (scheduled run)
 updated: 2026-12-03T14:45Z (scheduled run: S0d step 2 student v4 retrain, no gain)
 
 ## Now
