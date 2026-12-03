@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-03T21:10Z (scheduled)
-updated: 2026-12-03T17:35Z (scheduled run: S0d step 2 calm base cams to the student)
+run: none
+updated: 2026-12-03T22:00Z (scheduled run: S0d step 4 initial checks 150 -> 80/day; collect ffmpeg hang fix)
 
 ## Now
 - 106 resorts monitored (341 cams, 330 usable); 74 published in the feed (11-30 01:25Z); every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -15,9 +15,6 @@ updated: 2026-12-03T17:35Z (scheduled run: S0d step 2 calm base cams to the stud
   calls rows are lost; the 16:27Z feed did publish). Data branch now holds snowcam.db.gz (105 MB -> 14.9 MB); all workflows restore via
   .github/scripts/restore-db.sh, which fails loudly; collect never saves after a failed restore; save fails at 90 MB packed. Collect
   46700882789 green, feed 79 published (was 74). Read the db: `git show origin/data:snowcam.db.gz | gunzip > /tmp/s.db`.
-- 12-01 21Z (4aeba80): Haiku fresh_snow at conf 0.6 agrees 84% vs 98% at 0.7+ (unblocked cams). Cam block rule now also runs on each
-  cam's conf<0.7 band (`fresh_snow:low`, 43 cams): those reads unpublished + unscored; 7 cams regain confident fresh_snow. Global 0.7 floor
-  rejected (sim: A-Basin, Wildcat off). Collect 46746765006 green: Windham +fresh_snow, 79 published. 12-01 to 20Z $3.62 ($2.09 recurring).
 - 12-02 01-05Z (e8775f1, faff0e2): re-checks only to reads that can score a snow field; S0c student solo reads at calm resorts (guard: off at 3+ pts below Haiku-read, 7 days).
 - 12-02 09Z (4cb8c1d): Snowshoe added (2 live streams), feed 106 resorts / 79 published. Mountain Creek cam offline since March; Mt Baker no cams.
   S0c student reads not yet seen (night). Storm checks 386 (S5 gate 400).
@@ -44,6 +41,9 @@ updated: 2026-12-03T17:35Z (scheduled run: S0d step 2 calm base cams to the stud
   snowcam-lab branch emb-old. v0.9 production cover 143/147 (97%). 12-03 to 14Z $0.83 (Sonnet stakes $0.37). Collect 6/6 green.
 - 12-03 17Z (8d28767): S0d calm base cams: Haiku at most every 3 h, student reads between with base fields carried. Collect 47160318669 green:
   84 student / 90 Haiku reads (16Z: 1 / 109); feed 82 published, base_busyness on 29. 12-03 to 17Z $1.60 (Haiku reads $0.31, stakes $0.46, checks $0.83).
+- 12-03 21Z (c457521, beed849): initial checks 150 -> 80/day (12-03: 65 to off-page resorts, 85 to 36 published <100; off-page keep all,
+  published share shuffled), ~$0.29/day. 21:17Z pass lost (apt hung installing ffmpeg past the 20-min job limit): step now 4 min, non-fatal.
+  Collect 47209089377 green, 82 published; student calm reads 92.4% (184) vs Haiku 91.6%. 12-03 to 20Z $1.92.
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner

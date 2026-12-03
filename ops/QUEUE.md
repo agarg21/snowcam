@@ -40,6 +40,9 @@ reads $0.15, stakes $0.20, checks $0.40, lab $0.15 avg.
    within 1 in on 90%+, Haiku reads stakes and Sonnet checks a 10% sample. Target: stakes under $0.20/day.
 4. Checks: as the 11-26/27 resorts finish their first 100, step INITIAL_PER_DAY 150 -> 60; storm 40 -> 20 after
    v4; late top-ups 30 -> 10. Same D49 bar, reached slower. Target: checks under $0.40/day.
+   12-03 21Z (c457521): INITIAL_PER_DAY 150 -> 80 (off-page resorts keep all; 12-03 used 65); published-under-100 share shuffled.
+   Next: 12-04/05 confirm checks/day ~150 (80 initial + 30 late + 40 storm) and check-batch $ ~$0.6; then storm 40 -> 20, late 30 -> 10.
+   Also seen: Sonnet stake reads average 700 output tokens (half over 600, thinking on the auto-tool path): ~half the stake cost; lab a no-thinking variant.
 5. Lab: at most $1 a week, via the Batch API (half price) where possible.
 
 ## S0c Student reads alone at calm resorts (owner session 12-02; biggest remaining saving)
