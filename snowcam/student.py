@@ -318,3 +318,25 @@ def solo_fields(fields: dict, sure: dict) -> dict | None:
             return None
         out[f] = {"value": val, "conf": v["conf"]}
     return out
+
+
+# --- Base cams at calm resorts (S0d step 2, 12-03) -------------------------------------------------
+# The student has no head for base busyness, lift lines or lifts. At a calm resort a base cam is read by
+# Haiku at most every BASE_HAIKU_EVERY_H hours; frames between are read by the student (snow fields, where
+# the random checks show it matching or beating Haiku on base cams: cover 97/95, fresh 99/99, guns 98/96,
+# precipitation 99/99, 11-19..12-03) and carry Haiku's base fields from that read. Lab 12-03 on 1856 checked
+# calm base frames: busyness carried from a 1-3 h old Haiku read agrees with Sonnet as often as a fresh read
+# (91.3% vs 91.3-91.8%). Carried values sit in the reading, so random and spot checks judge them on the new frame.
+BASE_HAIKU_EVERY_H = float(os.environ.get("SNOWCAM_BASE_HAIKU_EVERY_H", "3.0"))
+
+
+def base_solo(fields: dict, sure: dict, haiku_fields: dict) -> tuple[dict | None, list]:
+    """(reading, carried field names) for a base cam frame: the student's sure values on the fields a Haiku
+    base read gives, plus the rest carried from that Haiku read; (None, []) when the student is unsure."""
+    keep = {f: v for f, v in fields.items() if f in haiku_fields}
+    out = solo_fields(keep, {f: sure.get(f) for f in keep})
+    if out is None:
+        return None, []
+    carried = sorted(f for f in haiku_fields if f not in out)
+    out.update({f: haiku_fields[f] for f in carried})
+    return out, carried

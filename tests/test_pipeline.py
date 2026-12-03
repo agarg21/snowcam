@@ -858,3 +858,20 @@ def test_tied_vote_is_deterministic_not_set_order():
     two_one = [("trail", {"snow_cover": f("patchy", 0.6)}), ("trail", {"snow_cover": f("bare", 0.6)}),
                ("trail", {"snow_cover": f("full", 0.9)})]
     assert fusion.fuse("Vail", two_one, []).fused["snow_cover"] == "thin"
+
+
+def test_base_solo_keeps_haiku_fields_and_carries_the_rest():
+    from snowcam import student
+    haiku = {"fresh_snow": {"value": "none", "conf": 0.8}, "snow_cover": {"value": "bare", "conf": 0.9},
+             "snowmaking": {"value": "off", "conf": 0.7}, "base_busyness": {"value": "light", "conf": 0.6},
+             "lift_line": {"value": "unknown", "conf": 0.9}, "precip_now": {"value": "none", "conf": 0.8}}
+    st = {"snow_cover": {"value": "thin", "conf": 0.97}, "fresh_snow": {"value": "none", "conf": 0.99},
+          "visibility": {"value": "poor", "conf": 0.4}, "snowmaking": {"value": "off", "conf": 0.99},
+          "precip_now": {"value": "none", "conf": 0.99}}
+    sure = {"snow_cover": True, "fresh_snow": True, "visibility": False, "snowmaking": True, "precip_now": True}
+    out, carried = student.base_solo(st, sure, haiku)
+    assert carried == ["base_busyness", "lift_line"]
+    assert "visibility" not in out  # base reads give no visibility; the student's unsure one is ignored
+    assert out["snow_cover"]["value"] == "thin" and out["base_busyness"] == haiku["base_busyness"]
+    assert student.base_solo(st, {**sure, "snowmaking": False}, haiku) == (None, [])
+    assert student.base_solo(st, sure, {"base_busyness": haiku["base_busyness"]}) == (None, [])

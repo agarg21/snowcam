@@ -217,10 +217,22 @@ _SOLO_STATE: dict = {}
 
 def _student_reads(con, cam, row) -> bool:
     """S0c: at a calm resort, a trail or summit cam's daylight frame may be read by the student alone
-    (no model call) when it is sure on every field it reads. True when it stored the reading."""
+    (no model call) when it is sure on every field it reads. S0d (12-03): a base cam's frame too, when Haiku
+    read that cam within BASE_HAIKU_EVERY_H hours; its busyness, lift line and lifts carry from that read.
+    True when it stored the reading."""
     from . import student
-    if cam.role not in student.SOLO_ROLES or not student.solo_pick(row["id"]) or not _calm(con, cam.resort_id):
+    base = cam.role == "base"
+    if (cam.role not in student.SOLO_ROLES and not base) or not student.solo_pick(row["id"]) \
+            or not _calm(con, cam.resort_id):
         return False
+    carry = None
+    if base:  # S0d: Haiku reads a calm base cam at most every BASE_HAIKU_EVERY_H hours
+        t = datetime.fromisoformat(row["ts"])
+        carry = con.execute("select ts, fields from readings where cam=? and model like '%haiku%' and ts>=? and ts<? "
+                            "order by ts desc limit 1",
+                            (cam.id, (t - timedelta(hours=student.BASE_HAIKU_EVERY_H)).isoformat(), row["ts"])).fetchone()
+        if not carry:
+            return False
     sun = ((json.loads(row["gates"] or "{}") or {}).get("metrics", {}) or {}).get("sun_elevation")
     if (sun if sun is not None else -90) < -6 or not row["path"] or not Path(row["path"]).exists():
         return False
@@ -238,11 +250,17 @@ def _student_reads(con, cam, row) -> bool:
     except Exception as e:  # a bad frame or model error: Haiku reads it
         print(f"{cam.id:22s} student error {type(e).__name__}: {str(e)[:120]}")
         return False
-    out = student.solo_fields(fields, sure)
+    note = "student read alone (calm resort)"
+    if base:
+        out, carried = student.base_solo(fields, sure, json.loads(carry["fields"] or "{}"))
+        note += f"; {', '.join(carried) or 'nothing'} carried from the Haiku read at {carry['ts'][:16]}"
+        _SOLO_STATE["base"] = _SOLO_STATE.get("base", 0) + (out is not None)
+    else:
+        out = student.solo_fields(fields, sure)
     if out is None:
         return False
     rid = store.insert_reading(con, row["id"], cam.id, row["ts"], f"student-{s.version}", f"student-{s.version}",
-                               out, "student read alone (calm resort)", {})
+                               out, note, {})
     student.log_pred(con, s, rid, row["id"], cam.id, row["ts"], fields, sure, embs)
     con.commit()
     last = store.DATA / "last" / f"{cam.id}.jpg"
@@ -335,7 +353,7 @@ def read_pending(reg, con, dry_run: bool, samples: int, since_hours: float, limi
           f"{len(jobs)} to read; gates already held back {gate_held} frames (dark, fog, frozen, moved)")
     if _SOLO_STATE.get("why"):
         print(f"student calm reads: {solo} this pass ({_SOLO_STATE['tried']} tried, share {_SOLO_STATE['share']:.0%}); "
-              f"{_SOLO_STATE['why']}")
+              f"{_SOLO_STATE.get('base', 0)} of them base cams carrying Haiku's base fields; {_SOLO_STATE['why']}")
     con.commit()
 
     def run(job):
