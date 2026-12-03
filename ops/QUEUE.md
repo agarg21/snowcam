@@ -22,7 +22,9 @@ stakes morning + snow every 6 h, student calm share 100%) -> expect ~$2/day. Bud
 reads $0.15, stakes $0.20, checks $0.40, lab $0.15 avg.
 1. Meter: log lab-run cost into `calls` (kind lab) so `calls` matches the Console; report the Console-equivalent daily total.
 2. Student v4 (S5 unblocked: 461 storm labels): retrain with Sonnet + storm labels; add heads for base_busyness and
-   lifts_moving from Sonnet/Haiku labels. Then routing: the student reads every trail/summit/base frame; Haiku is
+   lifts_moving from Sonnet/Haiku labels. 12-03 13Z: retrain done in the lab (lab/student_v4.py): no gain over v3 (held-out 12-01+ within
+   2 pts, visibility +1..+11, fresh-snow snow cases 10/17 vs 12/17), so v3 stays; more labels don't help the linear probe. Skip to routing
+   with v3 (heads for base_busyness/lifts_moving only if base cams move to the student). Then routing: the student reads every trail/summit/base frame; Haiku is
    called for a cam at most every 3 h, and only when the student is unsure on a published field or snow is falling
    at that resort; unsure fields carry the last confident value (under 3 h) meanwhile. Readers rule still applies
    (random + storm checks; automatic fallback). Target: Haiku reads under 300/day.

@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-03T13:12Z (scheduled)
-updated: 2026-12-03T09:40Z (scheduled run: DR3 Vail cover flip; fusion ties)
+run: none
+updated: 2026-12-03T14:45Z (scheduled run: S0d step 2 student v4 retrain, no gain)
 
 ## Now
 - 106 resorts monitored (341 cams, 330 usable); 74 published in the feed (11-30 01:25Z); every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -45,6 +45,9 @@ updated: 2026-12-03T09:40Z (scheduled run: DR3 Vail cover flip; fusion ties)
 - 12-03 09Z (2dc512b): DR3 answered. Fusion majority ties fell to Python set order (random per process): 6% of cover, 8% of visibility
   fusions on 12-02; Vail flipped good/thin hourly (ch11 good vs ch2 thin, ch21 under conf). Ties now go to summed conf, even split = no value.
   vail-ch2 (ridge, mostly forest; Nov-15 profile "bare and brown") reads patchy/bare, Sonnet mostly/full 4/5: block rule needs more checks. Collect 47073816527 green, 82 published.
+- 12-03 13Z (lab only): S0d step 2 retrain. Archives 11-27+ carry no check labels; lab/student_v4.py joins verifications. v4 on all days
+  (9125 Sonnet labels, 396 snow-day) = v3 within 2 pts except visibility (+1..+11): linear probe saturated, not shipped. Old-day embeddings on
+  snowcam-lab branch emb-old. v0.9 production cover 143/147 (97%). 12-03 to 14Z $0.83 (Sonnet stakes $0.37). Collect 6/6 green.
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner
