@@ -135,7 +135,7 @@ def test_spend_uses_calls_table_and_splits_onboarding():
         con.execute("insert into verifications(reading_id, cam, resort, ts, phase, model, created) "
                     "values (?, 'new-1', 'new', ?, 'initial', 'claude-sonnet-5-5', ?)", (i, day(24), day(24)))
     found, line = health.spend_findings(con, NOW)
-    assert "Model spend 2026-11-24: $8.00 (recurring $2.00, one-time onboarding $6.00)" in line
+    assert "Model spend 2026-11-24: $8.00 (recurring $2.00, one-time onboarding $6.00, lab $0.00)" in line
     assert "7-day recurring average $2.00/day" in line and found == []
 
 
@@ -159,3 +159,20 @@ def test_duplicate_cams_flagged_but_not_dark_lookalikes():
         con.execute("insert into frames(cam, ts, phash, gate_status) values ('beta-2', ?, '0000000000000000', 'fail')", (ts,))
     keys = {f.key for f in health.dup_findings(reg, con, NOW)}
     assert keys == {"dup:alpha-2"}
+
+
+def test_lab_spend_imported_once_and_kept_out_of_recurring(tmp_path):
+    from snowcam import labspend
+    con = _con()
+    calls = [(_t(24), "read", "claude-sonnet-5-5", 100, 10, 0, 0, 0.75), (_t(24), "check", "claude-haiku-5-5", 50, 5, 0, 0, 0.25)]
+    labspend.write(tmp_path / "out", calls, "prompt_experiment")
+    (tmp_path / "lc").mkdir()
+    (tmp_path / "out" / "calls.json").rename(tmp_path / "lc" / "123.json")
+    (tmp_path / "lc" / "bad.json").write_text("{")
+    assert labspend.import_dir(con, tmp_path / "lc") == (1, 1.0)
+    assert labspend.import_dir(con, tmp_path / "lc") == (0, 0.0)  # once only
+    assert labspend.import_dir(con, tmp_path / "missing") == (0, 0.0)
+    assert {r[0] for r in con.execute("select kind from calls")} == {"lab"}
+    con.execute("insert into calls(ts, kind, model, cost) values (?, 'read', 'claude-haiku-5-5', 2.0)", (_t(24),))
+    found, line = health.spend_findings(con, NOW)
+    assert "$3.00 (recurring $2.00, one-time onboarding $0.00, lab $1.00)" in line

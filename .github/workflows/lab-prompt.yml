@@ -14,7 +14,7 @@ on:
         default: ""
 
 permissions:
-  contents: read
+  contents: write   # the labcost branch only (spend meter, 12-03)
   actions: read
 
 jobs:
@@ -47,6 +47,23 @@ jobs:
           find frames -name '*.jpg' | wc -l
       - name: Run the experiment
         run: python -m lab.prompt_experiment frames --n "${{ inputs.n }}" --pv "${{ inputs.pv }}" --out lab-out
+      - name: Record lab spend (labcost branch; collect imports it into calls)
+        if: always()
+        env:
+          LC_TOKEN: ${{ github.token }}
+        run: |
+          [ -s lab-out/calls.json ] || { echo "no calls.json"; exit 0; }
+          f="${{ github.run_id }}.json"
+          for i in 1 2 3 4 5; do
+            rm -rf /tmp/lc && mkdir /tmp/lc && cd /tmp/lc && git init -q
+            git remote add origin "https://x-access-token:${LC_TOKEN}@github.com/$GITHUB_REPOSITORY"
+            if git fetch -q origin labcost 2>/dev/null; then git checkout -q -b labcost FETCH_HEAD; else git checkout -q --orphan labcost; fi
+            cp "$GITHUB_WORKSPACE/lab-out/calls.json" "$f" && git add "$f"
+            git -c user.name=snowcam-lab-spend -c user.email=actions@users.noreply.github.com commit -qm "lab spend $f" || exit 0
+            git push -q origin labcost && { echo "recorded $f"; exit 0; }
+            cd "$GITHUB_WORKSPACE"; sleep $((i * 5))
+          done
+          echo "::warning::lab spend not recorded"
       - uses: actions/upload-artifact@v4
         with:
           name: lab-prompt-${{ github.run_id }}

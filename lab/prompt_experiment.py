@@ -52,6 +52,8 @@ def main() -> None:
     ap.add_argument("--out", default="lab-out")
     ap.add_argument("--pv", default="", help="only stored reads made with this prompt version (e.g. v0.7)")
     a = ap.parse_args()
+    from snowcam import labspend
+    labspend.record_on_exit(a.out, "prompt_experiment")  # spend meter (12-03)
     reg = load_registry()
     con = sqlite3.connect(store.DATA / "snowcam.db")
     con.row_factory = sqlite3.Row

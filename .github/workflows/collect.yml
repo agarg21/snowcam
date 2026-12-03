@@ -37,6 +37,10 @@ jobs:
             git archive data refs 2>/dev/null | tar -x -C data 2>/dev/null || true
             git archive data last 2>/dev/null | tar -x -C data 2>/dev/null || true
           fi
+          # lab-run spend files (lab-prompt / lab-cost push them; imported into calls once, 12-03)
+          if git fetch origin labcost:labcost 2>/dev/null; then
+            mkdir -p data/labcost && git archive labcost | tar -x -C data/labcost || true
+          fi
 
       - uses: actions/setup-python@v5
         with:
@@ -90,6 +94,7 @@ jobs:
           python -m snowcam.cli fuse
           python -m snowcam.cli report
           python -m snowcam.cli savings || true
+          python -m snowcam.cli lab-spend || true
           python -m snowcam.cli cost --days 2 || true
           python -m snowcam.cli stake-gate || true
 

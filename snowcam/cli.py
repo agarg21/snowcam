@@ -753,6 +753,7 @@ def main(argv=None) -> None:
     st.add_argument("--check-only", action="store_true", help="exit 0 only if there are frames to read")
     sub.add_parser("student-report", help="student vs Haiku against the random Sonnet checks")
     sub.add_parser("weather", help="refresh NWS forecasts (every 3 h per resort) and print snowy resorts")
+    sub.add_parser("lab-spend", help="import lab-run spend (data/labcost/*.json from the labcost branch) into calls")
     cp = sub.add_parser("cost", help="actual model spend per day, from recorded token usage")
     cp.add_argument("--days", type=int, default=7)
     hc = sub.add_parser("health", help="daily health check, no model calls")
@@ -844,6 +845,10 @@ def main(argv=None) -> None:
     elif a.cmd == "stake-gate":
         from . import stakegate
         print(stakegate.report(con))
+    elif a.cmd == "lab-spend":
+        from . import labspend
+        n, usd = labspend.import_dir(con, store.DATA / "labcost")
+        print(f"lab spend: imported {n} run(s), ${usd:.2f}")
     elif a.cmd == "cost":
         print(cost_table(con, a.days))
     elif a.cmd == "report":

@@ -92,6 +92,8 @@ def main() -> None:
     ap.add_argument("--stakes", type=int, default=25)
     ap.add_argument("--out", default="lab-out")
     a = ap.parse_args()
+    from snowcam import labspend
+    labspend.record_on_exit(a.out, "cost_experiment")  # spend meter (12-03)
     reg = load_registry()
     con = sqlite3.connect(store.DATA / "snowcam.db")
     con.row_factory = sqlite3.Row

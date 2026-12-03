@@ -250,15 +250,22 @@ def onboarding_spend(con, onboard_days: int = ONBOARD_DAYS) -> dict[str, float]:
     return dict(out)
 
 
+def lab_spend(con) -> dict[str, float]:
+    """Lab-run $ per UTC day (kind 'lab', imported from the labcost branch; 12-03)."""
+    return {d: v or 0.0 for d, v in con.execute("select substr(ts,1,10), sum(cost) from calls where kind='lab' group by 1")}
+
+
 def spend_findings(con, now: datetime) -> tuple[list[Finding], str]:
     spend = daily_spend(con)
     onboard = onboarding_spend(con)
-    recurring = {d: max(0.0, v - onboard.get(d, 0.0)) for d, v in spend.items()}
+    lab = lab_spend(con)
+    recurring = {d: max(0.0, v - onboard.get(d, 0.0) - lab.get(d, 0.0)) for d, v in spend.items()}
     yday = (now - timedelta(days=1)).strftime("%Y-%m-%d")
     week = [(now - timedelta(days=i)).strftime("%Y-%m-%d") for i in range(1, 8)]
-    y, yo = spend.get(yday, 0.0), onboard.get(yday, 0.0)
+    y, yo, yl = spend.get(yday, 0.0), onboard.get(yday, 0.0), lab.get(yday, 0.0)
     avg = sum(recurring.get(d, 0.0) for d in week) / 7
-    line = (f"Model spend {yday}: ${y:.2f} (recurring ${y - yo:.2f}, one-time onboarding ${yo:.2f}); "
+    line = (f"Model spend {yday}: ${y:.2f} (recurring ${recurring.get(yday, 0.0):.2f}, one-time onboarding ${yo:.2f}, "
+            f"lab ${yl:.2f}); "
             f"7-day recurring average ${avg:.2f}/day (budget ${RECURRING_BUDGET:.2f})")
     found = []
     if y > DAY_CAP:
