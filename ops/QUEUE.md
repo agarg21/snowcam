@@ -16,6 +16,8 @@ for growth. 11-30 owner session shipped calm pacing + stake 180 min + $150 month
 11-28: $8.32 = $3.34 recurring + $4.99 onboarding; 7-day recurring average $2.16/day and rising.
 
 ## S0d API spend under $1.50/day (owner 12-03): measure the 12-03 owner-session cuts first
+Console (for_snow key, owner screen 12-03): 11-28 $8.38, 11-29 $6.92, 11-30 $6.13, 12-01 $6.19, 12-02 $6.46. The calls
+table was $1-2.2/day lower: lab runs are not logged there. Log lab-run cost into `calls` (kind lab) so the meter matches.
 12-02: $4.23 total ($2.50 Sonnet checks incl. $1.62 first-100, $0.85 Haiku reads, $0.77 Sonnet stakes).
 Shipped 12-03 03Z: published resorts finish first-100 at 1 check/pass, all initial checks <= 150/day
 (unpublished first); storm checks 150 -> 40/day (461 collected, S5 unblocked); stakes morning slot only,
