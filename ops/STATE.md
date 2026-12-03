@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-03T09:10Z (scheduled)
 updated: 2026-12-03T05:35Z (scheduled run: lab spend in the meter; storm-hard fix)
 
 ## Now
