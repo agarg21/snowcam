@@ -24,6 +24,11 @@ Shipped 12-03 03Z: published resorts finish first-100 at 1 check/pass, all initi
 snow re-reads every 6 h; student calm share 25% -> 100% (auto-off unchanged). Measure 12-04 by kind;
 next levers: student v4 (S5), stake gate from shadow (S0b), calm pacing 2 h -> 2.5 h, spot share.
 Also: storm-hard picks are 0 so far (student_preds lookback?): fix or drop.
+12-03 05Z (8bbe33a): lab spend now in `calls` (kind lab): lab-prompt/lab-cost push calls.json to the `labcost` branch, collect imports once
+(lab_imports); health line shows lab apart from recurring. Backfilled 4 lab-prompt runs from run logs ($4.07). Meter vs Console now: 11-28 8.32/8.38,
+11-29 7.07/6.92, 11-30 6.02/6.13, 12-01 5.53/6.19 (16:00/16:17Z lost saves), 12-02 6.65/6.46. First real lab run: confirm "recorded <id>.json".
+12-03 05Z (2nd commit): storm-hard was 0/461 because storm_pick drops frames not on this runner (all earlier passes) and this pass had no
+student answers until after verify; shadow now runs before verify. Confirm in a daytime log: storm-hard rows in verifications.
 
 ## S0c Student reads alone at calm resorts (owner session 12-02; biggest remaining saving)
 Haiku reads were $0.74 on 12-01 (1577). Route trail/summit cams at resorts weather.snowy() is False

@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-03T05:10Z (scheduled run)
-updated: 2026-12-03T01:20Z (scheduled run: read leaves earlier passes' frames alone)
+run: none
+updated: 2026-12-03T05:35Z (scheduled run: lab spend in the meter; storm-hard fix)
 
 ## Now
 - 106 resorts monitored (341 cams, 330 usable); 74 published in the feed (11-30 01:25Z); every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -43,6 +43,8 @@ updated: 2026-12-03T01:20Z (scheduled run: read leaves earlier passes' frames al
   89% (101) vs v0.8 90%: lab 98% not yet seen; misses Haiku patchy 0.6 vs Sonnet mostly 0.5. Re-checks 12-02: 62, 49 score a snow field.
 - 12-03 01Z (5e8d09e): collect 12-02 21:31Z (GitHub backup cron) failed: read re-selected a frame an earlier pass captured (0.5 h window),
   image not on its runner. Read now leaves such rows alone (also ends duplicate skip rows: 6678 for 5490 frames). Collect 47009537880 green, 82 published.
+- 12-03 05Z (8bbe33a +1): lab-run spend now metered (kind lab via labcost branch; 12-02 total $6.65 = $2.60 recurring + $1.62 onboarding + $2.43 lab,
+  Console $6.46). Storm-hard picks fixed (student shadow before verify); verify first daytime pass. Collect 47040998024 green, 82 published.
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner
