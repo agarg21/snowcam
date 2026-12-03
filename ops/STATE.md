@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-03T01:10Z (scheduled)
-updated: 2026-12-02T21:45Z (scheduled run: broken checker replies unscored)
+run: none
+updated: 2026-12-03T01:20Z (scheduled run: read leaves earlier passes' frames alone)
 
 ## Now
 - 106 resorts monitored (341 cams, 330 usable); 74 published in the feed (11-30 01:25Z); every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -10,8 +10,7 @@ updated: 2026-12-02T21:45Z (scheduled run: broken checker replies unscored)
   student >= Haiku on every field; storm checks (146) student behind on visibility 78% vs 88% and
   falling snow 8/11 vs 11/11. Not ready to switch.
 - Weather: NWS forecast per resort every 3 h; 35 snowy resorts on 11-28; storm checks up to 150/day.
-- Spend history 11-27..11-30 in ops/runs/2026-11.md; 7-day recurring avg $2.56/day on 12-01 (budget $3.00).
-- 12-01 01-09Z: v0.8 cover prompt (c0c912d); S0b change + snow-line stake gates in shadow (8e38649, 78ae299). Details in ops/runs/2026-12.md.
+- Spend history 11-27..11-30 in ops/runs/2026-11.md; 7-day recurring avg $2.68/day on 12-02 ($4.22 = $2.60 recurring + $1.62 onboarding; budget $3.00).
 - 12-01 13Z: health `stuck:` lines now score never-published resorts live (were "None checks"): 16/17 lack snow-field COUNT, not
   agreement (Haiku conf < bar on far cams; snow_cover counts v0.7+ only). v0.8 cover: 3 checks so far, judge at 17Z/21Z.
 - 12-01 17Z (672226c): snowcam.db reached 100.4 MB; GitHub rejected the 16:00Z and 16:17Z saves (their reads and ~$0.3-0.5 of
@@ -42,6 +41,8 @@ updated: 2026-12-02T21:45Z (scheduled run: broken checker replies unscored)
 - 12-02 21Z (4844cae): broken checker replies (tool-call markup as values, 6 checks 11-29..12-02 incl. Killington, Bryce) were scored as
   misses in every field; now unscored, rescored in collect 46972126015 (green, 81 published: Crested Butte back). v0.9 production cover so far
   89% (101) vs v0.8 90%: lab 98% not yet seen; misses Haiku patchy 0.6 vs Sonnet mostly 0.5. Re-checks 12-02: 62, 49 score a snow field.
+- 12-03 01Z (5e8d09e): collect 12-02 21:31Z (GitHub backup cron) failed: read re-selected a frame an earlier pass captured (0.5 h window),
+  image not on its runner. Read now leaves such rows alone (also ends duplicate skip rows: 6678 for 5490 frames). Collect 47009537880 green, 82 published.
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner
