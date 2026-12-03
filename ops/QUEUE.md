@@ -15,20 +15,23 @@ fewer reads of cams that rarely change. Target: 7-day recurring average under $2
 for growth. 11-30 owner session shipped calm pacing + stake 180 min + $150 month cap: measure them first. Meter (S2 done 11-29, 547265a): the health line now gives real recurring vs onboarding.
 11-28: $8.32 = $3.34 recurring + $4.99 onboarding; 7-day recurring average $2.16/day and rising.
 
-## S0d API spend under $1.50/day (owner 12-03): measure the 12-03 owner-session cuts first
-Console (for_snow key, owner screen 12-03): 11-28 $8.38, 11-29 $6.92, 11-30 $6.13, 12-01 $6.19, 12-02 $6.46. The calls
-table was $1-2.2/day lower: lab runs are not logged there. Log lab-run cost into `calls` (kind lab) so the meter matches.
-12-02: $4.23 total ($2.50 Sonnet checks incl. $1.62 first-100, $0.85 Haiku reads, $0.77 Sonnet stakes).
-Shipped 12-03 03Z: published resorts finish first-100 at 1 check/pass, all initial checks <= 150/day
-(unpublished first); storm checks 150 -> 40/day (461 collected, S5 unblocked); stakes morning slot only,
-snow re-reads every 6 h; student calm share 25% -> 100% (auto-off unchanged). Measure 12-04 by kind;
-next levers: student v4 (S5), stake gate from shadow (S0b), calm pacing 2 h -> 2.5 h, spot share.
-Also: storm-hard picks are 0 so far (student_preds lookback?): fix or drop.
-12-03 05Z (8bbe33a): lab spend now in `calls` (kind lab): lab-prompt/lab-cost push calls.json to the `labcost` branch, collect imports once
-(lab_imports); health line shows lab apart from recurring. Backfilled 4 lab-prompt runs from run logs ($4.07). Meter vs Console now: 11-28 8.32/8.38,
-11-29 7.07/6.92, 11-30 6.02/6.13, 12-01 5.53/6.19 (16:00/16:17Z lost saves), 12-02 6.65/6.46. First real lab run: confirm "recorded <id>.json".
-12-03 05Z (2nd commit): storm-hard was 0/461 because storm_pick drops frames not on this runner (all earlier passes) and this pass had no
-student answers until after verify; shadow now runs before verify. Confirm in a daytime log: storm-hard rows in verifications.
+## S0d Under $1/day all-in, Console-measured (owner 12-03), by about 12-10. Work these in order
+Console for_snow: 12-02 $6.46 (Sonnet checks $2.50, Haiku reads $0.85 = 1353 trail + 269 base + 160 summit,
+Sonnet stakes $0.77, lab runs ~$1.7, rest spot). 12-03 03Z cuts shipped (initial <=150/day, storm 40/day,
+stakes morning + snow every 6 h, student calm share 100%) -> expect ~$2/day. Budget to reach:
+reads $0.15, stakes $0.20, checks $0.40, lab $0.15 avg.
+1. Meter: log lab-run cost into `calls` (kind lab) so `calls` matches the Console; report the Console-equivalent daily total.
+2. Student v4 (S5 unblocked: 461 storm labels): retrain with Sonnet + storm labels; add heads for base_busyness and
+   lifts_moving from Sonnet/Haiku labels. Then routing: the student reads every trail/summit/base frame; Haiku is
+   called for a cam at most every 3 h, and only when the student is unsure on a published field or snow is falling
+   at that resort; unsure fields carry the last confident value (under 3 h) meanwhile. Readers rule still applies
+   (random + storm checks; automatic fallback). Target: Haiku reads under 300/day.
+3. Stakes: turn the snow-line gate on (skip Sonnet when the board matches the last read; shadow showed 40-46%
+   skips at 6-7% off by 1 in+). One batch lab test: Haiku at full size vs Sonnet on 100 saved stake frames; if
+   within 1 in on 90%+, Haiku reads stakes and Sonnet checks a 10% sample. Target: stakes under $0.20/day.
+4. Checks: as the 11-26/27 resorts finish their first 100, step INITIAL_PER_DAY 150 -> 60; storm 40 -> 20 after
+   v4; late top-ups 30 -> 10. Same D49 bar, reached slower. Target: checks under $0.40/day.
+5. Lab: at most $1 a week, via the Batch API (half price) where possible.
 
 ## S0c Student reads alone at calm resorts (owner session 12-02; biggest remaining saving)
 Haiku reads were $0.74 on 12-01 (1577). Route trail/summit cams at resorts weather.snowy() is False

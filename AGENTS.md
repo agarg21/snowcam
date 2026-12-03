@@ -48,11 +48,11 @@ Tripwise's operator builds and maintains the **pages**. A scheduled task runs th
   run log. Any single day above $10 for any reason: stop adding spend and tell the owner. If the
   7-day recurring average is above $3.00, cutting cost is the top item before anything else, and no
   new resorts are added until the student or another saving makes room. No new paid services,
-  accounts or API keys. **Target (owner 12-03, "credits are burning"): total API spend under
-  $1.50 a day by 12-10 and under $1 a day after student v4; every cost change gets its measured effect
+  accounts or API keys. **Target (owner 12-03): total API spend under $1 a day, as the Console
+  shows it for the for_snow key, by about 12-10 (plan: QUEUE S0d); every cost change gets its measured effect
   in the run log.** The `calls` table misses lab runs (lab-prompt, lab-cost: about $0.85 each; Console
-  showed $6.46 for 12-02 vs $4.23 in `calls`). Lab runs that call the API: at most one a day and
-  $1 each, only when the queue item needs it, with the cost in the run log and in the day's total.
+  showed $6.46 for 12-02 vs $4.23 in `calls`). Lab runs that call the API: at most $1 a week in total
+  (Batch API where possible), only when the queue item needs it, with the cost in the run log and in the day's total.
 - **Readers.** The student model may read alone at calm resorts (weather known and not snowy) on the
   fields where the random checks show it matching or beating Haiku (owner session 12-02, S0c), with
   checks sampling its reads like any other. Anywhere else it replaces a reader only when the report
