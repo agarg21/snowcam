@@ -844,3 +844,17 @@ def test_local_frames_leaves_earlier_runner_frames(tmp_path):
     rows = [{"path": str(here)}, {"path": str(tmp_path / "gone.jpg")}, {"path": None}]
     keep, elsewhere = _local_frames(rows)
     assert keep == [rows[0]] and elsewhere == 2
+
+
+def test_tied_vote_is_deterministic_not_set_order():
+    # DR3 12-03: one trail cam good, one thin flipped Vail's cover by process hash order.
+    f = lambda v, c: {"value": v, "conf": c}
+    even = [("trail", {"snow_cover": f("mostly", 0.6)}), ("trail", {"snow_cover": f("patchy", 0.6)})]
+    assert fusion.fuse("Vail", even, []).fused["snow_cover"] is None
+    assert fusion.fuse("Vail", list(reversed(even)), []).fused["snow_cover"] is None
+    lean = [("trail", {"snow_cover": f("mostly", 0.8)}), ("trail", {"snow_cover": f("patchy", 0.6)})]
+    st = fusion.fuse("Vail", lean, [])
+    assert st.fused["snow_cover"] == "good" and st.fused["conf"]["snow_cover"] == 0.8
+    two_one = [("trail", {"snow_cover": f("patchy", 0.6)}), ("trail", {"snow_cover": f("bare", 0.6)}),
+               ("trail", {"snow_cover": f("full", 0.9)})]
+    assert fusion.fuse("Vail", two_one, []).fused["snow_cover"] == "thin"

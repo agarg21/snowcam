@@ -55,7 +55,22 @@ def fuse(resort_name: str, readings: list[tuple[str, dict]], no_read_reasons: li
         vals = [v for r in roles for f in by_role.get(r, []) if (v := val(f)) is not None]
         if not vals:
             return None
-        v = max(vals, key=lambda v: rank.get(v, -1)) if rank else max(set(vals), key=vals.count)
+        if rank:
+            v = max(vals, key=lambda v: rank.get(v, -1))
+        else:
+            # Majority vote. A tied vote used to fall to set order, which Python randomises per
+            # process, so a resort split one cam each way flipped hour to hour (Vail cover good/thin,
+            # DR3 12-03). Ties go to the higher summed confidence; an even split says nothing.
+            weight = {}
+            for r in roles:
+                for f in by_role.get(r, []):
+                    if (x := val(f)) is not None:
+                        weight[x] = weight.get(x, 0.0) + f[field]["conf"]
+            key = lambda x: (vals.count(x), round(weight[x], 6))
+            ranked = sorted(set(vals), key=key, reverse=True)
+            if len(ranked) > 1 and key(ranked[0]) == key(ranked[1]):
+                return None
+            v = ranked[0]
         conf[field] = max(f[field]["conf"] for r in roles for f in by_role.get(r, []) if val(f) == v)
         return v
 
