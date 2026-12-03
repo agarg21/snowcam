@@ -51,7 +51,11 @@ jobs:
             requirements-student.txt
 
       - run: pip install -r requirements.txt
+      # 12-03 21:17Z pass: apt hung in this step past the 20-min job limit and the whole pass was lost.
+      # A slow mirror now costs only the video cams for one pass.
       - name: ffmpeg for video-stream cams
+        timeout-minutes: 4
+        continue-on-error: true
         run: |
           if grep -q "feed: hls" registry.yaml && ! command -v ffmpeg >/dev/null; then
             sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null

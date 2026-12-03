@@ -59,6 +59,8 @@ def _get_hls_burst(url: str, user_agent: str, frames: int = 3, spacing_s: float 
             return Grab(False, [], f"ffmpeg: {e.stderr.decode(errors='ignore')[:200]}")
         except subprocess.TimeoutExpired:
             return Grab(False, [], "ffmpeg timeout")
+        except FileNotFoundError:  # ffmpeg not installed this pass (its install step may time out)
+            return Grab(False, [], "no ffmpeg")
         ims = []
         for p in sorted(Path(d).glob("f*.jpg")):
             im = Image.open(p)
