@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-03T05:10Z (scheduled run)
 updated: 2026-12-03T01:20Z (scheduled run: read leaves earlier passes' frames alone)
 
 ## Now
