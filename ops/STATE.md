@@ -9,7 +9,7 @@ updated: 2026-12-03T09:40Z (scheduled run: DR3 Vail cover flip; fusion ties)
 - First reader: Haiku 5.5. Student v3 (CLIP + DINOv2, CPU) in shadow. 11-29 report: random checks
   student >= Haiku on every field; storm checks (146) student behind on visibility 78% vs 88% and
   falling snow 8/11 vs 11/11. Not ready to switch.
-- Weather: NWS forecast per resort every 3 h; 35 snowy resorts on 11-28; storm checks up to 150/day.
+- Weather: NWS forecast per resort every 3 h; storm checks 40/day (12-03).
 - Spend history 11-27..11-30 in ops/runs/2026-11.md; 7-day recurring avg $2.68/day on 12-02 ($4.22 = $2.60 recurring + $1.62 onboarding; budget $3.00).
 - 12-01 17Z (672226c): snowcam.db reached 100.4 MB; GitHub rejected the 16:00Z and 16:17Z saves (their reads and ~$0.3-0.5 of
   calls rows are lost; the 16:27Z feed did publish). Data branch now holds snowcam.db.gz (105 MB -> 14.9 MB); all workflows restore via
