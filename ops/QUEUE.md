@@ -22,7 +22,9 @@ public fields 905 -> 1013 over the 5 hours, same value on 859/884 shared. Lost: 
 Vs 12-03 Sonnet checks where the checker answered: cover 221/227, fresh none 152/167, light 35/38, visibility 38/38, precip storm 21/21;
 most misses are the checker answering unknown where the student is sure. Caveat: v5 trained on every day incl. 12-03 (in-sample).
 12-04 13Z: confirmed. 12:21Z pass "API OFF until 18:20Z", 81 fallback reads, 285 fused values at 37 resorts vs 289/38 at 12-03 12Z; 13:15Z 41.
-Next: compare midday (16-20Z) fused values/resorts with 12-03; when credits return, confirm Haiku resumes. Was: confirm "API OFF until", "student fallback reads: N" in the read log and feed fields per published
+12-04 17Z: midday holds. Feed 16:22Z vs 12-03 16:22Z: 82 published, 56 vs 58 with a cam read, public fields 209 vs 195 (cover 51/49,
+guns 48/41, falling 47/42, fresh 31/23, crowds 29/28, visibility 3/12); 16Z pass 129 fallback reads, $0. Visibility loss = student sure on
+84 of 401 vs Haiku 126 of 415 (fog/hazy day differs): no fix. Next: when credits return (probe after 18:20Z, then every 6 h), confirm Haiku resumes. Was: confirm "API OFF until", "student fallback reads: N" in the read log and feed fields per published
 resort (~200 expected at midday); fix student-side problems only. Checks pause, so nothing measures quality out of sample until credits return.
 
 ## S0d Under $1/day all-in, Console-measured (owner 12-03), by about 12-10. Work these in order
