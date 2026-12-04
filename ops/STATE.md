@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-04T13:09Z (scheduled run)
-updated: 2026-12-04T09:30Z (scheduled run: health only, pre-dawn)
+run: none
+updated: 2026-12-04T13:30Z (scheduled run: S0e confirmed, DR4 done)
 
 ## Now
 - 106 resorts monitored (341 cams, 330 usable); 74 published in the feed (11-30 01:25Z); every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -34,6 +34,8 @@ updated: 2026-12-04T09:30Z (scheduled run: health only, pre-dawn)
 - 12-04 02Z owner: API credits out -> API-off mode (4f5d3e2): student v5 reads alone, checks/stakes/profiles pause, publish states hold.
   Not yet triggered (night passes make no calls). 05Z replay of 12-03 (lab/apioff_replay.py): pages keep loading, 61-79 of 82 published
   resorts with a conditions line (real 56-77), fields +12%, 97% same values (QUEUE S0e).
+- 12-04 13Z (9323977): API-off live since 12:21Z (billing 400): 12Z pass 81 student fallback + 11 calm reads, 285 fused values at 37 resorts
+  (12-03 12Z 289 / 38), feed 82 published; 13Z 41 fallback. 12-04 spend $0. DR4: feed `retracted` (678 tie-picked reads, 58 resorts, 7 days).
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner
