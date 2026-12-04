@@ -35,6 +35,11 @@ reads $0.15, stakes $0.20, checks $0.40, lab $0.15 avg.
    Collect 47160318669: 84 student reads (41 base), 90 Haiku (16Z pass: 1 student, 109 Haiku). Next: 12-04 compare Haiku reads/day
    and base_busyness check agreement on carried reads; then snowy resorts (781 of 1846 on 12-02): Haiku only while snow is
    falling now/next 3 h instead of the 24 h window (student storm accuracy still behind: lab first).
+   12-04 01Z (10ea3f0): done for trail/summit. Split of checks 11-20..12-04 at snowy resorts by forecast snow near the frame (2 h before..3 h after):
+   dry frames with the student sure on all fields: storm checks student/Haiku fresh 100/100 (21), precip 100/100 (118), cover 98.7/86.7, snowmaking
+   97.4/97.4, visibility 96.4/91.7; random checks same picture (n 196-559). Falling frames stay Haiku (student precip snow cases 9/12 vs 12/12).
+   Next: 12-04 daytime confirm "N at snowy resorts with no snow forecast near" in the read log and Haiku reads/day (12-03: 1287); then base cams at
+   snowy-dry resorts (106 Haiku reads 12-03) on the same split; storm-random picks now skew to falling/unsure frames (student solo reads aren't storm-picked).
 3. Stakes: turn the snow-line gate on (skip Sonnet when the board matches the last read; shadow showed 40-46%
    skips at 6-7% off by 1 in+). One batch lab test: Haiku at full size vs Sonnet on 100 saved stake frames; if
    within 1 in on 90%+, Haiku reads stakes and Sonnet checks a 10% sample. Target: stakes under $0.20/day.
