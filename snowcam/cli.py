@@ -130,6 +130,27 @@ def _calm(con, resort_id: str) -> bool:
     return _CALM[resort_id]
 
 
+_DRY: dict[tuple, bool] = {}
+SOLO_SNOWY_DRY = os.environ.get("SNOWCAM_SOLO_SNOWY_DRY", "1") != "0"
+
+
+def _dry_snowy(con, resort_id: str, ts: str) -> bool:
+    """S0d (12-04): a snowy resort (snow in the 24 h before or after) with no forecast snow from 2 h before this
+    frame's hour to 3 h after it. Trail/summit cams there may be read by the student alone when it is sure on every
+    field: on such frames (checks 11-20..12-04, student sure on all fields) the student matched or beat Haiku on every
+    field in both the random and the storm checks. Unknown forecast is never dry."""
+    if not SOLO_SNOWY_DRY:
+        return False
+    key = (resort_id, ts[:13])
+    if key not in _DRY:
+        try:
+            from . import weather
+            _DRY[key] = weather.snow_near(con, resort_id, datetime.fromisoformat(ts)) is False
+        except Exception:
+            _DRY[key] = False
+    return _DRY[key]
+
+
 def now_utc() -> datetime:
     return datetime.now(timezone.utc)
 
@@ -222,8 +243,10 @@ def _student_reads(con, cam, row) -> bool:
     True when it stored the reading."""
     from . import student
     base = cam.role == "base"
-    if (cam.role not in student.SOLO_ROLES and not base) or not student.solo_pick(row["id"]) \
-            or not _calm(con, cam.resort_id):
+    if (cam.role not in student.SOLO_ROLES and not base) or not student.solo_pick(row["id"]):
+        return False
+    calm = _calm(con, cam.resort_id)
+    if not calm and (base or not _dry_snowy(con, cam.resort_id, row["ts"])):
         return False
     carry = None
     if base:  # S0d: Haiku reads a calm base cam at most every BASE_HAIKU_EVERY_H hours
@@ -250,7 +273,7 @@ def _student_reads(con, cam, row) -> bool:
     except Exception as e:  # a bad frame or model error: Haiku reads it
         print(f"{cam.id:22s} student error {type(e).__name__}: {str(e)[:120]}")
         return False
-    note = "student read alone (calm resort)"
+    note = "student read alone (calm resort)" if calm else "student read alone (snowy resort, no snow forecast near this hour)"
     if base:
         out, carried = student.base_solo(fields, sure, json.loads(carry["fields"] or "{}"))
         note += f"; {', '.join(carried) or 'nothing'} carried from the Haiku read at {carry['ts'][:16]}"
@@ -259,6 +282,8 @@ def _student_reads(con, cam, row) -> bool:
         out = student.solo_fields(fields, sure)
     if out is None:
         return False
+    if not calm:
+        _SOLO_STATE["dry"] = _SOLO_STATE.get("dry", 0) + 1
     rid = store.insert_reading(con, row["id"], cam.id, row["ts"], f"student-{s.version}", f"student-{s.version}",
                                out, note, {})
     student.log_pred(con, s, rid, row["id"], cam.id, row["ts"], fields, sure, embs)
@@ -353,7 +378,8 @@ def read_pending(reg, con, dry_run: bool, samples: int, since_hours: float, limi
           f"{len(jobs)} to read; gates already held back {gate_held} frames (dark, fog, frozen, moved)")
     if _SOLO_STATE.get("why"):
         print(f"student calm reads: {solo} this pass ({_SOLO_STATE['tried']} tried, share {_SOLO_STATE['share']:.0%}); "
-              f"{_SOLO_STATE.get('base', 0)} of them base cams carrying Haiku's base fields; {_SOLO_STATE['why']}")
+              f"{_SOLO_STATE.get('base', 0)} of them base cams carrying Haiku's base fields, "
+              f"{_SOLO_STATE.get('dry', 0)} at snowy resorts with no snow forecast near; {_SOLO_STATE['why']}")
     con.commit()
 
     def run(job):

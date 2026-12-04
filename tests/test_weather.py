@@ -106,3 +106,20 @@ def test_storm_pick_random_plus_hard(tmp_path, monkeypatch):
     assert [p for p, _ in phases] == ["storm", "storm-hard"]
     assert dict((p, i) for p, i in phases)["storm-hard"] == ids[2]
     assert all(p[1].resort_id == "alta" for p in picks)
+
+
+def test_snow_near_needs_known_hours(tmp_path):
+    # 12-04 S0d: snowy resorts read by the student alone only when no snow is forecast 2 h before to 3 h after.
+    import sqlite3
+    con = sqlite3.connect(tmp_path / "s.db")
+    weather.ensure(con)
+    now = datetime(2026, 12, 4, 15, 20, tzinfo=timezone.utc)
+    h0 = now.replace(minute=0)
+    for k in range(-24, 24):
+        snow = 5.0 if k == -10 else 0.0  # snowed 10 h ago: snowy, but dry near now
+        con.execute("insert into weather_hours values ('alta',?,?,0,0,-5,?)", ((h0 + timedelta(hours=k)).isoformat(), snow, now.isoformat()))
+    assert weather.snowy(con, "alta", now) is True
+    assert weather.snow_near(con, "alta", now) is False
+    assert weather.snow_near(con, "alta", now - timedelta(hours=9)) is True   # within 2 h after the snow hour
+    assert weather.snow_near(con, "alta", now + timedelta(hours=22)) is None  # forecast runs out: unknown
+    assert weather.snow_near(con, "nowhere", now) is None

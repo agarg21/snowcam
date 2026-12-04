@@ -174,6 +174,22 @@ def snowy(con, resort_id: str, now: datetime | None = None) -> bool | None:
     return s["snow_past24_cm"] >= SNOWY_CM or s["snow_next24_cm"] >= SNOWY_CM
 
 
+NEAR_BEFORE_H, NEAR_AFTER_H = 2, 3  # "snow near": forecast snow in the 2 h before this hour through the 3 h after it
+
+
+def snow_near(con, resort_id: str, now: datetime | None = None) -> bool | None:
+    """True when the stored forecast has any snow from NEAR_BEFORE_H hours before this hour through NEAR_AFTER_H
+    hours after it (snow falling now or about to); None if those hours are not all known (12-04, S0d routing)."""
+    ensure(con)
+    h0 = (now or datetime.now(timezone.utc)).replace(minute=0, second=0, microsecond=0)
+    rows = con.execute("select snow_mm from weather_hours where resort=? and hour>=? and hour<=?",
+                       (resort_id, (h0 - timedelta(hours=NEAR_BEFORE_H)).isoformat(),
+                        (h0 + timedelta(hours=NEAR_AFTER_H)).isoformat())).fetchall()
+    if len(rows) < NEAR_BEFORE_H + NEAR_AFTER_H + 1:
+        return None
+    return any((r[0] or 0) > 0 for r in rows)
+
+
 def report(reg, con) -> str:
     """Snowy resorts now, and cams whose fresh-snow reads disagree with the forecast (last 24 h)."""
     ensure(con)

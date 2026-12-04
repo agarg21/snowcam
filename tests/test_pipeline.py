@@ -821,6 +821,45 @@ def test_student_read_alone_is_stored_as_a_reading(tmp_path, monkeypatch):
     cli._SOLO_STATE.clear()
 
 
+def test_student_reads_alone_at_snowy_resort_only_when_dry_near(tmp_path, monkeypatch):
+    # 12-04 S0d: trail/summit cams at a snowy resort, no forecast snow near the frame's hour; base cams stay calm-only.
+    import sqlite3, json
+    import numpy as np
+    from PIL import Image
+    from snowcam import cli, store, student, verify, weather
+    from snowcam.config import Cam
+    con = sqlite3.connect(tmp_path / "t.db"); con.row_factory = sqlite3.Row
+    con.executescript(store.SCHEMA); verify.ensure(con)
+    p = tmp_path / "f.jpg"; Image.new("RGB", (64, 48), "white").save(p)
+    monkeypatch.setattr(store, "DATA", tmp_path)
+    monkeypatch.setattr(student, "EMB_DIR", tmp_path / "emb")
+
+    class Fake:
+        version, backbones = "v3", ["x"]
+        def read_path(self, cam_id, path):
+            return ({"snow_cover": {"value": "good", "conf": 0.95}}, {"snow_cover": True}, [np.zeros(4)])
+    monkeypatch.setattr(student, "solo_reader", lambda: Fake())
+    monkeypatch.setattr(cli, "_calm", lambda con, rid: False)
+    near = [False]
+    monkeypatch.setattr(weather, "snow_near", lambda con, rid, now=None: near[0])
+    cli._SOLO_STATE.clear(); cli._DRY.clear()
+    cam = Cam(id="c", name="C", feed="x", role="trail", resort_id="r", resort_name="R", lat=0, lon=0, tz="UTC")
+    ids = [i for i in range(200) if student.solo_pick(i)]
+    gates = json.dumps({"metrics": {"sun_elevation": 20}})
+    row = {"id": ids[0], "ts": "2099-01-01T15:00:00+00:00", "path": str(p), "gates": gates}
+    assert cli._student_reads(con, cam, row)
+    assert "snowy resort" in con.execute("select notes from readings").fetchone()[0] and cli._SOLO_STATE["dry"] == 1
+    base = Cam(id="b", name="B", feed="x", role="base", resort_id="r", resort_name="R", lat=0, lon=0, tz="UTC")
+    assert not cli._student_reads(con, base, {**row, "id": ids[1]})
+    near[0] = True; cli._DRY.clear()   # snow falling near this hour: Haiku
+    assert not cli._student_reads(con, cam, {**row, "id": ids[2]})
+    near[0] = None; cli._DRY.clear()   # forecast unknown: Haiku
+    assert not cli._student_reads(con, cam, {**row, "id": ids[3]})
+    near[0] = False; cli._DRY.clear(); monkeypatch.setattr(cli, "SOLO_SNOWY_DRY", False)   # switch off
+    assert not cli._student_reads(con, cam, {**row, "id": ids[4]})
+    cli._SOLO_STATE.clear(); cli._DRY.clear()
+
+
 def test_view_note_marks_profile_conditions_stale():
     # 12-02 (v0.9): the mid-November profile text stays for layout only, in the read and the check alike.
     from PIL import Image as _I
