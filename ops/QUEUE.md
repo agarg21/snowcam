@@ -15,6 +15,15 @@ fewer reads of cams that rarely change. Target: 7-day recurring average under $2
 for growth. 11-30 owner session shipped calm pacing + stake 180 min + $150 month cap: measure them first. Meter (S2 done 11-29, 547265a): the health line now gives real recurring vs onboarding.
 11-28: $8.32 = $3.34 recurring + $4.99 onboarding; 7-day recurring average $2.16/day and rising.
 
+## S0e API-off mode (owner 12-04: out of API credits; ends by itself when topped up)
+12-04 05Z (lab/apioff_replay.py, no model calls): 12-03 replayed as if the student v5 had been the only reader (1628 archived
+reads, stakes dropped). Published resorts with a conditions line at 14/16/18/20/22Z: real 56/74/73/77/73, API-off 61/75/76/79/74;
+public fields 905 -> 1013 over the 5 hours, same value on 859/884 shared. Lost: a few visibility values; no lifts/lift line ever published.
+Vs 12-03 Sonnet checks where the checker answered: cover 221/227, fresh none 152/167, light 35/38, visibility 38/38, precip storm 21/21;
+most misses are the checker answering unknown where the student is sure. Caveat: v5 trained on every day incl. 12-03 (in-sample).
+Next: first daytime pass (~13Z) confirm "API OFF until", "student fallback reads: N" in the read log and feed fields per published
+resort (~200 expected at midday); fix student-side problems only. Checks pause, so nothing measures quality out of sample until credits return.
+
 ## S0d Under $1/day all-in, Console-measured (owner 12-03), by about 12-10. Work these in order
 Console for_snow: 12-02 $6.46 (Sonnet checks $2.50, Haiku reads $0.85 = 1353 trail + 269 base + 160 summit,
 Sonnet stakes $0.77, lab runs ~$1.7, rest spot). 12-03 03Z cuts shipped (initial <=150/day, storm 40/day,

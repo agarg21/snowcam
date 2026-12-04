@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-04T05:10Z (scheduled)
-updated: 2026-12-04T01:40Z (scheduled run: S0d student solo reads at snowy resorts when no snow is near)
+run: none
+updated: 2026-12-04T05:45Z (scheduled run: API-off replay of 12-03)
 
 ## Now
 - 106 resorts monitored (341 cams, 330 usable); 74 published in the feed (11-30 01:25Z); every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -31,6 +31,9 @@ updated: 2026-12-04T01:40Z (scheduled run: S0d student solo reads at snowy resor
 - 12-04 01Z (10ea3f0): student also reads trail/summit cams alone at snowy resorts when the NWS forecast has no snow from 2 h before to 3 h after
   the frame and it is sure on every field (storm + random checks on such frames: student >= Haiku on every field). 12-03: 410 Haiku reads eligible,
   ~60% sure -> ~250 fewer/day. Off switch SNOWCAM_SOLO_SNOWY_DRY=0. Collect 47241198366 green (night, nothing read). 12-03 $2.10 ($1.58 recurring).
+- 12-04 02Z owner: API credits out -> API-off mode (4f5d3e2): student v5 reads alone, checks/stakes/profiles pause, publish states hold.
+  Not yet triggered (night passes make no calls). 05Z replay of 12-03 (lab/apioff_replay.py): pages keep loading, 61-79 of 82 published
+  resorts with a conditions line (real 56-77), fields +12%, 97% same values (QUEUE S0e).
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner
