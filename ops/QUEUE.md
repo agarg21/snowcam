@@ -24,7 +24,8 @@ most misses are the checker answering unknown where the student is sure. Caveat:
 12-04 13Z: confirmed. 12:21Z pass "API OFF until 18:20Z", 81 fallback reads, 285 fused values at 37 resorts vs 289/38 at 12-03 12Z; 13:15Z 41.
 12-04 17Z: midday holds. Feed 16:22Z vs 12-03 16:22Z: 82 published, 56 vs 58 with a cam read, public fields 209 vs 195 (cover 51/49,
 guns 48/41, falling 47/42, fresh 31/23, crowds 29/28, visibility 3/12); 16Z pass 129 fallback reads, $0. Visibility loss = student sure on
-84 of 401 vs Haiku 126 of 415 (fog/hazy day differs): no fix. Next: when credits return (probe after 18:20Z, then every 6 h), confirm Haiku resumes. Was: confirm "API OFF until", "student fallback reads: N" in the read log and feed fields per published
+84 of 401 vs Haiku 126 of 415 (fog/hazy day differs): no fix. 12-04 21Z: 19:21Z probe still billing 400 (off until 01:21Z). Feed 20:48Z 282 fields / 76 published resorts with a read vs 12-03 20:24Z 206 / 62;
+visibility 9 vs 15. Return is safe: checks pick only the last 30 min and keep per-day caps. Next: when credits return (probe after 18:20Z, then every 6 h), confirm Haiku resumes. Was: confirm "API OFF until", "student fallback reads: N" in the read log and feed fields per published
 resort (~200 expected at midday); fix student-side problems only. Checks pause, so nothing measures quality out of sample until credits return.
 
 ## S0d Under $1/day all-in, Console-measured (owner 12-03), by about 12-10. Work these in order

@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-04T21:09Z (scheduled)
-updated: 2026-12-04T17:30Z (scheduled run: S0e midday holds)
+run: none
+updated: 2026-12-04T21:30Z (scheduled run: S0e evening, credits still out)
 
 ## Now
 - 106 resorts monitored (341 cams, 330 usable); 74 published in the feed (11-30 01:25Z); every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -38,6 +38,8 @@ updated: 2026-12-04T17:30Z (scheduled run: S0e midday holds)
   (12-03 12Z 289 / 38), feed 82 published; 13Z 41 fallback. 12-04 spend $0. DR4: feed `retracted` (678 tie-picked reads, 58 resorts, 7 days).
 - 12-04 17Z: API-off midday holds: feed 16:22Z 209 public fields at 82 published (12-03 same hour 195), 56 resorts with a cam read (58);
   visibility 3 vs 12 (student less often sure). 12-04 $0. Ski Cooper HLS still 404 (resort side).
+- 12-04 21Z: credits still out (19:21Z probe billed 400; off until 01:21Z). Feed 20:48Z: 282 public fields at 76 of 82 published
+  (12-03 20:24Z: 206 / 62). 7-day recurring $2.34. Check caps are per day / 30-min window: no catch-up burst when credits return.
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner
