@@ -89,9 +89,11 @@ jobs:
           python -m snowcam.cli collect
           python -m snowcam.cli weather || echo "weather fetch failed; storm checks skipped this pass"
           python -m snowcam.cli reference-missing
+          # API-off mode (owner 12-04): read always runs; without a usable API the student reads and
+          # describe-new / verify skip themselves (snowcam/apistate.py)
+          python -m snowcam.cli read --since-hours 0.5
           if [ -n "$ANTHROPIC_API_KEY" ]; then
             python -m snowcam.cli describe-new
-            python -m snowcam.cli read --since-hours 0.5
             # student answers before the checks, so storm-hard picks see this pass's frames (12-03: images
             # of earlier passes are not on this runner, so storm-hard had picked 0 of 461)
             m=$(python -c "from snowcam.student import MODEL; print(MODEL.relative_to(MODEL.parents[1]))")

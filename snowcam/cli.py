@@ -295,6 +295,38 @@ def _student_reads(con, cam, row) -> bool:
     return True
 
 
+def _student_fallback(con, cam, row, why: str) -> bool:
+    """API-off mode (owner 12-04): the student reads any daylight trail/summit/base frame and stores the
+    fields it is sure of. True when it stored a reading."""
+    from . import student
+    if cam.role == "stake":
+        return False
+    sun = ((json.loads(row["gates"] or "{}") or {}).get("metrics", {}) or {}).get("sun_elevation")
+    if (sun if sun is not None else -90) < -6 or not row["path"] or not Path(row["path"]).exists():
+        return False
+    if "fb" not in _SOLO_STATE:
+        _SOLO_STATE["fb"] = student.solo_reader()
+    s = _SOLO_STATE["fb"]
+    if s is None:
+        return False
+    try:
+        fields, sure, embs = s.read_path(cam.id, row["path"])
+    except Exception as e:
+        print(f"{cam.id:22s} student error {type(e).__name__}: {str(e)[:120]}")
+        return False
+    out = student.fallback_fields(fields, sure)
+    if out is None:
+        return False
+    rid = store.insert_reading(con, row["id"], cam.id, row["ts"], f"student-{s.version}", f"student-{s.version}",
+                               out, f"student read (API off: {why[:80]})", {})
+    student.log_pred(con, s, rid, row["id"], cam.id, row["ts"], fields, sure, embs)
+    con.commit()
+    last = store.DATA / "last" / f"{cam.id}.jpg"
+    last.parent.mkdir(parents=True, exist_ok=True)
+    Image.open(row["path"]).convert("RGB").save(last, format="JPEG", quality=85)
+    return True
+
+
 def read_pending(reg, con, dry_run: bool, samples: int, since_hours: float, limit: int | None) -> None:
     global _REG
     _REG = reg
@@ -312,8 +344,11 @@ def read_pending(reg, con, dry_run: bool, samples: int, since_hours: float, limi
     if not rows:
         print("no usable unread frames")
         return
-    if not dry_run and not os.environ.get("ANTHROPIC_API_KEY"):
-        sys.exit("ANTHROPIC_API_KEY is not set; use --dry-run to write request bundles instead")
+    from . import apistate
+    api_off, api_why = (False, "") if dry_run else apistate.off(con)
+    fallback = 0
+    if api_off:
+        print(f"API off ({api_why}): the student reads what it can; stake reads pause")
     month = now_utc().strftime("%Y-%m")
     try:
         spent = con.execute("select coalesce(sum(cost),0) from calls where ts like ?", (month + "%",)).fetchone()[0]
@@ -349,6 +384,9 @@ def read_pending(reg, con, dry_run: bool, samples: int, since_hours: float, limi
             skipped[why] = skipped.get(why, 0) + 1
             saved += EST_COST.get(model, 0.0006)
             continue
+        if api_off:
+            fallback += _student_fallback(con, cam, row, api_why)
+            continue
         if not dry_run and _student_reads(con, cam, row):
             solo += 1
             continue
@@ -376,6 +414,8 @@ def read_pending(reg, con, dry_run: bool, samples: int, since_hours: float, limi
     print(f"skips: {sum(skipped.values())} model calls saved this pass "
           f"({', '.join(f'{k} {v}' for k, v in sorted(skipped.items())) or 'none'}), about ${saved:.3f}; "
           f"{len(jobs)} to read; gates already held back {gate_held} frames (dark, fog, frozen, moved)")
+    if api_off:
+        print(f"student fallback reads (API off): {fallback}")
     if _SOLO_STATE.get("why"):
         print(f"student calm reads: {solo} this pass ({_SOLO_STATE['tried']} tried, share {_SOLO_STATE['share']:.0%}); "
               f"{_SOLO_STATE.get('base', 0)} of them base cams carrying Haiku's base fields, "
@@ -396,9 +436,17 @@ def read_pending(reg, con, dry_run: bool, samples: int, since_hours: float, limi
     from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(8) as ex:
         results = list(ex.map(run, jobs))
+    billing = next((e for _, _, _, e in results if e is not None and apistate.is_billing_error(e)), None)
+    if billing is not None:
+        apistate.mark_off(con, f"{type(billing).__name__}: {billing}")
+        n = sum(_student_fallback(con, cam, row, "billing error") for (row, cam, _, _), _, _, e in results if e is not None)
+        print(f"student fallback reads after the billing error: {n}")
+    elif jobs and any(e is None for _, _, _, e in results):
+        apistate.mark_on(con)
     for (row, cam, cur, req), r1, fields, err in results:
         if err is not None:
-            print(f"{cam.id:22s} READ ERROR {type(err).__name__}: {str(err)[:200]}")
+            if billing is None:
+                print(f"{cam.id:22s} READ ERROR {type(err).__name__}: {str(err)[:200]}")
             continue
         lag = clock_lag_minutes((fields.get("clock_time") or {}).get("value"), row["ts"], cam.tz)
         if lag is not None and lag > 20:  # frame clock disagrees with fetch time: feed is stale
@@ -482,9 +530,10 @@ def auto_reference(reg, con) -> None:
 
 def describe_new(reg, con) -> None:
     """One-time profile for cams without a description, from this run's clear daylight frame."""
-    from . import describe
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        print("ANTHROPIC_API_KEY not set; skipping profiles")
+    from . import describe, apistate
+    off, why = apistate.off(con)
+    if off:
+        print(f"API off ({why}); skipping profiles")
         return
     done = {r["cam"] for r in con.execute("select cam from cam_profiles")}
     since = (now_utc() - timedelta(hours=1)).isoformat()
@@ -545,6 +594,11 @@ def verify_run(reg, con) -> None:
         print(f"collected {sum(1 for _, c, e in done if not e)} batched checks ({sum(1 for *_, e in done if e)} lost)")
     con.commit()
 
+    from . import apistate
+    off, why = apistate.off(con)
+    if off:  # owner 12-04: no new checks while the API is off; publish states hold
+        print(f"API off ({why}); no new checks this pass")
+        return
     # 2. This pass's picks: spot checks now, first-100 and re-checks into a batch.
     since = (now_utc() - timedelta(hours=0.5)).isoformat()
     picks = [(row, cam, phase) for row, cam, phase in verify.pick(con, reg, since, random.Random())

@@ -330,6 +330,16 @@ def solo_fields(fields: dict, sure: dict) -> dict | None:
 BASE_HAIKU_EVERY_H = float(os.environ.get("SNOWCAM_BASE_HAIKU_EVERY_H", "3.0"))
 
 
+def fallback_fields(fields: dict, sure: dict) -> dict | None:
+    """API-off mode: the student's sure fields only (any subset), in reader scales; None if none."""
+    out = {}
+    for f, v in (fields or {}).items():
+        val = SOLO_VALUE.get(f, {}).get(v.get("value"))
+        if sure.get(f) and val is not None:
+            out[f] = {"value": val, "conf": v["conf"]}
+    return out or None
+
+
 def base_solo(fields: dict, sure: dict, haiku_fields: dict) -> tuple[dict | None, list]:
     """(reading, carried field names) for a base cam frame: the student's sure values on the fields a Haiku
     base read gives, plus the rest carried from that Haiku read; (None, []) when the student is unsure."""

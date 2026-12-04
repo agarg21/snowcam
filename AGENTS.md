@@ -33,6 +33,13 @@ Tripwise's operator builds and maintains the **pages**. A scheduled task runs th
 7. **Reply** (goes to the owner's phone): at most 4 short lines. What changed (with numbers), what
    is stuck, any question in `ops/STATE.md` `owner:`. If nothing changed and nothing is wrong: one line.
 
+## API-off mode (owner 12-04: out of API credits; "ok if quality degrades a bit, but pages should load")
+The first billing error in a pass switches it on for 6 h (`api_state` table), then one pass probes
+again, so it ends by itself when credits are topped up. While on: the student reads every daylight
+trail/summit/base frame and stores only its sure fields; stake reads, checks, profiles and lab runs
+pause; publish states hold (no new checks, no unpublishing). Report it in every reply until it ends.
+Fallback quality: watch the feed (fields per published resort) and fix student-side problems only.
+
 ## Rules that never relax
 
 - **Fix the cause, never the bar.** The accuracy check (owner D49 in family-tripwise OWNER.md)

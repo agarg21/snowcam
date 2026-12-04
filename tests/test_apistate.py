@@ -1,0 +1,53 @@
+import json
+import sqlite3
+
+import numpy as np
+from PIL import Image
+
+from snowcam import apistate, cli, store, student, verify
+from snowcam.config import Cam
+
+
+def test_billing_errors_switch_api_off_and_back(tmp_path, monkeypatch):
+    con = sqlite3.connect(tmp_path / "t.db")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "x")
+    monkeypatch.delenv("SNOWCAM_API", raising=False)
+    assert apistate.off(con) == (False, "")
+    assert apistate.is_billing_error(Exception("Error code: 400 - Your credit balance is too low to access the Anthropic API"))
+    assert not apistate.is_billing_error(TimeoutError("read timed out"))
+    apistate.mark_off(con, "credit balance is too low")
+    off, why = apistate.off(con)
+    assert off and "credit balance" in why
+    apistate.mark_on(con)
+    assert apistate.off(con)[0] is False
+    monkeypatch.setenv("SNOWCAM_API", "off")
+    assert apistate.off(con) == (True, "SNOWCAM_API=off")
+    monkeypatch.delenv("SNOWCAM_API")
+    monkeypatch.delenv("ANTHROPIC_API_KEY")
+    assert apistate.off(con)[0] is True
+
+
+def test_fallback_stores_sure_fields_any_role_and_skips_stakes_and_night(tmp_path, monkeypatch):
+    con = sqlite3.connect(tmp_path / "t.db"); con.row_factory = sqlite3.Row
+    con.executescript(store.SCHEMA); verify.ensure(con)
+    p = tmp_path / "f.jpg"; Image.new("RGB", (64, 48), "white").save(p)
+    monkeypatch.setattr(store, "DATA", tmp_path)
+    monkeypatch.setattr(student, "EMB_DIR", tmp_path / "emb")
+
+    class Fake:
+        version, backbones = "v3", ["x"]
+        def read_path(self, cam_id, path):
+            return ({"snow_cover": {"value": "good", "conf": 0.95}, "fresh_snow": {"value": "none", "conf": 0.55}},
+                    {"snow_cover": True, "fresh_snow": False}, [np.zeros(4)])
+    monkeypatch.setattr(student, "solo_reader", lambda: Fake())
+    cli._SOLO_STATE.clear()
+    mk = lambda role: Cam(id=f"c-{role}", name="C", feed="x", role=role, resort_id="r", resort_name="R", lat=0, lon=0, tz="UTC")
+    day = json.dumps({"metrics": {"sun_elevation": 20}})
+    row = lambda i, g=day: {"id": i, "ts": "2099-01-01T15:00:00+00:00", "path": str(p), "gates": g}
+    assert cli._student_fallback(con, mk("base"), row(1), "test")       # base cams too, unlike calm solo reads
+    assert cli._student_fallback(con, mk("trail"), row(2), "test")
+    assert not cli._student_fallback(con, mk("stake"), row(3), "test")  # no stake reads without the API
+    assert not cli._student_fallback(con, mk("trail"), row(4, json.dumps({"metrics": {"sun_elevation": -10}})), "test")
+    r = con.execute("select model, fields, notes from readings where cam='c-base'").fetchone()
+    f = json.loads(r["fields"])
+    assert r["model"] == "student-v3" and set(f) == {"snow_cover"} and "API off" in r["notes"]  # unsure fields left out
