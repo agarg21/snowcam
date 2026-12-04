@@ -314,6 +314,8 @@ def _student_fallback(con, cam, row, why: str) -> bool:
     except Exception as e:
         print(f"{cam.id:22s} student error {type(e).__name__}: {str(e)[:120]}")
         return False
+    if cam.role != "base":  # crowds only from base-area cams
+        fields = {f: v for f, v in fields.items() if f != "base_busyness"}
     out = student.fallback_fields(fields, sure)
     if out is None:
         return False

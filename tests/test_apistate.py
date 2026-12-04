@@ -51,3 +51,13 @@ def test_fallback_stores_sure_fields_any_role_and_skips_stakes_and_night(tmp_pat
     r = con.execute("select model, fields, notes from readings where cam='c-base'").fetchone()
     f = json.loads(r["fields"])
     assert r["model"] == "student-v3" and set(f) == {"snow_cover"} and "API off" in r["notes"]  # unsure fields left out
+
+
+def test_v5_fields_crowds_only_on_base_and_solo_reads_unblocked():
+    f = {"snow_cover": {"value": "good", "conf": 0.95}, "fresh_snow": {"value": "some", "conf": 0.9},
+         "base_busyness": {"value": "busy", "conf": 0.9}}
+    sure = {k: True for k in f}
+    out = student.fallback_fields(f, sure)
+    assert out["fresh_snow"]["value"] == "light" and out["base_busyness"]["value"] == "busy"
+    calm = {"snow_cover": f["snow_cover"], "fresh_snow": {"value": "none", "conf": 0.9}, "base_busyness": f["base_busyness"]}
+    assert set(student.solo_fields(calm, sure)) == {"snow_cover", "fresh_snow"}  # crowds ignored, not blocking

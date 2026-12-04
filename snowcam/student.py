@@ -21,7 +21,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
-MODEL = ROOT / "models" / "student-v3.npz"
+MODEL = ROOT / "models" / "student-v5.npz"
 # Frozen image model, stored in the model file as "open_clip:<name>:<pretrained>" or "timm:<name>".
 DEFAULT_BACKBONE = "open_clip:ViT-B-32-quickgelu:openai"
 
@@ -90,11 +90,15 @@ class Student:
                 out.append(np.concatenate([e[0], e[1:].max(0)]))
         return out
 
+    def _x(self, k: int, cam_id: str, embs: list[np.ndarray]) -> np.ndarray:
+        cam_means, glob = self.means[k]
+        return np.concatenate([embs[k], embs[k] - cam_means.get(cam_id, glob)])
+
     def predict(self, cam_id: str, embs: list[np.ndarray]) -> tuple[dict, dict]:
         out, sure = {}, {}
         for f, (k, coef, b, classes, thr) in self.heads.items():
-            cam_means, glob = self.means[k]
-            x = np.concatenate([embs[k], embs[k] - cam_means.get(cam_id, glob)])
+            # v5: encoder -1 reads every encoder's features side by side
+            x = np.concatenate([self._x(i, cam_id, embs) for i in range(len(embs))]) if k < 0 else self._x(k, cam_id, embs)
             z = coef @ x + b
             if len(classes) == 2:  # sklearn binary: one row, positive class is classes[1]
                 p1 = 1 / (1 + np.exp(-z[0]))
@@ -309,6 +313,7 @@ SOLO_VALUE = {
 def solo_fields(fields: dict, sure: dict) -> dict | None:
     """The reading to store when the student is sure on every field it reads and every value has
     one reader-scale equivalent, else None (Haiku reads the frame)."""
+    fields = {f: v for f, v in (fields or {}).items() if f in SOLO_VALUE}  # v5 crowds stay with Haiku in solo reads
     if not fields or not all(sure.get(f) for f in fields):
         return None
     out = {}
@@ -330,11 +335,20 @@ def solo_fields(fields: dict, sure: dict) -> dict | None:
 BASE_HAIKU_EVERY_H = float(os.environ.get("SNOWCAM_BASE_HAIKU_EVERY_H", "3.0"))
 
 
+# API-off mode only: a representative reader value for student classes that span several reader values,
+# so pages still say "new snow", "fog up top" or "rain or mix" while the student is the only reader.
+FALLBACK_VALUE = {f: dict(v) for f, v in SOLO_VALUE.items()}
+FALLBACK_VALUE["fresh_snow"]["some"] = "light"
+FALLBACK_VALUE["visibility"]["poor"] = "fog"
+FALLBACK_VALUE["precip_now"]["wet"] = "rain_or_mix"
+FALLBACK_VALUE["base_busyness"] = {"quiet": "light", "normal": "normal", "busy": "busy"}
+
+
 def fallback_fields(fields: dict, sure: dict) -> dict | None:
     """API-off mode: the student's sure fields only (any subset), in reader scales; None if none."""
     out = {}
     for f, v in (fields or {}).items():
-        val = SOLO_VALUE.get(f, {}).get(v.get("value"))
+        val = FALLBACK_VALUE.get(f, {}).get(v.get("value"))
         if sure.get(f) and val is not None:
             out[f] = {"value": val, "conf": v["conf"]}
     return out or None
