@@ -21,7 +21,7 @@ Sonnet stakes $0.77, lab runs ~$1.7, rest spot). 12-03 03Z cuts shipped (initial
 stakes morning + snow every 6 h, student calm share 100%) -> expect ~$2/day. Budget to reach:
 reads $0.15, stakes $0.20, checks $0.40, lab $0.15 avg.
 1. Meter: log lab-run cost into `calls` (kind lab) so `calls` matches the Console; report the Console-equivalent daily total.
-2. Student v4 (S5 unblocked: 461 storm labels): retrain with Sonnet + storm labels; add heads for base_busyness and
+2. [12-04: v5 shipped, see runs] Student v4 (S5 unblocked: 461 storm labels): retrain with Sonnet + storm labels; add heads for base_busyness and
    lifts_moving from Sonnet/Haiku labels. 12-03 13Z: retrain done in the lab (lab/student_v4.py): no gain over v3 (held-out 12-01+ within
    2 pts, visibility +1..+11, fresh-snow snow cases 10/17 vs 12/17), so v3 stays; more labels don't help the linear probe. Skip to routing
    with v3 (heads for base_busyness/lifts_moving only if base cams move to the student). Then routing: the student reads every trail/summit/base frame; Haiku is
