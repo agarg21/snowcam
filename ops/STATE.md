@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-04T05:10Z (scheduled)
 updated: 2026-12-04T01:40Z (scheduled run: S0d student solo reads at snowy resorts when no snow is near)
 
 ## Now
