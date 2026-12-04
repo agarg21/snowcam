@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-04T13:09Z (scheduled run)
 updated: 2026-12-04T09:30Z (scheduled run: health only, pre-dawn)
 
 ## Now
