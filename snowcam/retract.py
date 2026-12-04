@@ -1,0 +1,107 @@
+"""Retracted feed values (family-tripwise DR4, 12-04).
+
+Before 2dc512b (12-03 09:12Z) a tied fusion vote fell to Python set order, so a resort split one cam
+each way published a value picked at random (Vail cover good/thin, DR3). The pages build their "last 5
+days" table from the feed's hourly snapshots, which keep those values. This module replays the hourly
+fusions of that period with the reads each one used, finds the fields whose published value came from
+a tied vote, and lists them in `snowcam/retractions.json`; the feed then carries them as `retracted`
+(resort -> read_at -> public field names) so a page can drop them from its history.
+
+Replay notes: reads are chosen as fuse_all chose them (latest read per usable cam in the 45-min window,
+or the carried read after a same/calm skip, at most 3 h old) with today's cam blocks and registry. A
+field is retracted only when the replay finds a tie that includes the value the pass stored and today's
+rule (higher summed confidence, an even split gives no value) answers otherwise, so an imperfect replay
+can miss an artifact but does not retract a value a clear majority gave.
+"""
+from __future__ import annotations
+
+import json
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from . import verify
+from .fusion import COVER, MIN_CONF, fuse
+
+PATH = Path(__file__).with_name("retractions.json")
+FIX_AT = "2026-12-03T09:30:00+00:00"  # 2dc512b pushed 09:12Z; passes after it never pick a tie
+# Fields fused by plain majority vote (ranked fields take the highest value, never a tie).
+VOTED = {"snow_cover": (["trail", "summit", "base"], COVER), "visibility": (["summit", "trail"], None),
+         "snowmaking": (["summit", "trail", "base"], None), "lifts_moving": (["base", "trail", "summit"], None),
+         "lift_line": (["base"], None), "precip_now": (["summit", "trail", "base", "stake"], None)}
+PUBLIC_NAME = {"precip_now": "falling_snow"}
+
+
+def _val(f: dict, field: str, scale):
+    x = f.get(field)
+    if not isinstance(x, dict) or x.get("value") in (None, "unknown") or (x.get("conf") or 0) < MIN_CONF:
+        return None
+    return scale.get(x["value"], x["value"]) if scale else x["value"]
+
+
+def tied(readings: list[tuple[str, dict]], field: str) -> set:
+    """Values tied for the most votes on this field (empty when one value leads)."""
+    roles, scale = VOTED[field]
+    vals = [v for role, f in readings if role in roles and (v := _val(f, field, scale)) is not None]
+    if not vals:
+        return set()
+    top = max(vals.count(v) for v in set(vals))
+    lead = {v for v in set(vals) if vals.count(v) == top}
+    return lead if len(lead) > 1 else set()
+
+
+def _readings(reg, con, rid: str, at: datetime, blocks: dict, window_min: int = 45, carry_h: float = 3.0):
+    since = (at - timedelta(minutes=window_min)).isoformat()
+    carry = (at - timedelta(hours=carry_h, minutes=window_min)).isoformat()
+    upto = at.isoformat()
+    out = []
+    for cam in [c for c in reg.by_resort(rid) if c.usable]:
+        rd = con.execute("select fields from readings where cam=? and ts>=? and ts<=? order by ts desc limit 1",
+                         (cam.id, since, upto)).fetchone()
+        if not rd and con.execute("select 1 from skips where cam=? and reason in ('same','calm') and ts>=? and ts<=?",
+                                  (cam.id, since, upto)).fetchone():
+            rd = con.execute("select fields from readings where cam=? and ts>=? and ts<=? order by ts desc limit 1",
+                             (cam.id, carry, upto)).fetchone()
+        if rd:
+            f = json.loads(rd["fields"])
+            blocked = blocks.get(cam.id, set())
+            out.append((cam.role, {k: v for k, v in f.items() if not verify.dropped(blocked, k, v)}))
+    return out
+
+
+def replay(reg, con, since: str, until: str = FIX_AT) -> dict:
+    """resort -> read_at (feed form) -> sorted public field names whose stored value came from a tie."""
+    blocks = verify.cam_blocks(con)
+    out: dict[str, dict[str, list]] = {}
+    for r in con.execute("select resort, ts, fused from resort_state where ts>=? and ts<? order by ts", (since, until)):
+        if r["resort"] not in reg.resorts or not r["fused"]:
+            continue
+        fused = json.loads(r["fused"])
+        at = datetime.fromisoformat(r["ts"]).astimezone(timezone.utc)
+        rds = now = None
+        for field, (_, scale) in VOTED.items():
+            v = fused.get(field)
+            if v is None:
+                continue
+            if rds is None:
+                rds = _readings(reg, con, r["resort"], at, blocks)
+                now = fuse(r["resort"], rds, []).fused
+            # A tie the pass broke at random, where today's rule (conf, then no value) answers otherwise.
+            if (scale.get(v, v) if scale else v) in tied(rds, field) and now.get(field) != v:
+                key = at.isoformat(timespec="seconds")
+                out.setdefault(r["resort"], {}).setdefault(key, []).append(PUBLIC_NAME.get(field, field))
+    return {k: {t: sorted(f) for t, f in sorted(v.items())} for k, v in sorted(out.items())}
+
+
+def load(now: datetime | None = None, days: int = 7) -> dict:
+    """Retractions with a read_at in the last `days` days (the pages show 5)."""
+    try:
+        data = json.loads(PATH.read_text())
+    except (OSError, ValueError):
+        return {}
+    cut = ((now or datetime.now(timezone.utc)) - timedelta(days=days)).isoformat()
+    out = {}
+    for rid, reads in data.get("retracted", {}).items():
+        keep = {t: f for t, f in reads.items() if t >= cut}
+        if keep:
+            out[rid] = keep
+    return out

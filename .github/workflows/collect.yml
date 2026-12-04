@@ -187,7 +187,7 @@ jobs:
         run: |
           if [ -z "$FEED_TOKEN" ]; then echo "FEED_TOKEN not set; feed not published"; exit 0; fi
           python -m snowcam.cli export-feed --out "$RUNNER_TEMP/conditions.json"
-          python -c "import json,sys; d=json.load(open(sys.argv[1])); r=d['resorts']; print('feed', d['generated_at'], len(r), 'resorts,', sum(v.get('lat') is not None and bool(v.get('state')) for v in r.values()), 'with state+lat/lon,', sum(bool(v['publish']) for v in r.values()), 'published')" "$RUNNER_TEMP/conditions.json"
+          python -c "import json,sys; d=json.load(open(sys.argv[1])); r=d['resorts']; print('feed', d['generated_at'], len(r), 'resorts,', sum(v.get('lat') is not None and bool(v.get('state')) for v in r.values()), 'with state+lat/lon,', sum(bool(v['publish']) for v in r.values()), 'published,', sum(len(x) for x in d.get('retracted', {}).values()), 'retracted reads')" "$RUNNER_TEMP/conditions.json"
           d=$(mktemp -d)
           git clone -q --depth 1 "https://x-access-token:${FEED_TOKEN}@github.com/agarg21/snowcam-feed.git" "$d"
           cp "$RUNNER_TEMP/conditions.json" "$d/conditions.json"

@@ -846,6 +846,8 @@ def main(argv=None) -> None:
     mg = sub.add_parser("archive-merge", help="merge a day's part zips into one zip")
     mg.add_argument("out")
     mg.add_argument("parts", nargs="+")
+    rt = sub.add_parser("retractions", help="replay pre-fix fusions; list tie-picked values in snowcam/retractions.json (DR4)")
+    rt.add_argument("--since", default="2026-11-27T00:00:00+00:00")
     sub.add_parser("savings", help="model calls skipped per day")
     sub.add_parser("stake-gate", help="clean-board gate (shadow) against Sonnet stake reads")
     st = sub.add_parser("student-shadow", help="run the student reader beside this pass's reads (shadow)")
@@ -874,6 +876,13 @@ def main(argv=None) -> None:
         from . import ytscan
         for row in ytscan.scan(reg, con, reg.defaults.get("user_agent", "snowcam/0.1"), a.only):
             print(json.dumps(row))
+        return
+    if a.cmd == "retractions":
+        from . import retract
+        res = retract.replay(reg, con, a.since)
+        retract.PATH.write_text(json.dumps({"why": "tied fusion votes broken at random before 2dc512b (DR3/DR4)",
+                                            "until": retract.FIX_AT, "retracted": res}, indent=1) + "\n")
+        print(f"{sum(len(v) for v in res.values())} reads at {len(res)} resorts -> {retract.PATH}")
         return
     if a.cmd == "collect":
         end = time.time() + a.hours * 3600 if a.hours else None

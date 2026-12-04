@@ -42,6 +42,9 @@ def build(reg, con, window_min: int = 45, now: datetime | None = None) -> dict:
     now = now or datetime.now(timezone.utc)
     since = (now - timedelta(minutes=window_min)).isoformat()
     out = {"generated_at": now.isoformat(timespec="seconds"), "window_minutes": window_min, "resorts": {}}
+    # Values earlier snapshots published that are known artifacts (DR4): resort -> read_at -> fields.
+    from . import retract
+    out["retracted"] = retract.load(now)
     for rid, r in reg.resorts.items():
         ps = None
         try:
