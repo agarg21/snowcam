@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-04T01:09Z (scheduled run)
 updated: 2026-12-03T22:00Z (scheduled run: S0d step 4 initial checks 150 -> 80/day; collect ffmpeg hang fix)
 
 ## Now
