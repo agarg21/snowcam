@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-05T13:10Z (scheduled)
-updated: 2026-12-05T09:30Z (scheduled run: night, stake clock fix)
+run: none
+updated: 2026-12-05T13:20Z (scheduled run: Alyeska low-sun fix)
 
 ## Now
 - 106 resorts monitored (341 cams, 330 usable); 74 published in the feed (11-30 01:25Z); every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -46,6 +46,8 @@ updated: 2026-12-05T09:30Z (scheduled run: night, stake clock fix)
   frames 96% vs 71%; Okemo/Stowe fail (white ruler on white). Next: ship Northstar in API-off mode as "ruler-v1" (QUEUE S0f).
 - 12-05 09Z: Northstar stake reads were zeroed as stale every time (overlay stamped America/Denver, 58-60 min off Pacific) and Mount
   Snow's (analog wall clock, 45-313 min off): registry clock_tz / clock_check. No resort publishes stake_inches yet, so S0f waits.
+- 12-05 13Z (2d10e17): Alyeska never read because profile/reference need sun 10/15 deg and its Dec sun peaks 6.6; floors now cap at the
+  day's peak - 2 deg. Profile + reads once credits return. API still off (next probe 18:20Z).
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner

@@ -193,6 +193,10 @@ LOW_BAND per cam vs a 0.7 floor (fresh_snow precedent 4aeba80) and count publish
 cover flips (12-02: 49 across 28 resorts; replay suggests most flips are cams entering/leaving the 45-min window or dropping under conf 0.6,
 not ties) and watch vail-ch2 cover checks reach the block rule. If flips stay high, consider a 2-pass hold before a cover grade change.
 
+12-05 13Z (2d10e17): Alyeska no_read cause = profile/reference sun floors (10/15 deg) above its December sun peak (6.6 deg); floors now cap at
+the day's peak - 2 (min 3). Next: after ~21Z confirm a reference for alyeska-roundshot; when credits return, its profile and first reads (20-23Z).
+Then look at killington-48933086 (101 pass frames, no profile) and schweitzer-yt-7infyvwclc0 (3 pass frames).
+
 ## S1b DR1 follow-up: stake fields on published resorts
 11-30 (39ad4a2): DR1 answered. Vail's "Can't tell" was the field list frozen at its first 100 checks, not
 the cam angle; published resorts now gain fields their initial checks pass with current cam blocks (+8
