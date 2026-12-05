@@ -176,3 +176,19 @@ def test_lab_spend_imported_once_and_kept_out_of_recurring(tmp_path):
     con.execute("insert into calls(ts, kind, model, cost) values (?, 'read', 'claude-haiku-5-5', 2.0)", (_t(24),))
     found, line = health.spend_findings(con, NOW)
     assert "$3.00 (recurring $2.00, one-time onboarding $0.00, lab $1.00)" in line
+
+
+def test_no_read_at_stake_only_resort_explained_while_api_off():
+    cams = [Cam(id="gamma-stake", name="Stake", feed="still", role="stake", resort_id="gamma", resort_name="Gamma",
+                lat=0, lon=0, tz="America/New_York", url="x")]
+    reg = Registry(cams=cams, resorts={"gamma": {"name": "Gamma"}})
+    con = _con()
+    con.execute("insert into readings(cam, ts, model) values ('gamma-stake', ?, 'claude-sonnet-5-5')", (_t(30),))
+    found, _ = health.check(reg, con, runs=None, now=NOW)
+    msg = [f.line for f in found if f.key == "no_read:gamma"][0]
+    assert "Expected" not in msg
+    con.execute("create table if not exists api_state (key text primary key, value text)")
+    con.execute("insert into api_state values ('off_until', ?)", ((NOW + timedelta(hours=3)).isoformat(),))
+    found, _ = health.check(reg, con, runs=None, now=NOW)
+    msg = [f.line for f in found if f.key == "no_read:gamma"][0]
+    assert "stake reads pause while the API is off" in msg

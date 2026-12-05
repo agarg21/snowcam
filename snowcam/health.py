@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
 from .cli import EST_COST
-from . import verify
+from . import apistate, verify
 from .verify import SAMPLE_TARGET
 
 STUCK_DAYS = 3          # a resort still unpublished this long after its first read
@@ -77,6 +77,13 @@ def _parse(ts: str) -> datetime:
 
 def resort_findings(reg, con, now: datetime) -> list[Finding]:
     out: list[Finding] = []
+    # API-off mode per the pipeline's own record (not this process's env: health may run without the key).
+    try:
+        con.execute(apistate.SCHEMA)
+        row = con.execute("select value from api_state where key='off_until'").fetchone()
+        api_off = bool(row and row[0] > now.isoformat())
+    except Exception:
+        api_off = False
     for rid, r in reg.resorts.items():
         name = r.get("name", rid)
         ids = [c.id for c in reg.by_resort(rid)]
@@ -90,7 +97,10 @@ def resort_findings(reg, con, now: datetime) -> list[Finding]:
 
         if last is None or now - _parse(last) > timedelta(hours=NO_READ_HOURS):
             when = f"last read {last[:16]}Z" if last else "never read"
-            out.append(Finding(f"no_read:{rid}", "no_read", f"{name}: no usable read in {NO_READ_HOURS} h ({when}).",
+            note = ""
+            if api_off and all(c.role == "stake" for c in reg.by_resort(rid)):
+                note = " Expected: stake-only resort, and stake reads pause while the API is off."
+            out.append(Finding(f"no_read:{rid}", "no_read", f"{name}: no usable read in {NO_READ_HOURS} h ({when}).{note}",
                                FIX["no_read"]))
         if published or first is None:
             continue

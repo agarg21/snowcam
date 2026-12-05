@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-05T01:10Z (scheduled)
-updated: 2026-12-04T21:30Z (scheduled run: S0e evening, credits still out)
+run: none
+updated: 2026-12-05T01:20Z (scheduled run: night, credits still out)
 
 ## Now
 - 106 resorts monitored (341 cams, 330 usable); 74 published in the feed (11-30 01:25Z); every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -40,6 +40,8 @@ updated: 2026-12-04T21:30Z (scheduled run: S0e evening, credits still out)
   visibility 3 vs 12 (student less often sure). 12-04 $0. Ski Cooper HLS still 404 (resort side).
 - 12-04 21Z: credits still out (19:21Z probe billed 400; off until 01:21Z). Feed 20:48Z: 282 public fields at 76 of 82 published
   (12-03 20:24Z: 206 / 62). 7-day recurring $2.34. Check caps are per day / 30-min window: no catch-up burst when credits return.
+- 12-05 01Z: night, API still off (probe after 01:21Z, first daylight pass will tell). Health: the 4 new no_read (Mt Hood Meadows, Brian Head,
+  Bridger, Greek Peak) are stake-only resorts (profiles say stake) with stake reads paused; health now says so while API is off.
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner
