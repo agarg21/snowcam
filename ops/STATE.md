@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-05T17:10Z (scheduled)
 updated: 2026-12-05T13:20Z (scheduled run: Alyeska low-sun fix)
 
 ## Now
