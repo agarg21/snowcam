@@ -28,6 +28,24 @@ guns 48/41, falling 47/42, fresh 31/23, crowds 29/28, visibility 3/12); 16Z pass
 visibility 9 vs 15. Return is safe: checks pick only the last 30 min and keep per-day caps. 12-05 01Z: stake-only resorts (Mt Hood Meadows, Brian Head, Bridger, Greek Peak) go dark while off (no student stake reader, S0b); health labels it. Next: when credits return (probe every 6 h), confirm Haiku resumes. Was: confirm "API OFF until", "student fallback reads: N" in the read log and feed fields per published
 resort (~200 expected at midday); fix student-side problems only. Checks pause, so nothing measures quality out of sample until credits return.
 
+## S0f Stake inches without the API: calibrated-ruler pilot (owner 12-05: "let's train a stake model")
+Lab 12-05 on 889 Sonnet-labelled stake frames (20 cams, 44% with 1 in+), test days 11-23+/11-27+, all worse than
+repeating the previous Sonnet read (83-87% within 1 in): frozen embeddings (lab/stake_student.py, 67-72%), row
+profiles + boosted trees (lab/stake_profile.py, 54-64%), per-cam snow-line height + isotonic fit
+(lab/stake_line_trial.py, 40-49%; height vs inches correlation 0.05-0.15). Why: white boards barely change
+brightness under snow (the ruler's marks vanish instead); the stake_rois.yaml crops were drawn for the clean-board
+gate and miss the ruler foot at some cams (Northstar shows marks 11-25 only); every board differs; cams get
+re-aimed; Sonnet's labels are noisy (Snowbird "11 in" = snow on the lens).
+Pilot (do this next, 3 cams with clear numbered rulers: okemo-stake, northstar-snowstake, stowe-snowstake):
+1. Calibrate each by eye once from a clean daylight frame: the ruler column (x range) and the pixel rows of two
+   marks (e.g. 1 and 10 in) -> rows per inch and the 0-in row. Store in snowcam/stake_calib.yaml with the
+   reference frame's phash so a re-aimed cam is detected (skip it then).
+2. Per frame: along the ruler column, find which inch marks are still visible (periodic tick pattern per inch
+   band vs the clean reference, NCC per band); depth = top of the highest covered band from the bottom.
+3. Score against Sonnet on all labelled frames of those cams; ship (API-off mode only, labelled as a model
+   estimate) only if within 1 in on 85%+ and never worse than the previous read on snow frames. Then extend
+   cam by cam. Until then API-off shows no stake number (current behaviour).
+
 ## S0d Under $1/day all-in, Console-measured (owner 12-03), by about 12-10. Work these in order
 Console for_snow: 12-02 $6.46 (Sonnet checks $2.50, Haiku reads $0.85 = 1353 trail + 269 base + 160 summit,
 Sonnet stakes $0.77, lab runs ~$1.7, rest spot). 12-03 03Z cuts shipped (initial <=150/day, storm 40/day,
