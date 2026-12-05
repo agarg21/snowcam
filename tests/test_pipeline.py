@@ -522,6 +522,44 @@ def test_reference_refresh_for_a_cam_with_a_new_fixed_view(tmp_path, monkeypatch
     assert con.execute("select count(*) from cam_profiles where cam=?", (cam,)).fetchone()[0] == 0
 
 
+def test_reference_refresh_when_the_reference_no_longer_matches(tmp_path, monkeypatch):
+    import sqlite3, json
+    from datetime import timedelta
+    from snowcam import store, cli, apistate
+    from snowcam.config import load_registry
+    reg = load_registry()
+    con = sqlite3.connect(tmp_path / "t.db"); con.row_factory = sqlite3.Row
+    con.executescript(store.SCHEMA)
+    ref = tmp_path / "ref.jpg"; ref.write_bytes(b"x")
+    monkeypatch.setattr(store, "reference_path", lambda cam_id: ref)
+    done = []
+    monkeypatch.setattr(cli, "set_reference", lambda cam_id, p: done.append((cam_id, p)))
+    cam = reg.cams[0].id
+    con.execute("insert into cam_profiles(cam, profile, model, created) values (?,?,?,?)", (cam, "{}", "m", "t"))
+    def frame(i, vis="pass", note="could not match features to reference"):
+        p = tmp_path / f"f{i}.jpg"; p.write_bytes(b"x")
+        g = {"metrics": {"sun_elevation": 30}, "checks": {"dark": {"status": "pass"}, "visibility": {"status": vis},
+                                                          "moved": {"status": "degraded", "note": note}}}
+        ts = (cli.now_utc() - timedelta(hours=10 - i)).isoformat()
+        con.execute("insert into frames(cam, ts, path, phash, gate_status, gates) values (?,?,?,?,?,?)",
+                    (cam, ts, str(p), "0", "degraded", json.dumps(g)))
+        return str(p)
+    for i in range(5):
+        frame(i)
+    frame(5, vis="fail")                  # foggy frames don't count as clear
+    monkeypatch.setattr(apistate, "off", lambda con: (False, ""))
+    cli.reference_refresh(reg, con)
+    assert done == []                    # 5 clear frames, and the latest frame is not clear
+    last = frame(6)
+    monkeypatch.setattr(apistate, "off", lambda con: (True, "no credits"))
+    cli.reference_refresh(reg, con)
+    assert done == []                    # held while the API is off: the profile could not be redone
+    monkeypatch.setattr(apistate, "off", lambda con: (False, ""))
+    cli.reference_refresh(reg, con)
+    assert done == [(cam, last)]
+    assert con.execute("select count(*) from cam_profiles where cam=?", (cam,)).fetchone()[0] == 0
+
+
 def test_wilson_and_early_finish(tmp_path):
     import sqlite3, json
     from snowcam import store, verify

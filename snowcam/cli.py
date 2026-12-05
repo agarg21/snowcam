@@ -745,10 +745,23 @@ def reference_missing(reg, con) -> None:
 # for nothing (2026-11-26; Park City Orange Bubble and Timberline were stuck like this for days).
 MOVED_SHARE = 0.9
 MOVED_MIN_FRAMES = 6
+# A reference the matcher can no longer match at all ("could not match features", gate degraded, not
+# fail) on nearly every clear daylight frame of a day is just as stale (12-05: 37 of 250 cams, 12-04
+# 05Z to 12-05 21Z). Most are mid-November references of the same view before snow (Breckenridge,
+# Crested Butte, Okemo), some were taken in fog or into the sun (three Killington cams, Vail Eagle's
+# Nest), so their visibility gate compares fog with fog; a few views really changed (Deer Valley
+# XZjubaPbamE now shows lift towers, Taos base is re-framed). Same remedy, from a clear frame (no
+# failed gate, visibility pass), at most UNMATCHED_PER_PASS cams a pass, and only while the API works:
+# the cleared profile needs describe-new (Sonnet, ~$0.005 a cam), which API-off mode pauses.
+UNMATCHED = "could not match"
+UNMATCHED_PER_PASS = 6
 
 
 def reference_refresh(reg, con) -> None:
+    from . import apistate
     since = (now_utc() - timedelta(hours=24)).isoformat()
+    api_on = not apistate.off(con)[0]
+    unmatched_cams = []
     for cam in reg.cams:
         if not store.reference_path(cam.id).exists():
             continue
@@ -771,6 +784,21 @@ def reference_refresh(reg, con) -> None:
             con.execute("delete from cam_profiles where cam=?", (cam.id,))  # re-describe the new view
             con.commit()
             print(f"{cam.id:22s} new view: reference reset and profile cleared ({sum(moved)}/{len(day)} daylight frames moved)")
+            continue
+        clear = [d for d in day if (ch := d[1]).get("visibility", {}).get("status") == "pass"
+                 and all(v.get("status") != "fail" for v in ch.values())]
+        unmatched = [UNMATCHED in (ch.get("moved", {}).get("note") or "") for _, ch in clear]
+        if (len(clear) >= MOVED_MIN_FRAMES and sum(unmatched) / len(clear) >= MOVED_SHARE
+                and clear[-1] is day[-1] and unmatched[-1] and Path(clear[-1][0]["path"]).exists()):
+            unmatched_cams.append((sum(unmatched), cam.id, clear[-1][0]["path"], len(clear)))
+    if unmatched_cams and not api_on:
+        print(f"stale references held while the API is off (profiles can't be redone): {len(unmatched_cams)} cams")
+        return
+    for n, cam_id, path, of in sorted(unmatched_cams, reverse=True)[:UNMATCHED_PER_PASS]:
+        set_reference(cam_id, path)
+        con.execute("delete from cam_profiles where cam=?", (cam_id,))
+        con.commit()
+        print(f"{cam_id:22s} reference no longer matches: reset and profile cleared ({n}/{of} clear daylight frames unmatched)")
 
 
 def set_reference(cam_id: str, frame_path: str) -> None:
