@@ -926,3 +926,19 @@ def test_cam_clock_settings_from_registry():
     assert clock_lag_minutes("14:40", "2026-12-03T21:42:04+00:00", ns.tz) == 58
     assert reg.cam("mountsnow-stake").clock_check is False
     assert reg.cam("mountsnow-summit").clock_check and reg.cam("mountsnow-summit").clock_tz is None
+
+
+def test_daylight_floor_caps_at_low_winter_sun():
+    """12-05: Alyeska (61 N) peaks near 6.6 deg in December, under the 10/15 deg profile/reference floors."""
+    from datetime import datetime, timezone
+    from snowcam import gates
+    from snowcam.config import Cam
+    mk = lambda lat, lon: Cam(id="c", name="C", feed="still", role="trail", resort_id="r", resort_name="R",
+                              lat=lat, lon=lon, tz="UTC")
+    when = datetime(2026, 12, 4, 21, 18, tzinfo=timezone.utc)
+    alyeska = mk(60.9706, -149.0981)
+    assert 6 < gates.sun_peak(alyeska, when) < 7.5
+    f10 = gates.daylight_floor(alyeska, when, 10)
+    assert gates.LOW_SUN_MIN <= f10 < 6.6  # the 21:18Z frame (sun 6.6) qualifies
+    assert gates.daylight_floor(mk(39.6, -106.4), when, 10) == 10  # Vail: unchanged
+    assert gates.daylight_floor(mk(39.6, -106.4), when, 15) == 15

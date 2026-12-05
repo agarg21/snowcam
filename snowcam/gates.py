@@ -92,6 +92,23 @@ def sun_elevation(cam: Cam, when: datetime) -> float:
     return float(elevation(Observer(latitude=cam.lat, longitude=cam.lon), when))
 
 
+# 12-05: Alyeska (61 N) never got a profile or reference: in December its sun peaks near 6-7 deg, under
+# the fixed 10/15 deg "clear daylight" floors, so it was never read. Floors now cap at the day's peak.
+LOW_SUN_MIN = 3.0
+LOW_SUN_MARGIN = 2.0
+
+
+def sun_peak(cam: Cam, when: datetime) -> float:
+    """Highest sun elevation within 12 h either side of `when` (15-min steps)."""
+    from datetime import timedelta
+    return max(sun_elevation(cam, when + timedelta(minutes=15 * k)) for k in range(-48, 49))
+
+
+def daylight_floor(cam: Cam, when: datetime, want: float) -> float:
+    """`want` deg, or the day's sun peak less a margin where the sun never climbs that high (not below 3 deg)."""
+    return max(LOW_SUN_MIN, min(want, sun_peak(cam, when) - LOW_SUN_MARGIN))
+
+
 def _view_shift(im: Image.Image, ref: Image.Image) -> float | None:
     """How far the view has moved from the reference, as a fraction of frame width.
 

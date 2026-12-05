@@ -549,7 +549,8 @@ def describe_new(reg, con) -> None:
                           "and path is not null order by ts desc limit 1", (cam.id, since)).fetchone()
         if not row or not Path(row["path"]).exists():
             continue
-        if json.loads(row["gates"] or "{}").get("metrics", {}).get("sun_elevation", -90) < 10:
+        sun = json.loads(row["gates"] or "{}").get("metrics", {}).get("sun_elevation", -90)
+        if sun < 10 and sun < gates.daylight_floor(cam, datetime.fromisoformat(row["ts"]), 10):
             continue
         try:
             prof = describe.call(describe.build_request(cam.resort_name, Image.open(row["path"]).convert("RGB")))
@@ -733,7 +734,8 @@ def reference_missing(reg, con) -> None:
         if not row or not Path(row["path"]).exists():
             continue
         m = json.loads(row["gates"] or "{}").get("metrics", {})
-        if m.get("sun_elevation", -90) >= 15:
+        sun = m.get("sun_elevation", -90)
+        if sun >= 15 or (sun >= gates.LOW_SUN_MIN and sun >= gates.daylight_floor(cam, now_utc(), 15)):
             set_reference(cam.id, row["path"])
     reference_refresh(reg, con)
 
