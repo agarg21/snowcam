@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-05T21:10Z (scheduled)
 updated: 2026-12-05T17:35Z (scheduled run: cover-flip check)
 
 ## Now
