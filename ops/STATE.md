@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-05T17:10Z (scheduled)
-updated: 2026-12-05T13:20Z (scheduled run: Alyeska low-sun fix)
+run: none
+updated: 2026-12-05T17:35Z (scheduled run: cover-flip check)
 
 ## Now
 - 106 resorts monitored (341 cams, 330 usable); 74 published in the feed (11-30 01:25Z); every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -13,8 +13,6 @@ updated: 2026-12-05T13:20Z (scheduled run: Alyeska low-sun fix)
 - Spend: 12-03 $2.10 = $1.58 recurring + $0.52 onboarding; 7-day recurring avg $2.67/day (budget $3.00). History in ops/runs.
 - 12-01..12-02 detail in ops/runs/2026-12.md: db on data branch as snowcam.db.gz (`git show origin/data:snowcam.db.gz | gunzip > /tmp/s.db`);
   S0c student solo calm reads; prompt v0.9 (profile text layout-only); broken checker replies unscored; Snowshoe added.
-- 12-03 05Z (8bbe33a +1): lab-run spend now metered (kind lab via labcost branch; 12-02 total $6.65 = $2.60 recurring + $1.62 onboarding + $2.43 lab,
-  Console $6.46). Storm-hard picks fixed (student shadow before verify); verify first daytime pass. Collect 47040998024 green, 82 published.
 - 12-03 09Z (2dc512b): DR3 answered. Fusion majority ties fell to Python set order (random per process): 6% of cover, 8% of visibility
   fusions on 12-02; Vail flipped good/thin hourly (ch11 good vs ch2 thin, ch21 under conf). Ties now go to summed conf, even split = no value.
   vail-ch2 (ridge, mostly forest; Nov-15 profile "bare and brown") reads patchy/bare, Sonnet mostly/full 4/5: block rule needs more checks. Collect 47073816527 green, 82 published.
@@ -46,6 +44,8 @@ updated: 2026-12-05T13:20Z (scheduled run: Alyeska low-sun fix)
   Snow's (analog wall clock, 45-313 min off): registry clock_tz / clock_check. No resort publishes stake_inches yet, so S0f waits.
 - 12-05 13Z (2d10e17): Alyeska never read because profile/reference need sun 10/15 deg and its Dec sun peaks 6.6; floors now cap at the
   day's peak - 2 deg. Profile + reads once credits return. API still off (next probe 18:20Z).
+- 12-05 17Z: API still off (next probe 18:20Z); feed 16:21Z 258 public fields at 82 published (12-04 same hour 209). Cover flips at published
+  resorts: 68 (12-02) -> 17 (12-03 after tie fix) -> 8 (12-04 student): tie fix holds, no hold rule needed.
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner

@@ -196,6 +196,10 @@ not ties) and watch vail-ch2 cover checks reach the block rule. If flips stay hi
 12-05 13Z (2d10e17): Alyeska no_read cause = profile/reference sun floors (10/15 deg) above its December sun peak (6.6 deg); floors now cap at
 the day's peak - 2 (min 3). Next: after ~21Z confirm a reference for alyeska-roundshot; when credits return, its profile and first reads (20-23Z).
 Then look at killington-48933086 (101 pass frames, no profile) and schweitzer-yt-7infyvwclc0 (3 pass frames).
+12-05 17Z: cover flips measured (resort_state, published resorts, snow_cover changes between hourly fusions): 12-02 09:30Z-24Z 68 flips at
+38 of 81 resorts; same window 12-03 (after the tie fix, Haiku) 17 at 10 of 78; 12-04 API-off (student) 8 at 6 of 81. Tie fix did it: no 2-pass hold.
+killington-48933086 had a profile and 110 Haiku reads to 12-02; its profile was cleared as a new view and it waits for describe-new (API) like Alyeska;
+schweitzer-yt-7infyvwclc0 the same. Bogus Basin "No read" mornings = only its stake cam is clear (stake reads pause while API off).
 
 ## S1b DR1 follow-up: stake fields on published resorts
 11-30 (39ad4a2): DR1 answered. Vail's "Can't tell" was the field list frozen at its first 100 checks, not
