@@ -13,8 +13,6 @@ updated: 2026-12-05T13:20Z (scheduled run: Alyeska low-sun fix)
 - Spend: 12-03 $2.10 = $1.58 recurring + $0.52 onboarding; 7-day recurring avg $2.67/day (budget $3.00). History in ops/runs.
 - 12-01..12-02 detail in ops/runs/2026-12.md: db on data branch as snowcam.db.gz (`git show origin/data:snowcam.db.gz | gunzip > /tmp/s.db`);
   S0c student solo calm reads; prompt v0.9 (profile text layout-only); broken checker replies unscored; Snowshoe added.
-- 12-03 01Z (5e8d09e): collect 12-02 21:31Z (GitHub backup cron) failed: read re-selected a frame an earlier pass captured (0.5 h window),
-  image not on its runner. Read now leaves such rows alone (also ends duplicate skip rows: 6678 for 5490 frames). Collect 47009537880 green, 82 published.
 - 12-03 05Z (8bbe33a +1): lab-run spend now metered (kind lab via labcost branch; 12-02 total $6.65 = $2.60 recurring + $1.62 onboarding + $2.43 lab,
   Console $6.46). Storm-hard picks fixed (student shadow before verify); verify first daytime pass. Collect 47040998024 green, 82 published.
 - 12-03 09Z (2dc512b): DR3 answered. Fusion majority ties fell to Python set order (random per process): 6% of cover, 8% of visibility
