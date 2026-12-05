@@ -16,9 +16,7 @@ updated: 2026-12-05T21:35Z (scheduled run: stale references)
 - 12-03 09Z (2dc512b): DR3 answered. Fusion majority ties fell to Python set order (random per process): 6% of cover, 8% of visibility
   fusions on 12-02; Vail flipped good/thin hourly (ch11 good vs ch2 thin, ch21 under conf). Ties now go to summed conf, even split = no value.
   vail-ch2 (ridge, mostly forest; Nov-15 profile "bare and brown") reads patchy/bare, Sonnet mostly/full 4/5: block rule needs more checks. Collect 47073816527 green, 82 published.
-- 12-03 13Z (lab only): S0d step 2 retrain. Archives 11-27+ carry no check labels; lab/student_v4.py joins verifications. v4 on all days
-  (9125 Sonnet labels, 396 snow-day) = v3 within 2 pts except visibility (+1..+11): linear probe saturated, not shipped. Old-day embeddings on
-  snowcam-lab branch emb-old. v0.9 production cover 143/147 (97%). 12-03 to 14Z $0.83 (Sonnet stakes $0.37). Collect 6/6 green.
+- 12-03 13Z (lab only): student v4 retrain = v3 within 2 pts; not shipped (ops/runs).
 - 12-03 17Z (8d28767): S0d calm base cams: Haiku at most every 3 h, student reads between with base fields carried. Collect 47160318669 green:
   84 student / 90 Haiku reads (16Z: 1 / 109); feed 82 published, base_busyness on 29. 12-03 to 17Z $1.60 (Haiku reads $0.31, stakes $0.46, checks $0.83).
 - 12-03 21Z (c457521, beed849): initial checks 150 -> 80/day (12-03: 65 to off-page resorts, 85 to 36 published <100; off-page keep all,
