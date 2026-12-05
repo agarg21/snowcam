@@ -450,7 +450,10 @@ def read_pending(reg, con, dry_run: bool, samples: int, since_hours: float, limi
             if billing is None:
                 print(f"{cam.id:22s} READ ERROR {type(err).__name__}: {str(err)[:200]}")
             continue
-        lag = clock_lag_minutes((fields.get("clock_time") or {}).get("value"), row["ts"], cam.tz)
+        # 12-05: Northstar's overlay is stamped America/Denver (60 min "ahead" of Pacific), and Mount Snow's only
+        # clock is an analog wall clock on the board (read 45-313 min off): both zeroed every stake read as stale.
+        lag = (clock_lag_minutes((fields.get("clock_time") or {}).get("value"), row["ts"], cam.clock_tz or cam.tz)
+               if cam.clock_check else None)
         if lag is not None and lag > 20:  # frame clock disagrees with fetch time: feed is stale
             fields = {k: ({**v, "conf": 0.0} if isinstance(v, dict) else v) for k, v in fields.items()}
             fields["stale_clock_lag_min"] = {"value": lag, "conf": 1.0}

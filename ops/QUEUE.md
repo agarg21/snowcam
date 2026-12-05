@@ -56,6 +56,11 @@ fragile. Next: ship Northstar only, API-off mode only, labelled as a model estim
 reference frame from the snowcam-lab release, or store its ruler crop in the db), run before stake reads are skipped, store as reading
 model "ruler-v1"; then try board-style rulers elsewhere (wide bars like Northstar's) before white-on-white ones.
 
+12-05 09Z: shipping ruler-v1 now would change no page: no resort publishes stake_inches (the feed shows it only where it passed
+20 checks; Northstar has 1). Northstar's Sonnet stake reads were all zeroed as "stale" (overlay clock is America/Denver, 60 min
+"ahead" of Pacific), so its stake checks never accrued; fixed (clock_tz). Revisit S0f when a stake resort nears 20 stake checks
+or the API-off spell outlasts a week.
+
 ## S0d Under $1/day all-in, Console-measured (owner 12-03), by about 12-10. Work these in order
 Console for_snow: 12-02 $6.46 (Sonnet checks $2.50, Haiku reads $0.85 = 1353 trail + 269 base + 160 summit,
 Sonnet stakes $0.77, lab runs ~$1.7, rest spot). 12-03 03Z cuts shipped (initial <=150/day, storm 40/day,

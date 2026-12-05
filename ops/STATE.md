@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-05T09:10Z (scheduled run)
-updated: 2026-12-05T05:25Z (scheduled run: night, S0f pilot)
+run: none
+updated: 2026-12-05T09:30Z (scheduled run: night, stake clock fix)
 
 ## Now
 - 106 resorts monitored (341 cams, 330 usable); 74 published in the feed (11-30 01:25Z); every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -44,6 +44,8 @@ updated: 2026-12-05T05:25Z (scheduled run: night, S0f pilot)
   Bridger, Greek Peak) are stake-only resorts (profiles say stake) with stake reads paused; health now says so while API is off.
 - 12-05 05Z (lab only): S0f ruler pilot. Northstar stake read without the API: 98% within 1 in of Sonnet (previous read 81%), snow
   frames 96% vs 71%; Okemo/Stowe fail (white ruler on white). Next: ship Northstar in API-off mode as "ruler-v1" (QUEUE S0f).
+- 12-05 09Z: Northstar stake reads were zeroed as stale every time (overlay stamped America/Denver, 58-60 min off Pacific) and Mount
+  Snow's (analog wall clock, 45-313 min off): registry clock_tz / clock_check. No resort publishes stake_inches yet, so S0f waits.
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner

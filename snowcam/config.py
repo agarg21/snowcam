@@ -26,6 +26,8 @@ class Cam:
     night_ok: bool = False
     cam_page: str | None = None
     crop: tuple[float, float, float, float] | None = None
+    clock_tz: str | None = None  # zone of the frame's clock overlay when it differs from the resort's (12-05)
+    clock_check: bool = True  # false when the only clock is a physical one on the board, not a frame timestamp
     usable: bool = True  # false once a profile says the view is not a ski view  # close-up box as fractions (x0, y0, x1, y1)
 
     @property
@@ -77,6 +79,8 @@ def load_registry(path: Path | str | None = None) -> Registry:
                     cam_page=r.get("cam_page"),
                     crop=tuple(c["crop"]) if c.get("crop") else None,
                     usable=bool(c.get("usable", True)),
+                    clock_tz=c.get("clock_tz"),
+                    clock_check=bool(c.get("clock_check", True)),
                 )
             )
     return Registry(cams=cams, resorts=raw["resorts"], defaults=raw.get("defaults", {}))

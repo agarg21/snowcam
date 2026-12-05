@@ -914,3 +914,15 @@ def test_base_solo_keeps_haiku_fields_and_carries_the_rest():
     assert out["snow_cover"]["value"] == "thin" and out["base_busyness"] == haiku["base_busyness"]
     assert student.base_solo(st, {**sure, "snowmaking": False}, haiku) == (None, [])
     assert student.base_solo(st, sure, {"base_busyness": haiku["base_busyness"]}) == (None, [])
+
+
+def test_cam_clock_settings_from_registry():
+    from snowcam.config import load_registry
+    reg = load_registry()
+    ns = reg.cam("northstar-snowstake")
+    assert ns.clock_tz == "America/Denver" and ns.clock_check
+    # Northstar overlay 02:40 pm Denver at 21:42Z: on time in Denver, 60 min "ahead" in Pacific
+    assert clock_lag_minutes("14:40", "2026-12-03T21:42:04+00:00", ns.clock_tz) == 2
+    assert clock_lag_minutes("14:40", "2026-12-03T21:42:04+00:00", ns.tz) == 58
+    assert reg.cam("mountsnow-stake").clock_check is False
+    assert reg.cam("mountsnow-summit").clock_check and reg.cam("mountsnow-summit").clock_tz is None

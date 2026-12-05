@@ -71,6 +71,7 @@ resorts:
         role: stake
         night_ok: false   # the board is not lit at night (Nov 14: IR noise only)
         describe: "Snow stake board marked 1-26 in. beside an analog clock and a dial thermometer, set in woods."
+        clock_check: false  # the analog wall clock on the board is not a frame timestamp (read 45-313 min off, 12-05)
       - id: mountsnow-summit
         name: Summit
         feed: brownrice
@@ -1107,6 +1108,7 @@ resorts:
       feed: brownrice
       stream: northstarsnowstake
       role: stake
+      clock_tz: America/Denver   # overlay reads e.g. "Dec 03, 02:40 pm America/Denver" (12-05)
       describe: ''
     - id: northstar-spluto
       name: northstarspluto
