@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-05T21:10Z (scheduled)
-updated: 2026-12-05T17:35Z (scheduled run: cover-flip check)
+run: none
+updated: 2026-12-05T21:35Z (scheduled run: stale references)
 
 ## Now
 - 106 resorts monitored (341 cams, 330 usable); 74 published in the feed (11-30 01:25Z); every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -46,6 +46,8 @@ updated: 2026-12-05T17:35Z (scheduled run: cover-flip check)
   day's peak - 2 deg. Profile + reads once credits return. API still off (next probe 18:20Z).
 - 12-05 17Z: API still off (next probe 18:20Z); feed 16:21Z 258 public fields at 82 published (12-04 same hour 209). Cover flips at published
   resorts: 68 (12-02) -> 17 (12-03 after tie fix) -> 8 (12-04 student): tie fix holds, no hold rule needed.
+- 12-05 21Z (60f8bca): 37/250 cams' clear-day references no longer match ("could not match", never refreshed; pre-snow, fog or glare refs,
+  2 real view changes: Deer Valley XZju, Taos base). Refresh + re-profile 6 cams/pass, held while API off (collect 47570278423: 29 held). Alyeska ref set 20:29Z.
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner

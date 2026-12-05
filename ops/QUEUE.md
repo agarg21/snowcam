@@ -201,6 +201,15 @@ Then look at killington-48933086 (101 pass frames, no profile) and schweitzer-yt
 killington-48933086 had a profile and 110 Haiku reads to 12-02; its profile was cleared as a new view and it waits for describe-new (API) like Alyeska;
 schweitzer-yt-7infyvwclc0 the same. Bogus Basin "No read" mornings = only its stake cam is clear (stake reads pause while API off).
 
+12-05 21Z (60f8bca): stale clear-day references. 37 of 250 cams answered "could not match features to reference" on 90%+ of clear
+daylight frames (12-04 05Z..12-05 21Z); the moved refresh only fired on "fail", so they never refreshed. Eyeballed 19 ref/current pairs:
+mostly mid-Nov pre-snow refs of the same view; fog or sun-glare refs (3 Killington, Vail Eagle's Nest: visibility gate compares fog
+with fog); real view changes: Deer Valley XZjubaPbamE (now lift towers; DV's other cam storm-fogged, so DV gets almost no cover checks),
+Taos base re-framed. Now reset from a clear frame + profile cleared, 6 cams a pass, held while API off (dry run on the db: 34 cams).
+Deer Valley/Park City/Jackson/Keystone re-check windows (latest 100 since taken off): cover scored on only 4/42/18/10 (Jackson 94% on 18,
+Keystone 100% on 10, Park City 88% on 42): they return once checks resume; Deer Valley needs the XZju fix. Next when credits return:
+confirm resets + new profiles (~$0.17 one-time), and visibility gate rates at the reset cams (fog refs replaced -> more fog frames held).
+
 ## S1b DR1 follow-up: stake fields on published resorts
 11-30 (39ad4a2): DR1 answered. Vail's "Can't tell" was the field list frozen at its first 100 checks, not
 the cam angle; published resorts now gain fields their initial checks pass with current cam blocks (+8
