@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-05T05:10Z (scheduled)
-updated: 2026-12-05T01:20Z (scheduled run: night, credits still out)
+run: none
+updated: 2026-12-05T05:25Z (scheduled run: night, S0f pilot)
 
 ## Now
 - 106 resorts monitored (341 cams, 330 usable); 74 published in the feed (11-30 01:25Z); every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -42,6 +42,8 @@ updated: 2026-12-05T01:20Z (scheduled run: night, credits still out)
   (12-03 20:24Z: 206 / 62). 7-day recurring $2.34. Check caps are per day / 30-min window: no catch-up burst when credits return.
 - 12-05 01Z: night, API still off (probe after 01:21Z, first daylight pass will tell). Health: the 4 new no_read (Mt Hood Meadows, Brian Head,
   Bridger, Greek Peak) are stake-only resorts (profiles say stake) with stake reads paused; health now says so while API is off.
+- 12-05 05Z (lab only): S0f ruler pilot. Northstar stake read without the API: 98% within 1 in of Sonnet (previous read 81%), snow
+  frames 96% vs 71%; Okemo/Stowe fail (white ruler on white). Next: ship Northstar in API-off mode as "ruler-v1" (QUEUE S0f).
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner

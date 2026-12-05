@@ -1,0 +1,20 @@
+# S0f pilot: snow-stake rulers calibrated by eye from one clean daylight frame each (12-05), at 1280x720.
+# x: ruler column; marks: [[inch, pixel row], [inch, pixel row]] for the lowest and highest numbered marks;
+# reference: the clean frame (lab archive path, snowcam-lab day releases). Alignment matches the ruler's top
+# end plus the board around it (head inches above the top mark, pad px either side) over scale and shift.
+# status: lab result on all Sonnet-labelled archive frames (lab/stake_ruler.py, ncc<0.5 tex<0.65).
+northstar-snowstake:
+  x: [590, 700]
+  marks: [[1, 614], [25, 139]]
+  reference: northstar/northstar-snowstake/2026-11-27T201747Z.jpg
+  status: passes (42 of 43 frames, 98% within 1 in vs previous read 81%; snow frames 96% vs 71%)
+okemo-stake:
+  x: [738, 790]
+  marks: [[1, 606], [24, 144]]
+  reference: okemo/okemo-stake/2026-11-20T131741Z.jpg
+  status: fails (85-92% within 1 in, snow frames 67-74% vs previous read 81%)
+stowe-snowstake:
+  x: [602, 655]
+  marks: [[1, 611], [24, 113]]
+  reference: stowe/stowe-snowstake/2026-11-22T121734Z.jpg
+  status: fails (60-84% within 1 in, snow frames 15-60% vs previous read 80%)

@@ -36,7 +36,7 @@ profiles + boosted trees (lab/stake_profile.py, 54-64%), per-cam snow-line heigh
 brightness under snow (the ruler's marks vanish instead); the stake_rois.yaml crops were drawn for the clean-board
 gate and miss the ruler foot at some cams (Northstar shows marks 11-25 only); every board differs; cams get
 re-aimed; Sonnet's labels are noisy (Snowbird "11 in" = snow on the lens).
-Pilot (do this next, 3 cams with clear numbered rulers: okemo-stake, northstar-snowstake, stowe-snowstake):
+Pilot (3 cams with clear numbered rulers: okemo-stake, northstar-snowstake, stowe-snowstake):
 1. Calibrate each by eye once from a clean daylight frame: the ruler column (x range) and the pixel rows of two
    marks (e.g. 1 and 10 in) -> rows per inch and the 0-in row. Store in snowcam/stake_calib.yaml with the
    reference frame's phash so a re-aimed cam is detected (skip it then).
@@ -45,6 +45,16 @@ Pilot (do this next, 3 cams with clear numbered rulers: okemo-stake, northstar-s
 3. Score against Sonnet on all labelled frames of those cams; ship (API-off mode only, labelled as a model
    estimate) only if within 1 in on 85%+ and never worse than the previous read on snow frames. Then extend
    cam by cam. Until then API-off shows no stake number (current behaviour).
+
+12-05 05Z pilot done (lab/stake_ruler.py, snowcam/stake_calib.yaml; no model calls): ruler calibrated by eye, frame aligned to the
+reference by scale + shift on the ruler's top end and the board around it (the marks repeat every inch, so matching marks alone
+landed whole inches off), band covered = markings gone (NCC < 0.5 and texture < 0.65 of the clean band), depth = covered bands from
+the bottom. Northstar PASSES: 42/43 frames (1 skipped: 22 in storm, lens/board buried), 98% within 1 in vs previous read 81%, snow
+frames 96% vs 71%; same before 11-27 (96% / 94%) and 11-27+ (100% / 100%), and stable across every setting tried. Okemo and Stowe
+FAIL (snow frames 30-74% vs previous read 80-81%): white ruler on a white platform under haze/glare, and their alignment stays
+fragile. Next: ship Northstar only, API-off mode only, labelled as a model estimate: the reference must reach the runner (fetch the
+reference frame from the snowcam-lab release, or store its ruler crop in the db), run before stake reads are skipped, store as reading
+model "ruler-v1"; then try board-style rulers elsewhere (wide bars like Northstar's) before white-on-white ones.
 
 ## S0d Under $1/day all-in, Console-measured (owner 12-03), by about 12-10. Work these in order
 Console for_snow: 12-02 $6.46 (Sonnet checks $2.50, Haiku reads $0.85 = 1353 trail + 269 base + 160 summit,
