@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-06T05:09Z (scheduled)
 updated: 2026-12-06T01:40Z (scheduled run: S6 scan + 7 resorts; describe_new crash fix)
 
 ## Now
