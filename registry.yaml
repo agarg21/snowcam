@@ -3066,3 +3066,136 @@ resorts:
       url: "https://stream.citynet.net/Snowshoe/smil:village.smil/playlist.m3u8"
       role: trail
       describe: ''
+  # Added 2026-12-06 (S6, scan docs/cam-inventory-2026-12-06, run 47591815600): live public stills found
+  # on each resort's own cam page; robots.txt allows; each URL returns an image to the collector's own
+  # agent with no Referer. lat/lon approximate (resort base area). Roles are first guesses; the one-time
+  # profile sets name, role and usability (non-ski views dropped). Profiles wait while the API is off.
+  holimont:
+    name: "HoliMont"
+    state: NY
+    lat: 42.28
+    lon: -78.69
+    tz: America/New_York
+    cam_page: "https://holimont.com/resources/slope-report/#snow-camera"
+    publish: false
+    cams:
+    - id: holimont-yt-1tlqievirfu
+      name: yt:1TLQieIVRfU
+      feed: still
+      url: https://i.ytimg.com/vi/1TLQieIVRfU/maxresdefault_live.jpg
+      role: trail
+      describe: ''
+  mount-peter:
+    name: "Mount Peter"
+    state: NY
+    lat: 41.25
+    lon: -74.30
+    tz: America/New_York
+    cam_page: "https://mtpeter.com/webcam"
+    publish: false
+    cams:
+    - id: mount-peter-1
+      name: mtpeter1
+      feed: brownrice
+      stream: mtpeter1
+      role: base
+      describe: ''
+    - id: mount-peter-top
+      name: mtpetertop
+      feed: brownrice
+      stream: mtpetertop
+      role: trail
+      describe: ''
+  ski-roundtop:
+    name: "Ski Roundtop"
+    state: PA
+    lat: 40.11
+    lon: -76.93
+    tz: America/New_York
+    cam_page: "https://www.skiroundtop.com/the-mountain/mountain-conditions/mountain-cams.aspx"
+    publish: false
+    cams:
+    - id: ski-roundtop-1
+      name: roundtop1
+      feed: brownrice
+      stream: roundtop1
+      role: base
+      describe: ''
+    - id: ski-roundtop-disco
+      name: roundtopdisco
+      feed: brownrice
+      stream: roundtopdisco
+      role: trail
+      describe: ''
+    - id: ski-roundtop-jbar
+      name: roundtopjbar
+      feed: brownrice
+      stream: roundtopjbar
+      role: trail
+      describe: ''
+  laurel-mountain:
+    name: "Laurel Mountain"
+    state: PA
+    lat: 40.16
+    lon: -79.17
+    tz: America/New_York
+    cam_page: "https://www.laurelmountainski.com/the-mountain/mountain-conditions/mountain-cams.aspx"
+    publish: false
+    cams:
+    - id: laurel-mountain-mainlodge
+      name: laurelmainlodge
+      feed: brownrice
+      stream: laurelmainlodge
+      role: trail
+      describe: ''
+  blacktail:
+    name: "Blacktail Mountain"
+    state: MT
+    lat: 48.01
+    lon: -114.37
+    tz: America/Denver
+    cam_page: "https://blacktailmountain.com/blacktail-webcam/"
+    publish: false
+    cams:
+    - id: blacktail-ipcam-olycam
+      name: ipcam:olycam
+      feed: still
+      url: https://g1.ipcamlive.com/player/snapshot.php?alias=olycam
+      role: trail
+      describe: ''
+  sandia-peak:
+    name: "Sandia Peak"
+    state: NM
+    lat: 35.21
+    lon: -106.41
+    tz: America/Denver
+    cam_page: "https://sandiapeak.com/weather-conditions#webcam-container"
+    publish: false
+    cams:
+    - id: sandia-peak-ski
+      name: ski-cam
+      feed: still
+      url: https://webcams.sandiapeak.com/images/cams/ski-cam.jpg
+      role: trail
+      describe: ''
+    - id: sandia-peak-tram
+      name: tram-cam
+      feed: still
+      url: https://webcams.sandiapeak.com/images/cams/tram-cam.jpg
+      role: summit
+      describe: ''
+  pajarito:
+    name: "Pajarito Mountain"
+    state: NM
+    lat: 35.89
+    lon: -106.39
+    tz: America/Denver
+    cam_page: "https://www.pajarito.ski/weather-conditions-webcams/"
+    publish: false
+    cams:
+    - id: pajarito-1
+      name: pajarito1
+      feed: brownrice
+      stream: pajarito1
+      role: trail
+      describe: ''
