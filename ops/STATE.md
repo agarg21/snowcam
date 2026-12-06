@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-06T21:10Z (scheduled)
 updated: 2026-12-06T17:25Z (scheduled run: health OK, API off, S6 western daylight re-scan: nothing to add)
 
 ## Now
