@@ -260,6 +260,9 @@ most others player-only or no cam page found. Added (fa20455): HoliMont (YouTube
 Blacktail (ipcamlive alias), Sandia Peak (2 stills), Pajarito (1): 7 resorts, 12 cams, feed 113 resorts. Not live at scan time (night, re-scan in
 daylight): Ski Sundown, Whaleback, Pebble Creek (YouTube frozen), Holimont HDRelay (404). Ski Butternut = rtsp.me (robots disallow). Next when credits
 return: profiles (~$0.06) and first-100 checks (~$3, one-time onboarding) for the 7; keep within S0d.
+12-06 13Z daylight re-scan (docs/cam-inventory-2026-12-06-day, lab-scan-wide 47653390079, no model calls): Ski Sundown (2zVEuh_7rKk) and
+Whaleback (xsYfQH7CTuI) YouTube thumbnails byte-identical 5 min apart in daylight, as at night: streams frozen on their side, nothing to add (re-check
+weekly). Holimont page now shows only its YouTube cam (registered); no HDRelay. Pebble Creek left for a Western-daylight scan.
 
 ## S8 Database growth
 Raw snowcam.db grows ~7 MB/day (frames.gates JSON 31 of 105 MB). Packed 14.9 MB, so ~2 MB/day: fine for weeks. When packed passes
