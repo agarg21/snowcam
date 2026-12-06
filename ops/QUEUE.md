@@ -254,6 +254,13 @@ collect 46849932904 grabbed both, dark gate at night; feed 106 resorts). Mountai
 Mt Baker: no cams on its site. Sun Valley, Sugar Bowl, Mt Rose, Bolton were player-only in the 11-27 scan. Next by demand:
 Big Sky/Steamboat/Sunday River/Loon have no public still or stream (11-27); try Holimont, Ski Butternut, Catamount, Thunder Ridge.
 
+12-06 01Z (S6 scan, docs/cam-inventory-2026-12-06, lab-scan-wide 47591815600, no model calls): 60 smaller US resorts (NE day hills near NYC
+first, then Midwest/West). 8 robots-refused (403: Trollhaugen, Mt Holly, Middlebury, Alpine Valley, Tenney, Loup Loup, Ski Sawmill, Pine Knob);
+most others player-only or no cam page found. Added (fa20455): HoliMont (YouTube), Mount Peter (2 brownrice), Ski Roundtop (3), Laurel (1),
+Blacktail (ipcamlive alias), Sandia Peak (2 stills), Pajarito (1): 7 resorts, 12 cams, feed 113 resorts. Not live at scan time (night, re-scan in
+daylight): Ski Sundown, Whaleback, Pebble Creek (YouTube frozen), Holimont HDRelay (404). Ski Butternut = rtsp.me (robots disallow). Next when credits
+return: profiles (~$0.06) and first-100 checks (~$3, one-time onboarding) for the 7; keep within S0d.
+
 ## S8 Database growth
 Raw snowcam.db grows ~7 MB/day (frames.gates JSON 31 of 105 MB). Packed 14.9 MB, so ~2 MB/day: fine for weeks. When packed passes
 ~60 MB, slim gates JSON on frames older than 3 days to status + sun_elevation/edges (auto_reference and student-shadow need those).

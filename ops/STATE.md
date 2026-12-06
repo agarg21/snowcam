@@ -1,10 +1,10 @@
 # Snowcam operator state
 
-run: 2026-12-06T01:09Z (scheduled run)
-updated: 2026-12-05T21:35Z (scheduled run: stale references)
+run: none
+updated: 2026-12-06T01:40Z (scheduled run: S6 scan + 7 resorts; describe_new crash fix)
 
 ## Now
-- 106 resorts monitored (341 cams, 330 usable); 74 published in the feed (11-30 01:25Z); every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
+- 113 resorts monitored (12-06: +7 resorts/12 cams from the S6 scan, unpublished, profiles wait for the API); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
   (the other published resorts wait for the family facts layer, QUEUE S3).
 - First reader: Haiku 5.5. Student v3 (CLIP + DINOv2, CPU) in shadow. 11-29 report: random checks
   student >= Haiku on every field; storm checks (146) student behind on visibility 78% vs 88% and
@@ -46,6 +46,8 @@ updated: 2026-12-05T21:35Z (scheduled run: stale references)
   resorts: 68 (12-02) -> 17 (12-03 after tie fix) -> 8 (12-04 student): tie fix holds, no hold rule needed.
 - 12-05 21Z (60f8bca): 37/250 cams' clear-day references no longer match ("could not match", never refreshed; pre-snow, fog or glare refs,
   2 real view changes: Deer Valley XZju, Taos base). Refresh + re-profile 6 cams/pass, held while API off (collect 47570278423: 29 held). Alyeska ref set 20:29Z.
+- 12-06 01Z (fa20455, 8bf8216): S6 scan of 60 smaller resorts -> 7 added (HoliMont, Mount Peter, Ski Roundtop, Laurel, Blacktail, Sandia, Pajarito).
+  describe_new crashed (row["ts"] not selected, from 2d10e17) on the first pass after off_until lapsed: fixed + test; collect 47593183749 green.
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner
