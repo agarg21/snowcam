@@ -1,0 +1,1 @@
+../cam-inventory-2026-11-27/auto_probe.py
