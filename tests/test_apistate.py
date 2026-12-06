@@ -61,3 +61,21 @@ def test_v5_fields_crowds_only_on_base_and_solo_reads_unblocked():
     assert out["fresh_snow"]["value"] == "light" and out["base_busyness"]["value"] == "busy"
     calm = {"snow_cover": f["snow_cover"], "fresh_snow": {"value": "none", "conf": 0.9}, "base_busyness": f["base_busyness"]}
     assert set(student.solo_fields(calm, sure)) == {"snow_cover", "fresh_snow"}  # crowds ignored, not blocking
+
+
+def test_describe_new_skips_low_sun_frame_without_crashing(tmp_path, monkeypatch):
+    """12-06: describe_new read row["ts"] for the sun floor but did not select it (IndexError killed a pass)."""
+    from datetime import datetime, timezone
+    from snowcam.config import Registry
+    con = sqlite3.connect(tmp_path / "t.db"); con.row_factory = sqlite3.Row
+    con.executescript(store.SCHEMA); verify.ensure(con)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "x"); monkeypatch.delenv("SNOWCAM_API", raising=False)
+    p = tmp_path / "f.jpg"; Image.new("RGB", (64, 48), "white").save(p)
+    ts = datetime.now(timezone.utc).isoformat()
+    con.execute("insert into frames(cam, ts, path, gate_status, gates) values (?,?,?,?,?)",
+                ("new-cam", ts, str(p), "pass", json.dumps({"metrics": {"sun_elevation": 4.0}})))
+    cam = Cam(id="new-cam", name="N", feed="x", role="trail", resort_id="r", resort_name="R", lat=40.0, lon=-75.0, tz="America/New_York")
+    called = []
+    monkeypatch.setattr("snowcam.describe.call", lambda *a, **k: called.append(1))
+    cli.describe_new(Registry(cams=[cam], resorts={}), con)
+    assert called == []  # 4 deg is under the 10 deg floor where the December sun climbs past 12 deg

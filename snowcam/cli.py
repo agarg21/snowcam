@@ -545,7 +545,7 @@ def describe_new(reg, con) -> None:
     for cam in reg.cams:
         if cam.describe or cam.id in done:
             continue
-        row = con.execute("select path, gates from frames where cam=? and ts>=? and gate_status in ('pass','degraded') "
+        row = con.execute("select path, gates, ts from frames where cam=? and ts>=? and gate_status in ('pass','degraded') "
                           "and path is not null order by ts desc limit 1", (cam.id, since)).fetchone()
         if not row or not Path(row["path"]).exists():
             continue
