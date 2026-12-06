@@ -41,6 +41,8 @@ def ps_changed(con, rid):
 def build(reg, con, window_min: int = 45, now: datetime | None = None) -> dict:
     now = now or datetime.now(timezone.utc)
     since = (now - timedelta(minutes=window_min)).isoformat()
+    from .store import CARRY_MAX_H, current_reading
+    carry_since = (now - timedelta(hours=CARRY_MAX_H, minutes=window_min)).isoformat()
     out = {"generated_at": now.isoformat(timespec="seconds"), "window_minutes": window_min, "resorts": {}}
     # Values earlier snapshots published that are known artifacts (DR4): resort -> read_at -> fields.
     from . import retract
@@ -58,8 +60,8 @@ def build(reg, con, window_min: int = 45, now: datetime | None = None) -> dict:
                          (rid,)).fetchone()
         cams, used = [], 0
         for cam in [c for c in reg.by_resort(rid) if c.usable]:
-            rd = con.execute("select ts from readings where cam=? and ts>=? order by ts desc limit 1",
-                             (cam.id, since)).fetchone()
+            # Same rule as fusion: a read carried over a same-view or calm skip counts (with its own time).
+            rd = current_reading(con, cam.id, since, carry_since)
             fr = con.execute("select ts, gate_status, gates from frames where cam=? and ts>=? order by ts desc limit 1",
                              (cam.id, since)).fetchone()
             no_read = None
@@ -92,7 +94,9 @@ def build(reg, con, window_min: int = 45, now: datetime | None = None) -> dict:
             # Verdict and line come only from fields that passed the check.
             checked = {k: fused.get(k) if ok(k) else None for k in FUSED_FIELDS + ["stake_inches"]}
             slope = any(c["read_at"] and c["role"] in SLOPE_ROLES for c in cams)
-            verdict, line = judge(r["name"], checked, slope) if used else (st["verdict"], st["line"])
+            # No cam read stands: say so; never publish fusion's own line (it is not limited to checked fields).
+            verdict, line = (judge(r["name"], checked, slope) if used
+                             else ("No read", st["line"] if st["verdict"] == "No read" else None))
             stake = checked["stake_inches"] if used else None
             entry.update(status=LABELS.get(verdict, "No read"), label=LABELS.get(verdict, "No read"),
                          verdict=verdict, line=line, read_at=_iso(st["ts"]),

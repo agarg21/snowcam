@@ -980,3 +980,42 @@ def test_daylight_floor_caps_at_low_winter_sun():
     assert gates.LOW_SUN_MIN <= f10 < 6.6  # the 21:18Z frame (sun 6.6) qualifies
     assert gates.daylight_floor(mk(39.6, -106.4), when, 10) == 10  # Vail: unchanged
     assert gates.daylight_floor(mk(39.6, -106.4), when, 15) == 15
+
+
+def test_feed_counts_carried_reads_and_never_publishes_unchecked_line(tmp_path):
+    # 12-06: calm/same-view skips carry a read up to 3 h in fusion, but the feed counted only reads from the
+    # last 45 min, so it fell back to fusion's own line ("fresh snow", "Looks good") with fields {} at 17 of
+    # 82 published resorts, though fresh_snow had not passed the check there.
+    import sqlite3, json
+    from datetime import datetime, timezone
+    from snowcam import store, feed, verify
+    from snowcam.config import load_registry
+    reg = load_registry()
+    reg.resorts["okemo"]["publish"] = True
+    con = sqlite3.connect(tmp_path / "t.db"); con.row_factory = sqlite3.Row
+    con.executescript(store.SCHEMA); verify.ensure(con)
+    con.execute("insert into publish_state(resort, publish, fields) values ('okemo', 1, ?)",
+                (json.dumps(["snow_cover", "precip_now"]),))
+    read_ts, now = "2026-12-06T18:20:00+00:00", datetime(2026, 12, 6, 20, 30, tzinfo=timezone.utc)
+    con.execute("insert into frames(cam, ts, path, phash, gate_status, gates) values (?,?,?,?,?,?)",
+                ("okemo-summit", read_ts, "/f.jpg", "0", "pass", "{}"))
+    con.execute("insert into readings(frame_id, cam, ts, model, prompt_version, fields, notes, raw) values (1,?,?,?,?,?,?,?)",
+                ("okemo-summit", read_ts, "m", "v", json.dumps({"snow_cover": {"value": "good", "conf": 0.9},
+                                                               "fresh_snow": {"value": "heavy", "conf": 0.9}}), "", "{}"))
+    con.execute("insert into frames(cam, ts, path, phash, gate_status, gates) values (?,?,?,?,?,?)",
+                ("okemo-summit", "2026-12-06T20:18:00+00:00", "/g.jpg", "0", "pass", "{}"))
+    con.execute("insert into skips(ts, cam, frame_id, reason) values (?,?,?,?)",
+                ("2026-12-06T20:18:00+00:00", "okemo-summit", 2, "calm"))
+    con.execute("insert into resort_state(resort, ts, verdict, line, fused) values (?,?,?,?,?)",
+                ("okemo", "2026-12-06T20:30:00+00:00", "Go", "Okemo: good cover, fresh snow.",
+                 json.dumps({"snow_cover": "good", "fresh_snow": "heavy", "stake_inches": None})))
+    e = feed.build(reg, con, now=now)["resorts"]["okemo"]
+    assert e["cams_used"] == 1
+    assert e["fields"] == {"snow_cover": {"value": "good", "conf": None}}
+    assert "fresh" not in e["line"] and e["status"] != "Looks good"
+    summit = [c for c in e["cams"] if c["read_at"]]
+    assert len(summit) == 1 and summit[0]["read_at"] == read_ts
+    # Without the calm skip the 2 h old read does not stand: No read, and fusion's line is never sent.
+    con.execute("delete from skips")
+    e = feed.build(reg, con, now=now)["resorts"]["okemo"]
+    assert e["cams_used"] == 0 and e["status"] == "No read" and e["line"] is None and e["fields"] == {}

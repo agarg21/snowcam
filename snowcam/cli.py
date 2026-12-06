@@ -30,7 +30,7 @@ from . import fusion, gates, grab, reader, store, verify
 # perceptual-hash distance 4 of the cam's last read frame got the same answer 91-100% of the time
 # (about 20% of reads); every cam is still read at least every 3 hours.
 SAME_HASH_DIST = 4
-CARRY_MAX_H = 3.0
+CARRY_MAX_H = store.CARRY_MAX_H
 # Calm pacing (owner 11-30, after Conditions Now): where the NWS forecast shows no snow in the last or
 # next 24 h, a trail or summit cam keeps its last read for up to CALM_EVERY_H hours instead of a new
 # model call each pass (base and lift cams stay hourly: crowds and lifts change fast). Sim on 11-29:
@@ -483,14 +483,9 @@ def fuse_all(reg, con, window_min: int = 45) -> list[fusion.ResortState]:
     for rid, r in reg.resorts.items():
         readings, reasons, awaiting = [], [], 0
         for cam in [c for c in reg.by_resort(rid) if c.usable]:
-            rd = con.execute("select fields from readings where cam=? and ts>=? order by ts desc limit 1",
-                             (cam.id, since)).fetchone()
-            if not rd and con.execute("select 1 from skips where cam=? and reason in ('same','calm') and ts>=?",
-                                      (cam.id, since)).fetchone():
-                # This pass's frame matched the last read frame, or the weather is calm and the last read
-                # is under CALM_EVERY_H old: reuse that read (at most 3 hours old).
-                rd = con.execute("select fields from readings where cam=? and ts>=? order by ts desc limit 1",
-                                 (cam.id, carry_since)).fetchone()
+            # This pass's frame matched the last read frame, or the weather is calm and the last read
+            # is under CALM_EVERY_H old: reuse that read (at most 3 hours old).
+            rd = store.current_reading(con, cam.id, since, carry_since)
             if rd:
                 f = json.loads(rd["fields"])
                 blocked = blocks.get(cam.id, set())

@@ -119,6 +119,23 @@ def last_read_frame(con, cam_id: str):
     ).fetchone()
 
 
+CARRY_MAX_H = 3.0
+
+
+def current_reading(con, cam_id: str, since: str, carry_since: str):
+    """The reading that stands for this cam now: one taken since `since`, or, when this window's frame
+    was skipped as the same view or calm weather, the last reading since `carry_since` (at most
+    CARRY_MAX_H old). Fusion and the feed both use this, so a carried read counts the same in both
+    (12-06: the feed counted only fresh reads and published fusion's unchecked line instead)."""
+    rd = con.execute("select ts, fields from readings where cam=? and ts>=? order by ts desc limit 1",
+                     (cam_id, since)).fetchone()
+    if not rd and con.execute("select 1 from skips where cam=? and reason in ('same','calm') and ts>=?",
+                              (cam_id, since)).fetchone():
+        rd = con.execute("select ts, fields from readings where cam=? and ts>=? order by ts desc limit 1",
+                         (cam_id, carry_since)).fetchone()
+    return rd
+
+
 def insert_reading(con, frame_id, cam_id, ts, model, prompt_version, fields, notes, raw) -> int:
     cur = con.execute(
         "insert into readings(frame_id, cam, ts, model, prompt_version, fields, notes, raw, created) values (?,?,?,?,?,?,?,?,?)",
