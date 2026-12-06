@@ -263,6 +263,9 @@ return: profiles (~$0.06) and first-100 checks (~$3, one-time onboarding) for th
 12-06 13Z daylight re-scan (docs/cam-inventory-2026-12-06-day, lab-scan-wide 47653390079, no model calls): Ski Sundown (2zVEuh_7rKk) and
 Whaleback (xsYfQH7CTuI) YouTube thumbnails byte-identical 5 min apart in daylight, as at night: streams frozen on their side, nothing to add (re-check
 weekly). Holimont page now shows only its YouTube cam (registered); no HDRelay. Pebble Creek left for a Western-daylight scan.
+12-06 17Z western daylight re-scan (docs/cam-inventory-2026-12-06-west, lab-scan-wide 47677494580, no model calls): Pebble Creek's two YouTube
+cams (jB87-7qoYu4, KjkxXICEIv4) byte-identical 5 min apart at 10am MT: frozen resort-side; Showdown's cam page has no still or stream (player-only).
+Nothing to add. S6 next: onboarding of the 7 new resorts when credits return; re-check frozen YouTube cams (Sundown, Whaleback, Pebble Creek) weekly from 12-13.
 
 ## S8 Database growth
 Raw snowcam.db grows ~7 MB/day (frames.gates JSON 31 of 105 MB). Packed 14.9 MB, so ~2 MB/day: fine for weeks. When packed passes
