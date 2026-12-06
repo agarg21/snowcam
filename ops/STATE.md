@@ -16,7 +16,6 @@ updated: 2026-12-06T01:40Z (scheduled run: S6 scan + 7 resorts; describe_new cra
 - 12-03 09Z (2dc512b): DR3 answered. Fusion majority ties fell to Python set order (random per process): 6% of cover, 8% of visibility
   fusions on 12-02; Vail flipped good/thin hourly (ch11 good vs ch2 thin, ch21 under conf). Ties now go to summed conf, even split = no value.
   vail-ch2 (ridge, mostly forest; Nov-15 profile "bare and brown") reads patchy/bare, Sonnet mostly/full 4/5: block rule needs more checks. Collect 47073816527 green, 82 published.
-- 12-03 13Z (lab only): student v4 retrain = v3 within 2 pts; not shipped (ops/runs).
 - 12-03 17Z (8d28767): S0d calm base cams: Haiku at most every 3 h, student reads between with base fields carried. Collect 47160318669 green:
   84 student / 90 Haiku reads (16Z: 1 / 109); feed 82 published, base_busyness on 29. 12-03 to 17Z $1.60 (Haiku reads $0.31, stakes $0.46, checks $0.83).
 - 12-03 21Z (c457521, beed849): initial checks 150 -> 80/day (12-03: 65 to off-page resorts, 85 to 36 published <100; off-page keep all,
@@ -34,8 +33,7 @@ updated: 2026-12-06T01:40Z (scheduled run: S6 scan + 7 resorts; describe_new cra
   visibility 3 vs 12 (student less often sure). 12-04 $0. Ski Cooper HLS still 404 (resort side).
 - 12-04 21Z: credits still out (19:21Z probe billed 400; off until 01:21Z). Feed 20:48Z: 282 public fields at 76 of 82 published
   (12-03 20:24Z: 206 / 62). 7-day recurring $2.34. Check caps are per day / 30-min window: no catch-up burst when credits return.
-- 12-05 01Z: night, API still off (probe after 01:21Z, first daylight pass will tell). Health: the 4 new no_read (Mt Hood Meadows, Brian Head,
-  Bridger, Greek Peak) are stake-only resorts (profiles say stake) with stake reads paused; health now says so while API is off.
+- 12-05 01Z: health labels the 4 stake-only no_read resorts (stake reads pause while API off).
 - 12-05 05Z (lab only): S0f ruler pilot. Northstar stake read without the API: 98% within 1 in of Sonnet (previous read 81%), snow
   frames 96% vs 71%; Okemo/Stowe fail (white ruler on white). Next: ship Northstar in API-off mode as "ruler-v1" (QUEUE S0f).
 - 12-05 09Z: Northstar stake reads were zeroed as stale every time (overlay stamped America/Denver, 58-60 min off Pacific) and Mount
