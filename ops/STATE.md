@@ -26,10 +26,6 @@ updated: 2026-12-07T17:40Z (scheduled run: health OK, API still off since 12-04 
   resorts with a conditions line (real 56-77), fields +12%, 97% same values (QUEUE S0e).
 - 12-04 13Z (9323977): API-off live since 12:21Z (billing 400): 12Z pass 81 student fallback + 11 calm reads, 285 fused values at 37 resorts
   (12-03 12Z 289 / 38), feed 82 published; 13Z 41 fallback. 12-04 spend $0. DR4: feed `retracted` (678 tie-picked reads, 58 resorts, 7 days).
-- 12-04 17Z: API-off midday holds: feed 16:22Z 209 public fields at 82 published (12-03 same hour 195), 56 resorts with a cam read (58);
-  visibility 3 vs 12 (student less often sure). 12-04 $0. Ski Cooper HLS still 404 (resort side).
-- 12-04 21Z: credits still out (19:21Z probe billed 400; off until 01:21Z). Feed 20:48Z: 282 public fields at 76 of 82 published
-  (12-03 20:24Z: 206 / 62). 7-day recurring $2.34. Check caps are per day / 30-min window: no catch-up burst when credits return.
 - 12-05 01Z: health labels the 4 stake-only no_read resorts (stake reads pause while API off).
 - 12-05 05Z (lab only): S0f ruler pilot. Northstar stake read without the API: 98% within 1 in of Sonnet (previous read 81%), snow
   frames 96% vs 71%; Okemo/Stowe fail (white ruler on white). Next: ship Northstar in API-off mode as "ruler-v1" (QUEUE S0f).
