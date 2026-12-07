@@ -276,3 +276,5 @@ Raw snowcam.db grows ~7 MB/day (frames.gates JSON 31 of 105 MB). Packed 14.9 MB,
 11-30: prune done (d247c84) and health now flags dead/duplicate cams daily. Cost review 11-29 recurring $3.35:
 Sonnet checks ~$1.18 (re-checks ~$0.67, storm ~$0.51), Haiku reads $1.13, Sonnet stake reads $0.78, spot $0.10.
 Retrain from embeddings not done this week (S5 gate 400 storm checks).
+12-07 (Mon): no model calls since 12-03 23:21Z (API off), so no new labels to retrain on (v5 covers to 12-03) and $0 cost all week (7-day recurring
+$1.39). Prune: no new dead cams beyond the 4 frozen S6 cams (retire 12-13 if still frozen) and the known stale Solitude/Sierra YouTube cams (gate-held, $0).
