@@ -215,6 +215,11 @@ Deer Valley/Park City/Jackson/Keystone re-check windows (latest 100 since taken 
 Keystone 100% on 10, Park City 88% on 42): they return once checks resume; Deer Valley needs the XZju fix. Next when credits return:
 confirm resets + new profiles (~$0.17 one-time), and visibility gate rates at the reset cams (fog refs replaced -> more fog frames held).
 
+12-07 17Z (6a6d952): Windham (published, single cam windham-base) re-aimed to a wider view at 13Z (eyeballed: same base lodge/lifts, zoomed out);
+every daylight frame fails moved, and the Brownrice snapshot then repeated itself 14Z-17Z (stale). Stale repeats among the last 3 frames no longer hold the
+moved reset. Replay 11-19..12-07: 26 checkpoints at 8 cams would fire earlier (Timberline Pucci, Holiday Valley, Okemo roundhouse...), none new cams.
+Next: confirm windham-base "new view: reference reset" in a collect log (needs 6 daylight frames, likely 12-08 morning if the snapshot moves again).
+
 ## S1b DR1 follow-up: stake fields on published resorts
 11-30 (39ad4a2): DR1 answered. Vail's "Can't tell" was the field list frozen at its first 100 checks, not
 the cam angle; published resorts now gain fields their initial checks pass with current cam blocks (+8

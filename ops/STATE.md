@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-07T17:10Z (scheduled)
-updated: 2026-12-07T13:40Z (scheduled run: health OK, API still off since 12-04 12:21Z, 7-day recurring $1.39; eyeball audit of 12-06 student reads: 32/32 frames right on published fields)
+run: none
+updated: 2026-12-07T17:40Z (scheduled run: health OK, API still off since 12-04 12:21Z, 7-day recurring $1.39; Windham cam re-aimed wider 13Z, moved-reset no longer held by stale repeats, 6a6d952)
 
 ## Now
 - 113 resorts monitored (12-06: +7 resorts/12 cams from the S6 scan, unpublished, profiles wait for the API); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -46,6 +46,9 @@ updated: 2026-12-07T13:40Z (scheduled run: health OK, API still off since 12-04 
 - 12-06 21Z (7e7228c): feed counted only reads <45 min while fusion carries same-view/calm reads up to 3 h, so with no fresh read it sent
   fusion's unchecked verdict/line with fields {} (0-21 published resorts per daytime snapshot since 11-29; 17/82 at 20:30Z, e.g. "Looks good, fresh
   snow" where fresh_snow is unchecked). Shared store.current_reading; collect 47702453044 feed 21:17Z: 79/82 published with fields, 279 fields, 0 leaks.
+- 12-07 17Z (6a6d952): Windham (published, one cam) re-aimed to a wider view at 13Z: every frame fails moved, then its Brownrice snapshot froze
+  14Z-17Z (stale). The moved reset (90% of 24 h daylight, last 3 frames failing only moved) ignored no stale repeat, so it could hold a day;
+  stale now doesn't block it. Hand-written describe -> no profile needed, so it resets even while API off. Feed 16:22Z: 80/82 published with fields (294).
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner
