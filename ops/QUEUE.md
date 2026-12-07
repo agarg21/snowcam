@@ -28,6 +28,11 @@ guns 48/41, falling 47/42, fresh 31/23, crowds 29/28, visibility 3/12); 16Z pass
 visibility 9 vs 15. Return is safe: checks pick only the last 30 min and keep per-day caps. 12-05 01Z: stake-only resorts (Mt Hood Meadows, Brian Head, Bridger, Greek Peak) go dark while off (no student stake reader, S0b); health labels it. Next: when credits return (probe every 6 h), confirm Haiku resumes. Was: confirm "API OFF until", "student fallback reads: N" in the read log and feed fields per published
 resort (~200 expected at midday); fix student-side problems only. Checks pause, so nothing measures quality out of sample until credits return.
 
+12-07 13Z eyeball audit (no model calls; day-2026-12-06 archive, frames viewed by the operator): student snowmaking 'on' 8/8 right (plumes at
+Jackson, Bogus, Angel Fire, Eldora, Park City, Telluride x2, Jay), 'off' at 16 Eastern morning frames 16/16 right; 16 random reads right on every
+stored field (Keystone snow falling, Whitefish/Seven Springs fog). Only gap: 49 Degrees North plume left unsure (no value, not wrong). Student 'on'
+share 0.9-3.6%/day vs Haiku 4-12% (12-01..03): warm week in the East, not a bias seen in frames. Note: bare-grass cams publish as 'thin' (bare->thin map).
+
 ## S0f Stake inches without the API: calibrated-ruler pilot (owner 12-05: "let's train a stake model")
 Lab 12-05 on 889 Sonnet-labelled stake frames (20 cams, 44% with 1 in+), test days 11-23+/11-27+, all worse than
 repeating the previous Sonnet read (83-87% within 1 in): frozen embeddings (lab/stake_student.py, 67-72%), row
