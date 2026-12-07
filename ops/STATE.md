@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-07T21:10Z (scheduled run)
 updated: 2026-12-07T17:40Z (scheduled run: health OK, API still off since 12-04 12:21Z, 7-day recurring $1.39; Windham cam re-aimed wider 13Z, moved-reset no longer held by stale repeats, 6a6d952)
 
 ## Now
