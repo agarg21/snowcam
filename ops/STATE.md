@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-07T01:10Z (scheduled run)
 updated: 2026-12-06T21:35Z (scheduled run: health OK, API off, feed fix 7e7228c: no unchecked line when no fresh cam read)
 
 ## Now
