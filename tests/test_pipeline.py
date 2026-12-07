@@ -522,6 +522,41 @@ def test_reference_refresh_for_a_cam_with_a_new_fixed_view(tmp_path, monkeypatch
     assert con.execute("select count(*) from cam_profiles where cam=?", (cam,)).fetchone()[0] == 0
 
 
+def test_reference_refresh_ignores_stale_repeats_of_a_moved_frame(tmp_path, monkeypatch):
+    import sqlite3, json
+    from datetime import timedelta
+    from snowcam import store, cli
+    from snowcam.config import load_registry
+    reg = load_registry()
+    con = sqlite3.connect(tmp_path / "t.db"); con.row_factory = sqlite3.Row
+    con.executescript(store.SCHEMA)
+    ref = tmp_path / "ref.jpg"; ref.write_bytes(b"x")
+    monkeypatch.setattr(store, "reference_path", lambda cam_id: ref)
+    done = []
+    monkeypatch.setattr(cli, "set_reference", lambda cam_id, p: done.append((cam_id, p)))
+    cam = reg.cams[0].id
+    def frame(i, other=None):
+        p = tmp_path / f"f{i}.jpg"; p.write_bytes(b"x")
+        checks = {"dark": {"status": "pass"}, "moved": {"status": "fail"}}
+        if other:
+            checks[other] = {"status": "fail"}
+        g = {"metrics": {"sun_elevation": 30}, "checks": checks}
+        ts = (cli.now_utc() - timedelta(hours=10 - i)).isoformat()
+        con.execute("insert into frames(cam, ts, path, phash, gate_status, gates) values (?,?,?,?,?,?)",
+                    (cam, ts, str(p), "0", "fail", json.dumps(g)))
+        return str(p)
+    for i in range(5):
+        frame(i)
+    frame(5, other="visibility")         # fog among the last 3 still holds the reset
+    cli.reference_refresh(reg, con)
+    assert done == []
+    frame(6, other="stale")              # a stale repeat of a moved frame does not
+    frame(7, other="stale")
+    con.execute("delete from frames where gates like '%visibility%'")
+    cli.reference_refresh(reg, con)
+    assert done and done[0][0] == cam
+
+
 def test_reference_refresh_when_the_reference_no_longer_matches(tmp_path, monkeypatch):
     import sqlite3, json
     from datetime import timedelta

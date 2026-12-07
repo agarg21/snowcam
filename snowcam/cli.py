@@ -770,7 +770,11 @@ def reference_refresh(reg, con) -> None:
         if len(day) < MOVED_MIN_FRAMES:
             continue
         moved = [ch.get("moved", {}).get("status") == "fail" for _, ch in day]
-        only_moved = all(all(v.get("status") != "fail" for k, v in ch.items() if k != "moved") for _, ch in day[-3:])
+        # A stale frame repeats the frame before it, so it says nothing new about the view (12-07: Windham's
+        # Brownrice snapshot re-aimed to a wider view at 13Z and repeats itself for hours; a stale fail among
+        # the last 3 would hold the reset another day while its only cam stays "No read").
+        only_moved = all(all(v.get("status") != "fail" for k, v in ch.items() if k not in ("moved", "stale"))
+                         for _, ch in day[-3:])
         if sum(moved) / len(day) >= MOVED_SHARE and moved[-1] and only_moved:
             latest = day[-1][0]
             if not Path(latest["path"]).exists():
