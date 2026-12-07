@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-07T21:10Z (scheduled run)
-updated: 2026-12-07T17:40Z (scheduled run: health OK, API still off since 12-04 12:21Z, 7-day recurring $1.39; Windham cam re-aimed wider 13Z, moved-reset no longer held by stale repeats, 6a6d952)
+run: none
+updated: 2026-12-07T21:25Z (scheduled run: health OK, API still off until 12-08 02:23Z, 7-day recurring $1.39; 19:17Z collect pass stuck queued on GitHub with no jobs, 20:17Z ran fine; Windham snapshot frozen since 14:18Z, resort-side)
 
 ## Now
 - 113 resorts monitored (12-06: +7 resorts/12 cams from the S6 scan, unpublished, profiles wait for the API); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
