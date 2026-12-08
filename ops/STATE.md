@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-08T01:10Z (scheduled)
 updated: 2026-12-07T21:25Z (scheduled run: health OK, API still off until 12-08 02:23Z, 7-day recurring $1.39; 19:17Z collect pass stuck queued on GitHub with no jobs, 20:17Z ran fine; Windham snapshot frozen since 14:18Z, resort-side)
 
 ## Now
