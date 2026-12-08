@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-08T09:10Z
 updated: 2026-12-08T05:20Z (scheduled run: health OK, API off_until 02:23Z lapsed, first daylight pass probes; 7-day recurring $0.97; no new data requests; night, no unblocked item)
 
 ## Now
