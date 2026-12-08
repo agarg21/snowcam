@@ -41,6 +41,14 @@ new-view frames: A-Basin summit, Taos base, Northstar mid, Killington (bare gras
 doubtful; re-profile decides usable once credits return); Terry Peak (unpublished) snowmaking plumes read "off". Also: the stale-reference reset runs
 in the first pass after off_until lapses (taos-base 17:19Z) because the probe comes later in the pass; harmless now.
 
+12-08 21Z (caa6844): reference resets (moved and stale-reference rules) count only frames gated since the reference was set (set_at in
+metrics.json; older refs keep the 30 h window). Fresh references are lost by the matcher within hours (Taos base reset 17:19Z, "could not
+match" 19:18Z; Windham reset 14Z, unmatched every frame after), so with credits back a cam could be reset, and its profile cleared, every pass.
+Measured (12-05 12Z..12-08 21Z, sun 8+): 108 of 327 cams "could not match" on 60%+ of frames; their visibility gate fails 9.5% of dry hours
+(NWS pop <=10) vs 2.6% at matched cams (wet 27% vs 12%): stale/lighting-sensitive references hold some clear frames. Next (daylight): check
+whether the edge-ratio visibility gate should use a few references (morning/midday) or the student's visibility; not lifting the API-off
+hold on stale-reference resets (a fresh ref doesn't stay matched).
+
 ## S0f Stake inches without the API: calibrated-ruler pilot (owner 12-05: "let's train a stake model")
 Lab 12-05 on 889 Sonnet-labelled stake frames (20 cams, 44% with 1 in+), test days 11-23+/11-27+, all worse than
 repeating the previous Sonnet read (83-87% within 1 in): frozen embeddings (lab/stake_student.py, 67-72%), row
