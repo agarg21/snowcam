@@ -363,12 +363,15 @@ def read_pending(reg, con, dry_run: bool, samples: int, since_hours: float, limi
     skipped: dict[str, int] = {}
     saved = 0.0
     solo = 0
+    awaiting_profile = []
     for row in rows:
         try:
             cam = reg.cam(row["cam"])
         except KeyError:
             continue
         if not cam.usable or not (cam.describe or (api_off and cam.read_before)):
+            if cam.usable and cam.read_before:
+                awaiting_profile.append((row, cam))  # the student reads these if this pass's probe finds the API off
             continue  # not a ski view, or waiting for its one-time profile (API-off: the student reads re-aimed cams)
         prev = store.last_read_frame(con, cam.id)
         if cam.role == "stake" and not stake_due(con, cam, prev, datetime.fromisoformat(row["ts"]))[0]:
@@ -442,6 +445,7 @@ def read_pending(reg, con, dry_run: bool, samples: int, since_hours: float, limi
     if billing is not None:
         apistate.mark_off(con, f"{type(billing).__name__}: {billing}")
         n = sum(_student_fallback(con, cam, row, "billing error") for (row, cam, _, _), _, _, e in results if e is not None)
+        n += sum(_student_fallback(con, cam, row, "billing error") for row, cam in awaiting_profile)
         print(f"student fallback reads after the billing error: {n}")
     elif jobs and any(e is None for _, _, _, e in results):
         apistate.mark_on(con)
