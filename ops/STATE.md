@@ -28,8 +28,6 @@ updated: 2026-12-08T17:35Z (scheduled run: health OK, API still off (17:20Z prob
   (12-03 12Z 289 / 38), feed 82 published; 13Z 41 fallback. 12-04 spend $0. DR4: feed `retracted` (678 tie-picked reads, 58 resorts, 7 days).
 - 12-05 05Z (lab only): S0f ruler pilot. Northstar stake read without the API: 98% within 1 in of Sonnet (previous read 81%), snow
   frames 96% vs 71%; Okemo/Stowe fail (white ruler on white). Next: ship Northstar in API-off mode as "ruler-v1" (QUEUE S0f).
-- 12-05 09Z: Northstar stake reads were zeroed as stale every time (overlay stamped America/Denver, 58-60 min off Pacific) and Mount
-  Snow's (analog wall clock, 45-313 min off): registry clock_tz / clock_check. No resort publishes stake_inches yet, so S0f waits.
 - 12-05 13Z (2d10e17): Alyeska never read because profile/reference need sun 10/15 deg and its Dec sun peaks 6.6; floors now cap at the
   day's peak - 2 deg. Profile + reads once credits return. API still off (next probe 18:20Z).
 - 12-05 21Z (60f8bca): 37/250 cams' clear-day references no longer match ("could not match", never refreshed; pre-snow, fog or glare refs,
