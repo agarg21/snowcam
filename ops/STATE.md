@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-08T13:10Z (scheduled run)
-updated: 2026-12-08T09:15Z (scheduled run: health OK, API off_until 02:23Z lapsed, 12Z daylight pass probes; 7-day recurring $0.97; no new data requests; night, no unblocked item)
+run: none
+updated: 2026-12-08T13:35Z (scheduled run: health OK, API still off (12Z probe billed 400, next ~17Z); 7-day recurring $0.97; no new data requests; 4697bd2 moved-view reset 30 h + low-sun floor)
 
 ## Now
 - 113 resorts monitored (12-06: +7 resorts/12 cams from the S6 scan, unpublished, profiles wait for the API); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -26,15 +26,12 @@ updated: 2026-12-08T09:15Z (scheduled run: health OK, API off_until 02:23Z lapse
   resorts with a conditions line (real 56-77), fields +12%, 97% same values (QUEUE S0e).
 - 12-04 13Z (9323977): API-off live since 12:21Z (billing 400): 12Z pass 81 student fallback + 11 calm reads, 285 fused values at 37 resorts
   (12-03 12Z 289 / 38), feed 82 published; 13Z 41 fallback. 12-04 spend $0. DR4: feed `retracted` (678 tie-picked reads, 58 resorts, 7 days).
-- 12-05 01Z: health labels the 4 stake-only no_read resorts (stake reads pause while API off).
 - 12-05 05Z (lab only): S0f ruler pilot. Northstar stake read without the API: 98% within 1 in of Sonnet (previous read 81%), snow
   frames 96% vs 71%; Okemo/Stowe fail (white ruler on white). Next: ship Northstar in API-off mode as "ruler-v1" (QUEUE S0f).
 - 12-05 09Z: Northstar stake reads were zeroed as stale every time (overlay stamped America/Denver, 58-60 min off Pacific) and Mount
   Snow's (analog wall clock, 45-313 min off): registry clock_tz / clock_check. No resort publishes stake_inches yet, so S0f waits.
 - 12-05 13Z (2d10e17): Alyeska never read because profile/reference need sun 10/15 deg and its Dec sun peaks 6.6; floors now cap at the
   day's peak - 2 deg. Profile + reads once credits return. API still off (next probe 18:20Z).
-- 12-05 17Z: API still off (next probe 18:20Z); feed 16:21Z 258 public fields at 82 published (12-04 same hour 209). Cover flips at published
-  resorts: 68 (12-02) -> 17 (12-03 after tie fix) -> 8 (12-04 student): tie fix holds, no hold rule needed.
 - 12-05 21Z (60f8bca): 37/250 cams' clear-day references no longer match ("could not match", never refreshed; pre-snow, fog or glare refs,
   2 real view changes: Deer Valley XZju, Taos base). Refresh + re-profile 6 cams/pass, held while API off (collect 47570278423: 29 held). Alyeska ref set 20:29Z.
 - 12-06 01Z (fa20455, 8bf8216): S6 scan of 60 smaller resorts -> 7 added (HoliMont, Mount Peter, Ski Roundtop, Laurel, Blacktail, Sandia, Pajarito).
@@ -45,6 +42,8 @@ updated: 2026-12-08T09:15Z (scheduled run: health OK, API off_until 02:23Z lapse
 - 12-07 17Z (6a6d952): Windham (published, one cam) re-aimed to a wider view at 13Z: every frame fails moved, then its Brownrice snapshot froze
   14Z-17Z (stale). The moved reset (90% of 24 h daylight, last 3 frames failing only moved) ignored no stale repeat, so it could hold a day;
   stale now doesn't block it. Hand-written describe -> no profile needed, so it resets even while API off. Feed 16:22Z: 80/82 published with fields (294).
+- 12-08 13Z (4697bd2): moved-view reset now looks back 30 h with the sun floor capped at the day's peak - 2: December northern cams had only 5-6
+  frames above 10 deg a day (Windham 14-19Z, a lost pass left it short), Alyeska none. Replay on the db: no extra resets. Windham due ~14Z pass.
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner
