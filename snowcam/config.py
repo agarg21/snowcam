@@ -28,6 +28,9 @@ class Cam:
     crop: tuple[float, float, float, float] | None = None
     clock_tz: str | None = None  # zone of the frame's clock overlay when it differs from the resort's (12-05)
     clock_check: bool = True  # false when the only clock is a physical one on the board, not a frame timestamp
+    # true for a cam with no profile now that was read before (a moved-view reset cleared it): API-off mode lets
+    # the student keep reading it, since the student never uses the profile text (12-08)
+    read_before: bool = False
     usable: bool = True  # false once a profile says the view is not a ski view  # close-up box as fractions (x0, y0, x1, y1)
 
     @property

@@ -79,3 +79,29 @@ def test_describe_new_skips_low_sun_frame_without_crashing(tmp_path, monkeypatch
     monkeypatch.setattr("snowcam.describe.call", lambda *a, **k: called.append(1))
     cli.describe_new(Registry(cams=[cam], resorts={}), con)
     assert called == []  # 4 deg is under the 10 deg floor where the December sun climbs past 12 deg
+
+
+def test_cleared_profile_cams_read_before_stay_student_readable(tmp_path):
+    """12-08: a moved-view reset clears the profile; while the API is off the student keeps reading a cam it or
+    Haiku read before, but never a stake, a cam only Sonnet read, or a cam never read (no usable profile seen)."""
+    from types import SimpleNamespace
+    from snowcam import describe
+    con = sqlite3.connect(tmp_path / "t.db")
+    con.row_factory = sqlite3.Row
+    con.execute("create table cam_profiles(cam text primary key, profile text, model text, created text)")
+    con.execute("create table readings(id integer primary key, cam text, model text)")
+    con.executemany("insert into readings(cam, model) values (?,?)", [
+        ("cleared", "claude-haiku-5-5"), ("cleared2", "student-v5-2026-12-04"), ("stakey", "claude-haiku-5-5"),
+        ("sonnet-only", "claude-sonnet-5-5"), ("profiled", "claude-haiku-5-5")])
+    describe.save(con, "profiled", {"role": "base", "describe": "Base lodge.", "usable": True}, "m")
+
+    def mk(cid, role="trail", desc=""):
+        return Cam(id=cid, name=cid, feed="still", role=role, resort_id="r", resort_name="R", lat=40.0, lon=-105.0,
+                   tz="America/Denver", describe=desc, url="http://x")
+    cams = [mk("cleared"), mk("cleared2", "summit"), mk("stakey", "stake"), mk("sonnet-only"), mk("new"),
+            mk("profiled"), mk("handwritten", desc="Hand-written.")]
+    describe.apply(SimpleNamespace(cams=cams), con)
+    got = {c.id: c.read_before for c in cams}
+    assert got == {"cleared": True, "cleared2": True, "stakey": False, "sonnet-only": False, "new": False,
+                   "profiled": False, "handwritten": False}
+    assert all(not c.describe for c in cams[:5])  # Haiku still waits for describe-new

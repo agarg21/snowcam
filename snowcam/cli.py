@@ -368,8 +368,8 @@ def read_pending(reg, con, dry_run: bool, samples: int, since_hours: float, limi
             cam = reg.cam(row["cam"])
         except KeyError:
             continue
-        if not cam.usable or not cam.describe:
-            continue  # not a ski view, or waiting for its one-time profile
+        if not cam.usable or not (cam.describe or (api_off and cam.read_before)):
+            continue  # not a ski view, or waiting for its one-time profile (API-off: the student reads re-aimed cams)
         prev = store.last_read_frame(con, cam.id)
         if cam.role == "stake" and not stake_due(con, cam, prev, datetime.fromisoformat(row["ts"]))[0]:
             continue

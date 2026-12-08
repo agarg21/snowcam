@@ -87,3 +87,12 @@ def apply(reg, con) -> None:
         cam.usable = cam.usable and bool(p.get("usable", True)) and p.get("role") != "other"
         if cam.role == "stake":
             cam.night_ok = bool(p.get("lit_at_night", False))
+    # 12-08: a moved-view reset clears the profile so describe-new redoes it, but API-off mode pauses describe-new,
+    # so the cam went dark until credits return (16 cams at 13 resorts on 12-08, Arapahoe Basin's only open cam among
+    # them). A cam the readers read before as a view (Haiku or the student, never a stake) had a usable profile, so the
+    # student may keep reading it while the API is off; Haiku still waits for the new profile.
+    seen = {r[0] for r in con.execute(
+        "select distinct cam from readings where model like 'claude-haiku%' or model like 'student-%'")}
+    for cam in reg.cams:
+        if not cam.describe and cam.id not in rows and cam.id in seen and cam.role != "stake":
+            cam.read_before = True
