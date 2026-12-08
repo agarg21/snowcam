@@ -760,6 +760,19 @@ MOVED_SUN = 10.0
 # the cleared profile needs describe-new (Sonnet, ~$0.005 a cam), which API-off mode pauses.
 UNMATCHED = "could not match"
 UNMATCHED_PER_PASS = 6
+# 12-08: both rules count only frames gated against the current reference. Before, the 30 h window kept
+# frames judged against the reference just replaced, so a cam the matcher loses again within hours (Taos
+# base, reset 17:19Z, "could not match" again by 19:18Z) qualified for another reset at once: every pass,
+# each one clearing the profile (a new Sonnet describe, and no Haiku reads until it is done). Resets now
+# record set_at in the reference's metrics.json; references without it keep the whole window.
+
+
+def _ref_set_at(cam_id: str) -> str | None:
+    mp = store.reference_path(cam_id).with_name("metrics.json")
+    try:
+        return json.loads(mp.read_text()).get("set_at")
+    except (OSError, ValueError):
+        return None
 
 
 def reference_refresh(reg, con) -> None:
@@ -772,7 +785,7 @@ def reference_refresh(reg, con) -> None:
         if not store.reference_path(cam.id).exists():
             continue
         rows = con.execute("select path, gates, gate_status from frames where cam=? and ts>=? and path is not null "
-                           "order by ts", (cam.id, since)).fetchall()
+                           "order by ts", (cam.id, max(since, _ref_set_at(cam.id) or since))).fetchall()
         if len(rows) < MOVED_MIN_FRAMES:
             continue
         floor = gates.daylight_floor(cam, now, MOVED_SUN)
@@ -819,6 +832,7 @@ def set_reference(cam_id: str, frame_path: str) -> None:
     dst.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy(frame_path, dst)
     m = gates.metrics(Image.open(dst).convert("RGB"))
+    m["set_at"] = now_utc().isoformat()  # reference_refresh counts only frames gated against this reference
     dst.with_name("metrics.json").write_text(json.dumps(m))
     print(f"{cam_id:22s} reference <- {frame_path} (edges {m['edges']:.1f})")
 

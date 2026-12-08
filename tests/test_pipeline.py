@@ -630,6 +630,57 @@ def test_reference_refresh_when_the_reference_no_longer_matches(tmp_path, monkey
     assert con.execute("select count(*) from cam_profiles where cam=?", (cam,)).fetchone()[0] == 0
 
 
+def test_reference_refresh_counts_only_frames_since_the_reset(tmp_path, monkeypatch):
+    # 12-08: Taos base reset at 17:19Z and lost the match again by 19:18Z; frames gated against the old
+    # reference must not make it reset (and clear its profile) again every pass.
+    import sqlite3, json
+    from datetime import timedelta
+    from snowcam import store, cli, apistate
+    from snowcam.config import load_registry
+    reg = load_registry()
+    con = sqlite3.connect(tmp_path / "t.db"); con.row_factory = sqlite3.Row
+    con.executescript(store.SCHEMA)
+    ref = tmp_path / "refs" / "clear.jpg"; ref.parent.mkdir(); ref.write_bytes(b"x")
+    monkeypatch.setattr(store, "reference_path", lambda cam_id: ref)
+    monkeypatch.setattr(apistate, "off", lambda con: (False, ""))
+    done = []
+    monkeypatch.setattr(cli, "set_reference", lambda cam_id, p: done.append((cam_id, p)))
+    cam = reg.cams[0].id
+    def frame(i, note="could not match features to reference", moved="degraded"):
+        p = tmp_path / f"f{i}.jpg"; p.write_bytes(b"x")
+        g = {"metrics": {"sun_elevation": 30}, "checks": {"dark": {"status": "pass"}, "visibility": {"status": "pass"},
+                                                          "moved": {"status": moved, "note": note}}}
+        ts = (cli.now_utc() - timedelta(hours=10 - i)).isoformat()
+        con.execute("insert into frames(cam, ts, path, phash, gate_status, gates) values (?,?,?,?,?,?)",
+                    (cam, ts, str(p), "0", moved, json.dumps(g)))
+    for i in range(8):
+        frame(i)                          # unmatched against the old reference
+    set_at = (cli.now_utc() - timedelta(hours=1.5)).isoformat()
+    (ref.parent / "metrics.json").write_text(json.dumps({"edges": 50.0, "set_at": set_at}))
+    frame(9)                              # the new reference is lost again an hour later
+    cli.reference_refresh(reg, con)
+    assert done == []
+    for i in range(8):
+        con.execute("update frames set gates=replace(gates, '\"degraded\"', '\"fail\"') where cam=?", (cam,))
+    cli.reference_refresh(reg, con)
+    assert done == []                     # same for the moved rule
+    (ref.parent / "metrics.json").write_text(json.dumps({"edges": 50.0}))
+    cli.reference_refresh(reg, con)
+    assert done and done[0][0] == cam     # a reference without set_at keeps the whole window
+
+
+def test_set_reference_records_when(tmp_path, monkeypatch):
+    import json
+    from PIL import Image
+    from snowcam import store, cli
+    dst = tmp_path / "r" / "clear.jpg"
+    monkeypatch.setattr(store, "reference_path", lambda cam_id: dst)
+    src = tmp_path / "f.jpg"; Image.new("RGB", (64, 48), (120, 130, 140)).save(src)
+    cli.set_reference("x", str(src))
+    m = json.loads((dst.parent / "metrics.json").read_text())
+    assert m["set_at"] <= cli.now_utc().isoformat() and "edges" in m
+
+
 def test_wilson_and_early_finish(tmp_path):
     import sqlite3, json
     from snowcam import store, verify
