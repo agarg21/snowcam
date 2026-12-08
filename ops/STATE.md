@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-08T21:09Z (scheduled operator run)
 updated: 2026-12-08T17:35Z (scheduled run: health OK, API still off (17:20Z probe billed 400, next ~23:19Z); 7-day recurring $0.97; no new data requests; 93dc179+a12b549 student reads re-aimed cams while API off)
 
 ## Now
