@@ -557,6 +557,41 @@ def test_reference_refresh_ignores_stale_repeats_of_a_moved_frame(tmp_path, monk
     assert done and done[0][0] == cam
 
 
+def test_reference_refresh_low_sun_and_short_winter_days(tmp_path, monkeypatch):
+    # 12-08: Windham has ~5 frames above 10 deg a day in December and Alyeska's sun never reaches 10 deg;
+    # a re-aimed cam must still reset (30 h window, floor capped at the day's sun peak less 2).
+    import sqlite3, json
+    from datetime import timedelta
+    from snowcam import store, cli, gates
+    from snowcam.config import load_registry
+    reg = load_registry()
+    con = sqlite3.connect(tmp_path / "t.db"); con.row_factory = sqlite3.Row
+    con.executescript(store.SCHEMA)
+    ref = tmp_path / "ref.jpg"; ref.write_bytes(b"x")
+    monkeypatch.setattr(store, "reference_path", lambda cam_id: ref)
+    done = []
+    monkeypatch.setattr(cli, "set_reference", lambda cam_id, p: done.append((cam_id, p)))
+    cam = next(c for c in reg.cams if c.id == "alyeska-roundshot")
+    reg.cams = [cam]
+    monkeypatch.setattr(gates, "daylight_floor", lambda c, when, want: 4.6)
+    def frame(hours_ago, sun):
+        p = tmp_path / f"f{hours_ago}.jpg"; p.write_bytes(b"x")
+        g = {"metrics": {"sun_elevation": sun}, "checks": {"moved": {"status": "fail"}}}
+        ts = (cli.now_utc() - timedelta(hours=hours_ago)).isoformat()
+        con.execute("insert into frames(cam, ts, path, phash, gate_status, gates) values (?,?,?,?,?,?)",
+                    (cam.id, ts, str(p), "0", "fail", json.dumps(g)))
+        return str(p)
+    for h in (28, 27, 26, 25):            # yesterday, sun 5-6 deg (more than 24 h ago)
+        frame(h, 5.5)
+    frame(12, -20)                        # night frames don't count
+    frame(3, 5.0)
+    cli.reference_refresh(reg, con)
+    assert done == []                     # 5 low-sun daylight frames: not yet
+    last = frame(2, 6.0)
+    cli.reference_refresh(reg, con)
+    assert done == [(cam.id, last)]
+
+
 def test_reference_refresh_when_the_reference_no_longer_matches(tmp_path, monkeypatch):
     import sqlite3, json
     from datetime import timedelta

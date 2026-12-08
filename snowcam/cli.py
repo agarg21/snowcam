@@ -740,6 +740,12 @@ def reference_missing(reg, con) -> None:
 # for nothing (2026-11-26; Park City Orange Bubble and Timberline were stuck like this for days).
 MOVED_SHARE = 0.9
 MOVED_MIN_FRAMES = 6
+# 12-08: the window is 30 h, not 24, and "daylight" is 10 deg or the day's sun peak less 2 where the sun stays
+# lower. In December a northern cam has only ~5-6 hourly frames above 10 deg a day (Windham 14Z-19Z), so a lost
+# pass or pass-timing jitter at the 24 h edge left it under MOVED_MIN_FRAMES and its only cam "No read" for days
+# after a re-aim; at 61 N (Alyeska) the sun never reaches 10 deg, so a moved cam could never reset at all.
+MOVED_WINDOW_H = 30
+MOVED_SUN = 10.0
 # A reference the matcher can no longer match at all ("could not match features", gate degraded, not
 # fail) on nearly every clear daylight frame of a day is just as stale (12-05: 37 of 250 cams, 12-04
 # 05Z to 12-05 21Z). Most are mid-November references of the same view before snow (Breckenridge,
@@ -754,7 +760,8 @@ UNMATCHED_PER_PASS = 6
 
 def reference_refresh(reg, con) -> None:
     from . import apistate
-    since = (now_utc() - timedelta(hours=24)).isoformat()
+    now = now_utc()
+    since = (now - timedelta(hours=MOVED_WINDOW_H)).isoformat()
     api_on = not apistate.off(con)[0]
     unmatched_cams = []
     for cam in reg.cams:
@@ -762,10 +769,13 @@ def reference_refresh(reg, con) -> None:
             continue
         rows = con.execute("select path, gates, gate_status from frames where cam=? and ts>=? and path is not null "
                            "order by ts", (cam.id, since)).fetchall()
+        if len(rows) < MOVED_MIN_FRAMES:
+            continue
+        floor = gates.daylight_floor(cam, now, MOVED_SUN)
         day = []
         for r in rows:
             g = json.loads(r["gates"] or "{}")
-            if (g.get("metrics", {}).get("sun_elevation") or -90) >= 10:
+            if (g.get("metrics", {}).get("sun_elevation") or -90) >= floor:
                 day.append((r, g.get("checks", {})))
         if len(day) < MOVED_MIN_FRAMES:
             continue
