@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-08T17:10Z
-updated: 2026-12-08T13:35Z (scheduled run: health OK, API still off (12Z probe billed 400, next ~17Z); 7-day recurring $0.97; no new data requests; 4697bd2 moved-view reset 30 h + low-sun floor)
+run: none
+updated: 2026-12-08T17:35Z (scheduled run: health OK, API still off (17:20Z probe billed 400, next ~23:19Z); 7-day recurring $0.97; no new data requests; 93dc179+a12b549 student reads re-aimed cams while API off)
 
 ## Now
 - 113 resorts monitored (12-06: +7 resorts/12 cams from the S6 scan, unpublished, profiles wait for the API); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -44,6 +44,8 @@ updated: 2026-12-08T13:35Z (scheduled run: health OK, API still off (12Z probe b
   stale now doesn't block it. Hand-written describe -> no profile needed, so it resets even while API off. Feed 16:22Z: 80/82 published with fields (294).
 - 12-08 13Z (4697bd2): moved-view reset now looks back 30 h with the sun floor capped at the day's peak - 2: December northern cams had only 5-6
   frames above 10 deg a day (Windham 14-19Z, a lost pass left it short), Alyeska none. Replay on the db: no extra resets. Windham due ~14Z pass.
+- 12-08 17Z (93dc179, a12b549): reference resets cleared profiles while API off -> 16 cams at 13 resorts dark (A-Basin No read). Student now reads cams
+  read before (not stakes) while off; 15 read at collect 48117670336, feed 17:28Z 81/82 published with fields, 308 fields. Heavenly midstation now a deck view.
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner

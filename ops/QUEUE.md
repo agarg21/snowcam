@@ -33,6 +33,14 @@ Jackson, Bogus, Angel Fire, Eldora, Park City, Telluride x2, Jay), 'off' at 16 E
 stored field (Keystone snow falling, Whitefish/Seven Springs fog). Only gap: 49 Degrees North plume left unsure (no value, not wrong). Student 'on'
 share 0.9-3.6%/day vs Haiku 4-12% (12-01..03): warm week in the East, not a bias seen in frames. Note: bare-grass cams publish as 'thin' (bare->thin map).
 
+12-08 17Z (93dc179, a12b549): moved-view and stale-reference resets clear the cam's profile, and describe-new pauses while the API is off, so 16 cams
+at 13 resorts had gone dark (A-Basin "No read", Heavenly mid, Northstar x2, Taos base, Park City x2, Vail Eagle's Nest, Jackson Teewinot...). Cams that
+Haiku or the student read before (never stakes or Sonnet-only: Monarch 453840c0 stays out) now get student reads while off, also in the probe pass; Haiku
+still waits for the new profile. Collect 48117670336: all 15 read; feed 17:28Z 82 published, 81 with fields, 308 fields (16:24Z 80 / 303). Eyeballed 6
+new-view frames: A-Basin summit, Taos base, Northstar mid, Killington (bare grass -> thin) right; Heavenly midstation is now a viewing deck (cover "good"
+doubtful; re-profile decides usable once credits return); Terry Peak (unpublished) snowmaking plumes read "off". Also: the stale-reference reset runs
+in the first pass after off_until lapses (taos-base 17:19Z) because the probe comes later in the pass; harmless now.
+
 ## S0f Stake inches without the API: calibrated-ruler pilot (owner 12-05: "let's train a stake model")
 Lab 12-05 on 889 Sonnet-labelled stake frames (20 cams, 44% with 1 in+), test days 11-23+/11-27+, all worse than
 repeating the previous Sonnet read (83-87% within 1 in): frozen embeddings (lab/stake_student.py, 67-72%), row
