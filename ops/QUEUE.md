@@ -247,6 +247,11 @@ new resorts while API off, as expected. Follow-up: in daylight the feed says no_
 no_read order in the feed builder). Bristol reads again when its images update; if still frozen 12-12, look at its cam page.
 12-09 09Z (64daec1): done. feed.no_read_reason: stale + dark with sun up -> 'feed frozen'; replay 12-08 daylight: only Bristol changes (22 frames),
 night frames unchanged (0 of 650 night dark fails also stale). Collect 48268060373 green, feed 09:14Z (night: Bristol still 'dark', correct).
+12-09 17Z (no change): Windham (published, one cam) still 'view moved' since 12-07 13Z: every frame matches the old reference at a steady
+0.15 shift (the wider view), but 12-08 14-19Z glare frames were 'could not match' (degraded), so the 30 h window holds the moved share under 90%.
+Replayed a looser rule (share of matched frames only, 6+ matched, half the window) 11-24..12-09: 47 resets vs 19, extra ones at preset-toggling cams
+(Heavenly mid x4, Bear Valley x5, Stratton, Killington): not shipped. 12-08 frames leave the window tonight, so it should reset at the 12-10 ~14Z
+pass if today's 17-19Z frames also fail moved; next run after 14Z 12-10: confirm 'windham-base new view' in the collect log, else look again.
 ## S1b DR1 follow-up: stake fields on published resorts
 11-30 (39ad4a2): DR1 answered. Vail's "Can't tell" was the field list frozen at its first 100 checks, not
 the cam angle; published resorts now gain fields their initial checks pass with current cam blocks (+8

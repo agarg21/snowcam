@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-09T17:10Z
-updated: 2026-12-09T13:25Z (health OK, API off since 12-04, still billing 400 at 12:21Z; 7-day recurring $0.23)
+run: none
+updated: 2026-12-09T17:45Z (health OK, API off since 12-04, next probe 18:20Z; 7-day recurring $0.23)
 
 ## Now
 - 113 resorts monitored (12-06: +7 resorts/12 cams from the S6 scan, unpublished, profiles wait for the API); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -40,6 +40,7 @@ updated: 2026-12-09T13:25Z (health OK, API off since 12-04, still billing 400 at
   again within hours (Taos base 17:19Z -> unmatched 19:18Z, Windham), so old-ref frames could re-reset a cam every pass once the API is back.
 - 12-09 01Z: unmatched cams' extra visibility fails are mostly real fog (75% where a nearby read saw it), not stale refs: no gate change (QUEUE S0e).
 - 12-09 05Z (6247f3f): Bristol all 3 cams frozen resort-side since 12-07 23Z (no read); health now labels frozen resorts and never-read new resorts while off. 09Z (64daec1): feed says 'feed frozen' (not 'dark') for such frames in daylight.
+- 12-09 17Z: Windham (published) 'view moved' since 12-07: glare 'could not match' frames held the reset; expected 12-10 ~14Z (QUEUE S1). No change.
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner
