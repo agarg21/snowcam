@@ -241,6 +241,10 @@ every daylight frame fails moved, and the Brownrice snapshot then repeated itsel
 moved reset. Replay 11-19..12-07: 26 checkpoints at 8 cams would fire earlier (Timberline Pucci, Holiday Valley, Okemo roundhouse...), none new cams.
 Next: confirm windham-base "new view: reference reset" in a collect log (needs 6 daylight frames, likely 12-08 morning if the snapshot moves again).
 
+12-09 05Z (6247f3f): Bristol (published, 3 stills) no read since 12-07 20Z: all 3 JPGs frozen on Bristol's side on a night image since 12-07 23:18Z
+(same phash every pass, daylight 12-08 'frame too dark' + stale). Health now labels a resort whose every cam repeats one image all day, and never-read
+new resorts while API off, as expected. Follow-up: in daylight the feed says no_read 'dark' for such frozen night frames; 'stale' would be truer (check the
+no_read order in the feed builder). Bristol reads again when its images update; if still frozen 12-12, look at its cam page.
 ## S1b DR1 follow-up: stake fields on published resorts
 11-30 (39ad4a2): DR1 answered. Vail's "Can't tell" was the field list frozen at its first 100 checks, not
 the cam angle; published resorts now gain fields their initial checks pass with current cam blocks (+8
