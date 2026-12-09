@@ -245,6 +245,8 @@ Next: confirm windham-base "new view: reference reset" in a collect log (needs 6
 (same phash every pass, daylight 12-08 'frame too dark' + stale). Health now labels a resort whose every cam repeats one image all day, and never-read
 new resorts while API off, as expected. Follow-up: in daylight the feed says no_read 'dark' for such frozen night frames; 'stale' would be truer (check the
 no_read order in the feed builder). Bristol reads again when its images update; if still frozen 12-12, look at its cam page.
+12-09 09Z (64daec1): done. feed.no_read_reason: stale + dark with sun up -> 'feed frozen'; replay 12-08 daylight: only Bristol changes (22 frames),
+night frames unchanged (0 of 650 night dark fails also stale). Collect 48268060373 green, feed 09:14Z (night: Bristol still 'dark', correct).
 ## S1b DR1 follow-up: stake fields on published resorts
 11-30 (39ad4a2): DR1 answered. Vail's "Can't tell" was the field list frozen at its first 100 checks, not
 the cam angle; published resorts now gain fields their initial checks pass with current cam blocks (+8
