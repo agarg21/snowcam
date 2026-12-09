@@ -11,13 +11,7 @@ updated: 2026-12-09T05:20Z (health OK, API off until 05:33Z then probe at first 
   falling snow 8/11 vs 11/11. Not ready to switch.
 - Weather: NWS forecast per resort every 3 h; storm checks 40/day (12-03).
 - Spend: 12-03 $2.10 = $1.58 recurring + $0.52 onboarding; 7-day recurring avg $2.67/day (budget $3.00). History in ops/runs.
-- 12-01..12-02 detail in ops/runs/2026-12.md: db on data branch as snowcam.db.gz (`git show origin/data:snowcam.db.gz | gunzip > /tmp/s.db`);
-  S0c student solo calm reads; prompt v0.9 (profile text layout-only); broken checker replies unscored; Snowshoe added.
-- 12-03 17Z (8d28767): S0d calm base cams: Haiku at most every 3 h, student reads between with base fields carried. Collect 47160318669 green:
-  84 student / 90 Haiku reads (16Z: 1 / 109); feed 82 published, base_busyness on 29. 12-03 to 17Z $1.60 (Haiku reads $0.31, stakes $0.46, checks $0.83).
-- 12-03 21Z (c457521, beed849): initial checks 150 -> 80/day (12-03: 65 to off-page resorts, 85 to 36 published <100; off-page keep all,
-  published share shuffled), ~$0.29/day. 21:17Z pass lost (apt hung installing ffmpeg past the 20-min job limit): step now 4 min, non-fatal.
-  Collect 47209089377 green, 82 published; student calm reads 92.4% (184) vs Haiku 91.6%. 12-03 to 20Z $1.92.
+- 12-01..12-03 detail (db as snowcam.db.gz on data branch, S0c/S0d cuts, checks 80/day) in ops/runs/2026-12.md.
 - 12-04 01Z (10ea3f0): student also reads trail/summit cams alone at snowy resorts when the NWS forecast has no snow from 2 h before to 3 h after
   the frame and it is sure on every field (storm + random checks on such frames: student >= Haiku on every field). 12-03: 410 Haiku reads eligible,
   ~60% sure -> ~250 fewer/day. Off switch SNOWCAM_SOLO_SNOWY_DRY=0. Collect 47241198366 green (night, nothing read). 12-03 $2.10 ($1.58 recurring).
