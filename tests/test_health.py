@@ -192,3 +192,33 @@ def test_no_read_at_stake_only_resort_explained_while_api_off():
     found, _ = health.check(reg, con, runs=None, now=NOW)
     msg = [f.line for f in found if f.key == "no_read:gamma"][0]
     assert "stake reads pause while the API is off" in msg
+
+
+def test_no_read_explained_when_every_cam_is_frozen_resort_side():
+    con, reg = _con(), _reg()
+    con.execute("insert into readings(cam, ts, model) values ('beta-1', ?, 'claude-haiku-5-5')", (_t(40),))
+    night = json.dumps({"checks": {"dark": {"status": "fail", "note": "sun -30 deg below horizon"},
+                                   "stale": {"status": "fail"}}})
+    stale = json.dumps({"checks": {"dark": {"status": "fail", "note": "frame too dark"}, "stale": {"status": "fail"}}})
+    fresh = json.dumps({"checks": {"stale": {"status": "pass"}}})
+    con.execute("insert into frames(cam, ts, phash, gate_status, gates) values ('beta-1', ?, 'old', 'pass', ?)", (_t(34), fresh))
+    for h in range(33, 0, -1):
+        for cam in ("beta-1", "beta-2"):
+            g = night if 8 < h < 20 else stale
+            con.execute("insert into frames(cam, ts, phash, gate_status, gates) values (?, ?, ?, 'fail', ?)",
+                        (cam, _t(h), "same-" + cam, g))
+    found, _ = health.check(reg, con, runs=None, now=NOW)
+    msg = [f.line for f in found if f.key == "no_read:beta"][0]
+    assert f"same image since {_t(33)[:16]}Z" in msg
+    # one cam updating in daylight means it is not a resort-side freeze
+    con.execute("insert into frames(cam, ts, phash, gate_status, gates) values ('beta-2', ?, 'new', 'pass', ?)", (_t(2), fresh))
+    found, _ = health.check(reg, con, runs=None, now=NOW)
+    assert "Expected" not in [f.line for f in found if f.key == "no_read:beta"][0]
+
+
+def test_never_read_new_resort_explained_while_api_off():
+    con, reg = _con(), _reg()
+    con.execute("create table if not exists api_state (key text primary key, value text)")
+    con.execute("insert into api_state values ('off_until', ?)", ((NOW + timedelta(hours=3)).isoformat(),))
+    found, _ = health.check(reg, con, runs=None, now=NOW)
+    assert "profiles wait for the API" in [f.line for f in found if f.key == "no_read:alpha"][0]

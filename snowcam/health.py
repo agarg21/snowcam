@@ -75,6 +75,35 @@ def _parse(ts: str) -> datetime:
     return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
 
 
+def _frozen_since(con, ids: list[str], now: datetime) -> str | None:
+    """When every cam of a resort repeated one image through the last NO_READ_HOURS (resort-side freeze):
+    every frame that wasn't night failed the stale check, with 3+ such frames per cam. Returns the
+    earliest time the cams' current images were first seen, else None."""
+    since = _iso(now - timedelta(hours=NO_READ_HOURS))
+    starts = []
+    for cam in ids:
+        rows = con.execute("select ts, phash, gates from frames where cam=? and ts>=? order by ts", (cam, since)).fetchall()
+        day = []
+        for r in rows:
+            try:
+                checks = (json.loads(r["gates"] or "{}").get("checks") or {})
+            except ValueError:
+                return None
+            if "below horizon" in ((checks.get("dark") or {}).get("note") or ""):
+                continue
+            day.append((r, (checks.get("stale") or {}).get("status")))
+        if len(day) < 3 or any(s != "fail" for _, s in day):
+            return None
+        ph, first = day[-1][0]["phash"], day[-1][0]["ts"]
+        for ts, p in con.execute("select ts, phash from frames where cam=? and ts>=? and ts<=? order by ts desc",
+                                 (cam, _iso(now - timedelta(days=3)), first)):
+            if p != ph:
+                break
+            first = ts  # walk back through the unbroken run of this image
+        starts.append(first)
+    return min(starts) if starts else None
+
+
 def resort_findings(reg, con, now: datetime) -> list[Finding]:
     out: list[Finding] = []
     # API-off mode per the pipeline's own record (not this process's env: health may run without the key).
@@ -100,6 +129,13 @@ def resort_findings(reg, con, now: datetime) -> list[Finding]:
             note = ""
             if api_off and all(c.role == "stake" for c in reg.by_resort(rid)):
                 note = " Expected: stake-only resort, and stake reads pause while the API is off."
+            elif api_off and last is None:
+                note = " Expected: new resort, its cam profiles wait for the API (off)."
+            else:
+                frozen = _frozen_since(con, ids, now)
+                if frozen:
+                    note = (f" Expected: every cam has served the same image since {frozen[:16]}Z"
+                            " (frozen on the resort's side); it reads again once the images update.")
             out.append(Finding(f"no_read:{rid}", "no_read", f"{name}: no usable read in {NO_READ_HOURS} h ({when}).{note}",
                                FIX["no_read"]))
         if published or first is None:
