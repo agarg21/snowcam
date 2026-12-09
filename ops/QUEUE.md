@@ -252,6 +252,10 @@ night frames unchanged (0 of 650 night dark fails also stale). Collect 482680603
 Replayed a looser rule (share of matched frames only, 6+ matched, half the window) 11-24..12-09: 47 resets vs 19, extra ones at preset-toggling cams
 (Heavenly mid x4, Bear Valley x5, Stratton, Killington): not shipped. 12-08 frames leave the window tonight, so it should reset at the 12-10 ~14Z
 pass if today's 17-19Z frames also fail moved; next run after 14Z 12-10: confirm 'windham-base new view' in the collect log, else look again.
+12-09 21Z (db only): playbook 2b on re-check resorts past 100 (current-definition cover checks, blocks applied): Jackson cover 17/18 (94%, needs 20),
+Keystone 10/10 (needs 20), Park City 37/42 = 88% (5 misses at cnskibeach/lookoutcabin/mtnvillage, all reader 'patchy' vs checker 'mostly', the thin/good line;
+needs 90%), Stevens Pass 18 at 89%, Deer Valley 4. No cam to block (each under BLOCK_MIN misses); all return or not on checks, which wait for the API.
+Windham: every 12-09 14-20Z frame fails 'moved' only (shift 0.15), so the 12-10 ~14Z reset expectation holds.
 ## S1b DR1 follow-up: stake fields on published resorts
 11-30 (39ad4a2): DR1 answered. Vail's "Can't tell" was the field list frozen at its first 100 checks, not
 the cam angle; published resorts now gain fields their initial checks pass with current cam blocks (+8
@@ -316,6 +320,7 @@ Nothing to add. 12-06 21Z: of the 12 new cams, 4 were frozen all daylight 12-06 
 Raw snowcam.db grows ~7 MB/day (frames.gates JSON 31 of 105 MB). Packed 14.9 MB, so ~2 MB/day: fine for weeks. When packed passes
 ~60 MB, slim gates JSON on frames older than 3 days to status + sun_elevation/edges (auto_reference and student-shadow need those).
 
+12-09 21Z: packed snowcam.db.gz 26.7 MB (raw 190 MB); ~1.3 MB/day since 12-01 -> 60 MB about 01-03. Slim gates JSON before ~12-28.
 ## S7 Weekly (Mondays): retrain from archived embeddings; prune dead cams; cost review
 11-30: prune done (d247c84) and health now flags dead/duplicate cams daily. Cost review 11-29 recurring $3.35:
 Sonnet checks ~$1.18 (re-checks ~$0.67, storm ~$0.51), Haiku reads $1.13, Sonnet stake reads $0.78, spot $0.10.
