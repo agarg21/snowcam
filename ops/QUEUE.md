@@ -48,6 +48,11 @@ Measured (12-05 12Z..12-08 21Z, sun 8+): 108 of 327 cams "could not match" on 60
 (NWS pop <=10) vs 2.6% at matched cams (wet 27% vs 12%): stale/lighting-sensitive references hold some clear frames. Next (daylight): check
 whether the edge-ratio visibility gate should use a few references (morning/midday) or the student's visibility; not lifting the API-off
 hold on stale-reference resets (a fresh ref doesn't stay matched).
+12-09 01Z (db only, no model calls): not a stale-reference artifact. Visibility fails 12-05 12Z..12-08 (sun 10+): unmatched cams 557, matched 378;
+median edge ratio 0.19 vs 0.22 (far below the 0.35 bar, not near it). Where a same-cam read (+-90 min) or another cam at the resort (+-45 min)
+gave visibility: unmatched fog 157 / clear 53 (75% fog), matched fog 69 / clear 47. Fog stops the matcher too, so often-foggy cams (Schweitzer,
+Stevens Pass, Mount Snow summit, 49 North) land in the "unmatched" group; NWS pop <=10 misses inversion/in-cloud fog. No gate change; a
+multi-reference gate wouldn't recover more than the ~13 clear-neighbour fails/day it already shares with matched cams. Closed.
 
 ## S0f Stake inches without the API: calibrated-ruler pilot (owner 12-05: "let's train a stake model")
 Lab 12-05 on 889 Sonnet-labelled stake frames (20 cams, 44% with 1 in+), test days 11-23+/11-27+, all worse than

@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-09T01:09Z
-updated: 2026-12-08T21:25Z (health OK, API off, next probe ~23:19Z; 7-day recurring $0.97; caa6844)
+run: none
+updated: 2026-12-09T01:40Z (health OK, API off until 05:33Z; 7-day recurring $0.23)
 
 ## Now
 - 113 resorts monitored (12-06: +7 resorts/12 cams from the S6 scan, unpublished, profiles wait for the API); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -40,11 +40,11 @@ updated: 2026-12-08T21:25Z (health OK, API off, next probe ~23:19Z; 7-day recurr
 - 12-07 17Z (6a6d952): Windham (published, one cam) re-aimed to a wider view at 13Z: every frame fails moved, then its Brownrice snapshot froze
   14Z-17Z (stale). The moved reset (90% of 24 h daylight, last 3 frames failing only moved) ignored no stale repeat, so it could hold a day;
   stale now doesn't block it. Hand-written describe -> no profile needed, so it resets even while API off. Feed 16:22Z: 80/82 published with fields (294).
-- 12-08 13Z (4697bd2): moved-view reset window 30 h, sun floor capped at the day's peak - 2 (December northern cams, Alyeska).
 - 12-08 17Z (93dc179, a12b549): reference resets cleared profiles while API off -> 16 cams at 13 resorts dark (A-Basin No read). Student now reads cams
   read before (not stakes) while off; 15 read at collect 48117670336, feed 17:28Z 81/82 published with fields, 308 fields. Heavenly midstation now a deck view.
 - 12-08 21Z (caa6844): resets now count only frames gated against the current reference (metrics.json set_at); fresh refs are lost
   again within hours (Taos base 17:19Z -> unmatched 19:18Z, Windham), so old-ref frames could re-reset a cam every pass once the API is back.
+- 12-09 01Z: unmatched cams' extra visibility fails are mostly real fog (75% where a nearby read saw it), not stale refs: no gate change (QUEUE S0e).
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner
