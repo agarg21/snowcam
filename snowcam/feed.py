@@ -33,6 +33,20 @@ def _iso(ts: str | None) -> str | None:
     return datetime.fromisoformat(ts).astimezone(timezone.utc).isoformat(timespec="seconds") if ts else None
 
 
+def no_read_reason(gates_json: str | None) -> str:
+    """Public reason for a failed frame. A frame that repeats the same image in daylight is a
+    frozen feed even when that image is a night shot (Bristol 12-07..12-09 showed "dark" all day)."""
+    g = json.loads(gates_json or "{}")
+    checks = g.get("checks", {})
+    failed = [k for k, c in checks.items() if c.get("status") == "fail"]
+    if not failed:
+        return "unclear view"
+    sun = (g.get("metrics") or {}).get("sun_elevation")
+    if "stale" in failed and "dark" in failed and sun is not None and sun > 0:
+        return NO_READ["stale"]
+    return NO_READ.get(failed[0], "unclear view")
+
+
 def ps_changed(con, rid):
     r = con.execute("select changed from publish_state where resort=?", (rid,)).fetchone()
     return r["changed"] if r else None
@@ -69,9 +83,7 @@ def build(reg, con, window_min: int = 45, now: datetime | None = None) -> dict:
                 if not fr:
                     no_read = "no recent frame"
                 elif fr["gate_status"] == "fail":
-                    checks = json.loads(fr["gates"] or "{}").get("checks", {})
-                    failed = [k for k, c in checks.items() if c.get("status") == "fail"]
-                    no_read = NO_READ.get(failed[0], "unclear view") if failed else "unclear view"
+                    no_read = no_read_reason(fr["gates"])
                 else:
                     no_read = "not read yet"
             used += bool(rd)

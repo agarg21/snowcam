@@ -1140,3 +1140,16 @@ def test_feed_counts_carried_reads_and_never_publishes_unchecked_line(tmp_path):
     con.execute("delete from skips")
     e = feed.build(reg, con, now=now)["resorts"]["okemo"]
     assert e["cams_used"] == 0 and e["status"] == "No read" and e["line"] is None and e["fields"] == {}
+
+
+def test_feed_no_read_frozen_night_image_in_daylight_says_frozen():
+    import json as _j
+    from snowcam.feed import no_read_reason
+    chk = {"offline": {"status": "pass"}, "dark": {"status": "fail"}, "stale": {"status": "fail"}}
+    day = _j.dumps({"checks": chk, "metrics": {"sun_elevation": 24.4}})
+    night = _j.dumps({"checks": chk, "metrics": {"sun_elevation": -20}})
+    assert no_read_reason(day) == "feed frozen"
+    assert no_read_reason(night) == "dark"
+    only_dark = _j.dumps({"checks": {"dark": {"status": "fail"}}, "metrics": {"sun_elevation": 30}})
+    assert no_read_reason(only_dark) == "dark"
+    assert no_read_reason(None) == "unclear view"
