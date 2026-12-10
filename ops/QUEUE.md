@@ -321,6 +321,9 @@ Raw snowcam.db grows ~7 MB/day (frames.gates JSON 31 of 105 MB). Packed 14.9 MB,
 ~60 MB, slim gates JSON on frames older than 3 days to status + sun_elevation/edges (auto_reference and student-shadow need those).
 
 12-09 21Z: packed snowcam.db.gz 26.7 MB (raw 190 MB); ~1.3 MB/day since 12-01 -> 60 MB about 01-03. Slim gates JSON before ~12-28.
+12-10 09Z (aaf2dcf): done. `slim-gates` runs every pass (first pass of each UTC day slims frames older than 3 days, then vacuums):
+keeps status, sun_elevation/edges/edge_ratio and non-pass checks with values. Collect 48512048057: 97048 slimmed, raw 150 MB, packed 21.6 MB.
+Next lever if needed: readings.raw (36 MB table) and resort_state (18 MB).
 ## S7 Weekly (Mondays): retrain from archived embeddings; prune dead cams; cost review
 11-30: prune done (d247c84) and health now flags dead/duplicate cams daily. Cost review 11-29 recurring $3.35:
 Sonnet checks ~$1.18 (re-checks ~$0.67, storm ~$0.51), Haiku reads $1.13, Sonnet stake reads $0.78, spot $0.10.

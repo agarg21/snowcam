@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-10T09:10Z
-updated: 2026-12-10T05:15Z (health OK, API off since 12-04, next daylight pass probes; 7-day recurring $0.23)
+run: none
+updated: 2026-12-10T09:20Z (health OK, API off since 12-04, next daylight pass probes; 7-day recurring $0.00)
 
 ## Now
 - 113 resorts monitored (12-06: +7 resorts/12 cams from the S6 scan, unpublished, profiles wait for the API); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -38,10 +38,10 @@ updated: 2026-12-10T05:15Z (health OK, API off since 12-04, next daylight pass p
   read before (not stakes) while off; 15 read at collect 48117670336, feed 17:28Z 81/82 published with fields, 308 fields. Heavenly midstation now a deck view.
 - 12-08 21Z (caa6844): resets now count only frames gated against the current reference (metrics.json set_at); fresh refs are lost
   again within hours (Taos base 17:19Z -> unmatched 19:18Z, Windham), so old-ref frames could re-reset a cam every pass once the API is back.
-- 12-09 01Z: unmatched cams' extra visibility fails are mostly real fog (75% where a nearby read saw it), not stale refs: no gate change (QUEUE S0e).
 - 12-09 05Z (6247f3f): Bristol all 3 cams frozen resort-side since 12-07 23Z (no read); health now labels frozen resorts and never-read new resorts while off. 09Z (64daec1): feed says 'feed frozen' (not 'dark') for such frames in daylight.
 - 12-09 17Z: Windham (published) 'view moved' since 12-07: glare 'could not match' frames held the reset; expected 12-10 ~14Z (QUEUE S1). No change.
 - 12-09 21Z (db only): re-check resorts past 100 wait only on checks: Jackson cover 17/18 (needs 20 at 90%), Keystone 10/10, Park City 37/42 (patchy vs mostly line). Windham all 12-09 daylight frames fail moved only: reset still expected 12-10 ~14Z.
+- 12-10 09Z (aaf2dcf): S8 slim-gates: frames >3 days keep slim gates JSON; collect 48512048057 slimmed 97048, db 194->150 MB raw, packed 21.6 MB (was 27.1).
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner
