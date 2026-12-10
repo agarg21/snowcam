@@ -924,6 +924,7 @@ def main(argv=None) -> None:
     hc.add_argument("--out", default=str(ROOT / "data" / "health.md"))
     ys = sub.add_parser("yt-scan", help="frozen YouTube cams vs the IDs on the resort's own cam page (no model calls)")
     ys.add_argument("only", nargs="*", help="also scan these resorts")
+    sub.add_parser("slim-gates", help="S8: slim gates JSON on frames older than 3 days (keeps the database small)")
     rp = sub.add_parser("report")
     rp.add_argument("--out", default=str(ROOT / "data" / "report.html"))
     a = ap.parse_args(argv)
@@ -936,6 +937,9 @@ def main(argv=None) -> None:
         from . import ytscan
         for row in ytscan.scan(reg, con, reg.defaults.get("user_agent", "snowcam/0.1"), a.only):
             print(json.dumps(row))
+        return
+    if a.cmd == "slim-gates":
+        print(f"slim-gates: {store.slim_old_gates(con, now_utc())} frames slimmed")
         return
     if a.cmd == "retractions":
         from . import retract

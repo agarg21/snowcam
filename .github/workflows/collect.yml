@@ -107,6 +107,8 @@ jobs:
           python -m snowcam.cli lab-spend || true
           python -m snowcam.cli cost --days 2 || true
           python -m snowcam.cli stake-gate || true
+          # S8: frames older than 3 days keep slim gates JSON (first pass of each UTC day, then vacuum)
+          python -m snowcam.cli slim-gates || true
 
       # Student reader in shadow mode (2026-11-27): a free CPU model answers beside Haiku on this
       # pass's daytime frames; `student-report` scores both against the random Sonnet checks.

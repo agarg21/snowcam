@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from PIL import Image
@@ -83,6 +83,43 @@ def connect() -> sqlite3.Connection:
     con.row_factory = sqlite3.Row
     con.executescript(SCHEMA)
     return con
+
+
+# S8 (12-10): frames.gates was a third of the raw database. Frames older than SLIM_DAYS keep only what
+# later code and lab analyses read: status, sun_elevation/edges/edge_ratio (auto-reference, student shadow,
+# archive) and the non-passing checks with their values (health and gate audits). Every window that needs
+# full gates (moved reset 30 h, health 24 h, archive and skip reasons this pass) is far shorter.
+SLIM_DAYS = 3
+SLIM_METRICS = ("sun_elevation", "edges", "edge_ratio")
+SLIM_VACUUM_MIN = 500  # rows; the first pass of each UTC day slims a day of frames and vacuums once
+
+
+def slim_gates(gates_json: str | None) -> str | None:
+    if not gates_json:
+        return gates_json
+    g = json.loads(gates_json)
+    if g.get("slim"):
+        return gates_json
+    m = g.get("metrics") or {}
+    out = {"status": g.get("status"), "metrics": {k: m[k] for k in SLIM_METRICS if k in m}}
+    checks = {k: {"status": c.get("status"), "value": c.get("value")}
+              for k, c in (g.get("checks") or {}).items() if isinstance(c, dict) and c.get("status") != "pass"}
+    if checks:
+        out["checks"] = checks
+    out["slim"] = 1
+    return json.dumps(out, separators=(",", ":"))
+
+
+def slim_old_gates(con, now: datetime, days: int = SLIM_DAYS, vacuum_min: int = SLIM_VACUUM_MIN) -> int:
+    """Slim gates JSON on frames from before the UTC day `days` ago. Returns rows slimmed."""
+    cut = (now.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=days)).isoformat()
+    rows = con.execute("select id, gates from frames where ts<? and gates is not null and gates not like '%\"slim\"%'",
+                       (cut,)).fetchall()
+    con.executemany("update frames set gates=? where id=?", [(slim_gates(r[1]), r[0]) for r in rows])
+    con.commit()
+    if len(rows) >= vacuum_min:
+        con.execute("vacuum")
+    return len(rows)
 
 
 def save_frame_image(cam_id: str, ts: datetime, im: Image.Image, suffix: str = "") -> Path:
