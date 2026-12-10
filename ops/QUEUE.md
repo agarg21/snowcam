@@ -258,6 +258,9 @@ needs 90%), Stevens Pass 18 at 89%, Deer Valley 4. No cam to block (each under B
 Windham: every 12-09 14-20Z frame fails 'moved' only (shift 0.15), so the 12-10 ~14Z reset expectation holds.
 12-10 13Z (1b5ffe7): Powder Mountain's only cam (YouTube) 404 since 12-09 03Z; 4 Prism view cams from its cam page added. Next: once credits return, confirm
 profiles/describe for powder-mountain-prism108/109/112/113 and that checks resume (30/100); stake cam prism-cam-00107 can be added when a stake reader runs.
+12-10 17Z (60d0906): Windham never reset (12-10 14Z glare frames 'could not match' again: 8/10 moved). Moved share now counts matched frames only while
+unmatched are <=25% of the window (replay 11-24..12-10, daylight-pass frames only: 19 -> 34 resets, extras steady new views: Killington 4893 x3, Jay Peak x2, Okemo,
+Mt Bachelor, Schweitzer, Stowe stake). Collect 48604112679: windham-base reset 17:28Z. Next: confirm Windham reads + publishes in the feed (18Z+ pass); watch Killington 4893 for churn.
 
 ## S1b DR1 follow-up: stake fields on published resorts
 11-30 (39ad4a2): DR1 answered. Vail's "Can't tell" was the field list frozen at its first 100 checks, not

@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-10T17:10Z
-updated: 2026-12-10T13:25Z (health OK, API off since 12-04, probe 18:20Z; 7-day recurring $0.00)
+run: none
+updated: 2026-12-10T17:45Z (health OK, API off since 12-04, probe 18:20Z; 7-day recurring $0.00)
 
 ## Now
 - 113 resorts monitored (12-06: +7 resorts/12 cams from the S6 scan, unpublished, profiles wait for the API); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -30,9 +30,6 @@ updated: 2026-12-10T13:25Z (health OK, API off since 12-04, probe 18:20Z; 7-day 
 - 12-06 21Z (7e7228c): feed counted only reads <45 min while fusion carries same-view/calm reads up to 3 h, so with no fresh read it sent
   fusion's unchecked verdict/line with fields {} (0-21 published resorts per daytime snapshot since 11-29; 17/82 at 20:30Z, e.g. "Looks good, fresh
   snow" where fresh_snow is unchecked). Shared store.current_reading; collect 47702453044 feed 21:17Z: 79/82 published with fields, 279 fields, 0 leaks.
-- 12-07 17Z (6a6d952): Windham (published, one cam) re-aimed to a wider view at 13Z: every frame fails moved, then its Brownrice snapshot froze
-  14Z-17Z (stale). The moved reset (90% of 24 h daylight, last 3 frames failing only moved) ignored no stale repeat, so it could hold a day;
-  stale now doesn't block it. Hand-written describe -> no profile needed, so it resets even while API off. Feed 16:22Z: 80/82 published with fields (294).
 - 12-08 17Z (93dc179, a12b549): reference resets cleared profiles while API off -> 16 cams at 13 resorts dark (A-Basin No read). Student now reads cams
   read before (not stakes) while off; 15 read at collect 48117670336, feed 17:28Z 81/82 published with fields, 308 fields. Heavenly midstation now a deck view.
 - 12-08 21Z (caa6844): resets now count only frames gated against the current reference (metrics.json set_at); fresh refs are lost
@@ -43,6 +40,8 @@ updated: 2026-12-10T13:25Z (health OK, API off since 12-04, probe 18:20Z; 7-day 
 - 12-10 09Z (aaf2dcf): S8 slim-gates: frames >3 days keep slim gates JSON; collect 48512048057 slimmed 97048, db 194->150 MB raw, packed 21.6 MB (was 27.1).
 - 12-10 13Z (1b5ffe7): Powder Mountain's YouTube cam 404 since 12-09 03Z; its cam page now shows Prism stills: 4 view cams added (stake left out), fetch OK
   at collect 48553550241 (dark). Profiles wait for the API. Breckenridge 'no read' since 12-08 23Z = 12-09 snowstorm (NWS pop 57-68%, all 3 views whiteout); no fix.
+- 12-10 17Z (60d0906): Windham 'view moved' since 12-07 never reset: 2 low-sun glare frames a day 'could not match', share 80-85%. Unmatched frames now
+  leave the share (cap 25% of window); collect 48604112679: windham-base reset 17:28Z (10/12 moved). Reads from the 18Z pass. Replay 11-24..12-10: 19 -> 34 resets.
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner
