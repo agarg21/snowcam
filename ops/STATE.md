@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-10T21:10Z
-updated: 2026-12-10T17:45Z (health OK, API off since 12-04, probe 18:20Z; 7-day recurring $0.00)
+run: none
+updated: 2026-12-10T21:30Z (health OK, API off since 12-04, off until 12-11 01:24Z; 7-day recurring $0.00)
 
 ## Now
 - 113 resorts monitored (12-06: +7 resorts/12 cams from the S6 scan, unpublished, profiles wait for the API); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -41,7 +41,7 @@ updated: 2026-12-10T17:45Z (health OK, API off since 12-04, probe 18:20Z; 7-day 
 - 12-10 13Z (1b5ffe7): Powder Mountain's YouTube cam 404 since 12-09 03Z; its cam page now shows Prism stills: 4 view cams added (stake left out), fetch OK
   at collect 48553550241 (dark). Profiles wait for the API. Breckenridge 'no read' since 12-08 23Z = 12-09 snowstorm (NWS pop 57-68%, all 3 views whiteout); no fix.
 - 12-10 17Z (60d0906): Windham 'view moved' since 12-07 never reset: 2 low-sun glare frames a day 'could not match', share 80-85%. Unmatched frames now
-  leave the share (cap 25% of window); collect 48604112679: windham-base reset 17:28Z (10/12 moved). Reads from the 18Z pass. Replay 11-24..12-10: 19 -> 34 resets.
+  leave the share (cap 25% of window); collect 48604112679: windham-base reset 17:28Z (10/12 moved). Replay 11-24..12-10: 19 -> 34 resets. 21Z: confirmed, feed 20:22Z Windham published, 5 fields (thin cover); no further resets 18-20Z (Killington 4893 PASS).
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner

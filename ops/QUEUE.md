@@ -261,6 +261,7 @@ profiles/describe for powder-mountain-prism108/109/112/113 and that checks resum
 12-10 17Z (60d0906): Windham never reset (12-10 14Z glare frames 'could not match' again: 8/10 moved). Moved share now counts matched frames only while
 unmatched are <=25% of the window (replay 11-24..12-10, daylight-pass frames only: 19 -> 34 resets, extras steady new views: Killington 4893 x3, Jay Peak x2, Okemo,
 Mt Bachelor, Schweitzer, Stowe stake). Collect 48604112679: windham-base reset 17:28Z. Next: confirm Windham reads + publishes in the feed (18Z+ pass); watch Killington 4893 for churn.
+12-10 21Z: confirmed. Feed 20:22Z windham publish true, 5 fields (cover thin 0.97, fresh none, guns off, base quiet, not snowing). Collects 18-20Z: no new resets; killington-4893 PASS every pass. Closed.
 
 ## S1b DR1 follow-up: stake fields on published resorts
 11-30 (39ad4a2): DR1 answered. Vail's "Can't tell" was the field list frozen at its first 100 checks, not
