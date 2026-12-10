@@ -750,6 +750,11 @@ MOVED_MIN_FRAMES = 6
 # after a re-aim; at 61 N (Alyeska) the sun never reaches 10 deg, so a moved cam could never reset at all.
 MOVED_WINDOW_H = 30
 MOVED_SUN = 10.0
+# 12-10: Windham's re-aimed cam (steady 0.15 shift since 12-07 13Z) never reset because 1-6 low-sun glare frames a day
+# could not be matched at all, holding the moved share at 80-85%. Unmatched frames now drop out of the share while they are
+# at most a quarter of the window. Replay 11-24..12-10 (lab/moved_replay.py, resets only on a daylight pass's own frame):
+# 19 -> 34 resets in 17 days, Windham 12-10 15Z; the rest steady new views (Killington 4893 0.09, Okemo roundhouse 0.31, Jay Peak).
+MOVED_UNMATCHED_CAP = 0.25
 # A reference the matcher can no longer match at all ("could not match features", gate degraded, not
 # fail) on nearly every clear daylight frame of a day is just as stale (12-05: 37 of 250 cams, 12-04
 # 05Z to 12-05 21Z). Most are mid-November references of the same view before snow (Breckenridge,
@@ -796,13 +801,17 @@ def reference_refresh(reg, con) -> None:
                 day.append((r, g.get("checks", {})))
         if len(day) < MOVED_MIN_FRAMES:
             continue
-        moved = [ch.get("moved", {}).get("status") == "fail" for _, ch in day]
+        # Frames the matcher could not match at all (low-sun glare) say nothing about whether the view moved, so
+        # they leave the share's denominator while they are at most MOVED_UNMATCHED_CAP of the window (12-10).
+        matched = [d for d in day if d[1].get("moved", {}).get("status") != "degraded"]
+        moved = [ch.get("moved", {}).get("status") == "fail" for _, ch in matched]
         # A stale frame repeats the frame before it, so it says nothing new about the view (12-07: Windham's
         # Brownrice snapshot re-aimed to a wider view at 13Z and repeats itself for hours; a stale fail among
         # the last 3 would hold the reset another day while its only cam stays "No read").
         only_moved = all(all(v.get("status") != "fail" for k, v in ch.items() if k not in ("moved", "stale"))
-                         for _, ch in day[-3:])
-        if sum(moved) / len(day) >= MOVED_SHARE and moved[-1] and only_moved:
+                         for _, ch in matched[-3:])
+        if (len(matched) >= MOVED_MIN_FRAMES and len(day) - len(matched) <= MOVED_UNMATCHED_CAP * len(day)
+                and matched[-1] is day[-1] and sum(moved) / len(matched) >= MOVED_SHARE and moved[-1] and only_moved):
             latest = day[-1][0]
             if not Path(latest["path"]).exists():
                 continue

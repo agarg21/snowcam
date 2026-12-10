@@ -1153,3 +1153,39 @@ def test_feed_no_read_frozen_night_image_in_daylight_says_frozen():
     only_dark = _j.dumps({"checks": {"dark": {"status": "fail"}}, "metrics": {"sun_elevation": 30}})
     assert no_read_reason(only_dark) == "dark"
     assert no_read_reason(None) == "unclear view"
+
+
+def test_reference_refresh_moved_with_some_glare_frames(tmp_path, monkeypatch):
+    # 12-10: Windham fails moved on every matched daylight frame, but 2 of 10 low-sun frames could not be matched at all;
+    # those leave the share (up to a quarter of the window), a window mostly unmatched still holds.
+    import sqlite3, json
+    from datetime import timedelta
+    from snowcam import store, cli
+    from snowcam.config import load_registry
+    reg = load_registry()
+    con = sqlite3.connect(tmp_path / "t.db"); con.row_factory = sqlite3.Row
+    con.executescript(store.SCHEMA)
+    ref = tmp_path / "ref.jpg"; ref.write_bytes(b"x")
+    monkeypatch.setattr(store, "reference_path", lambda cam_id: ref)
+    done = []
+    monkeypatch.setattr(cli, "set_reference", lambda cam_id, p: done.append((cam_id, p)))
+    reg.cams = reg.cams[:1]
+    cam = reg.cams[0].id
+    def frame(i, status):
+        p = tmp_path / f"f{i}.jpg"; p.write_bytes(b"x")
+        moved = {"status": status, "note": "could not match features to reference" if status == "degraded" else "view differs"}
+        g = {"metrics": {"sun_elevation": 30}, "checks": {"dark": {"status": "pass"}, "moved": moved}}
+        ts = (cli.now_utc() - timedelta(hours=20 - i)).isoformat()
+        con.execute("insert into frames(cam, ts, path, phash, gate_status, gates) values (?,?,?,?,?,?)",
+                    (cam, ts, str(p), "0", status, json.dumps(g)))
+        return str(p)
+    for i in range(4):
+        frame(i, "degraded")
+    for i in range(4, 9):
+        frame(i, "fail")
+    cli.reference_refresh(reg, con)
+    assert done == []                    # 4 of 9 unmatched: over the cap
+    con.execute("delete from frames where ts < ?", ((cli.now_utc() - timedelta(hours=18)).isoformat(),))
+    last = frame(9, "fail")              # now 2 unmatched + 6 moved
+    cli.reference_refresh(reg, con)
+    assert done == [(cam, last)]
