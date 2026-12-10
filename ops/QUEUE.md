@@ -256,6 +256,9 @@ pass if today's 17-19Z frames also fail moved; next run after 14Z 12-10: confirm
 Keystone 10/10 (needs 20), Park City 37/42 = 88% (5 misses at cnskibeach/lookoutcabin/mtnvillage, all reader 'patchy' vs checker 'mostly', the thin/good line;
 needs 90%), Stevens Pass 18 at 89%, Deer Valley 4. No cam to block (each under BLOCK_MIN misses); all return or not on checks, which wait for the API.
 Windham: every 12-09 14-20Z frame fails 'moved' only (shift 0.15), so the 12-10 ~14Z reset expectation holds.
+12-10 13Z (1b5ffe7): Powder Mountain's only cam (YouTube) 404 since 12-09 03Z; 4 Prism view cams from its cam page added. Next: once credits return, confirm
+profiles/describe for powder-mountain-prism108/109/112/113 and that checks resume (30/100); stake cam prism-cam-00107 can be added when a stake reader runs.
+
 ## S1b DR1 follow-up: stake fields on published resorts
 11-30 (39ad4a2): DR1 answered. Vail's "Can't tell" was the field list frozen at its first 100 checks, not
 the cam angle; published resorts now gain fields their initial checks pass with current cam blocks (+8

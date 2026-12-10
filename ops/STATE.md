@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-10T13:10Z
-updated: 2026-12-10T09:20Z (health OK, API off since 12-04, next daylight pass probes; 7-day recurring $0.00)
+run: none
+updated: 2026-12-10T13:25Z (health OK, API off since 12-04, probe 18:20Z; 7-day recurring $0.00)
 
 ## Now
 - 113 resorts monitored (12-06: +7 resorts/12 cams from the S6 scan, unpublished, profiles wait for the API); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -11,7 +11,6 @@ updated: 2026-12-10T09:20Z (health OK, API off since 12-04, next daylight pass p
   falling snow 8/11 vs 11/11. Not ready to switch.
 - Weather: NWS forecast per resort every 3 h; storm checks 40/day (12-03).
 - Spend: 12-03 $2.10 = $1.58 recurring + $0.52 onboarding; 7-day recurring avg $2.67/day (budget $3.00). History in ops/runs.
-- 12-01..12-03 detail (db as snowcam.db.gz on data branch, S0c/S0d cuts, checks 80/day) in ops/runs/2026-12.md.
 - 12-04 01Z (10ea3f0): student also reads trail/summit cams alone at snowy resorts when the NWS forecast has no snow from 2 h before to 3 h after
   the frame and it is sure on every field (storm + random checks on such frames: student >= Haiku on every field). 12-03: 410 Haiku reads eligible,
   ~60% sure -> ~250 fewer/day. Off switch SNOWCAM_SOLO_SNOWY_DRY=0. Collect 47241198366 green (night, nothing read). 12-03 $2.10 ($1.58 recurring).
@@ -42,6 +41,8 @@ updated: 2026-12-10T09:20Z (health OK, API off since 12-04, next daylight pass p
 - 12-09 17Z: Windham (published) 'view moved' since 12-07: glare 'could not match' frames held the reset; expected 12-10 ~14Z (QUEUE S1). No change.
 - 12-09 21Z (db only): re-check resorts past 100 wait only on checks: Jackson cover 17/18 (needs 20 at 90%), Keystone 10/10, Park City 37/42 (patchy vs mostly line). Windham all 12-09 daylight frames fail moved only: reset still expected 12-10 ~14Z.
 - 12-10 09Z (aaf2dcf): S8 slim-gates: frames >3 days keep slim gates JSON; collect 48512048057 slimmed 97048, db 194->150 MB raw, packed 21.6 MB (was 27.1).
+- 12-10 13Z (1b5ffe7): Powder Mountain's YouTube cam 404 since 12-09 03Z; its cam page now shows Prism stills: 4 view cams added (stake left out), fetch OK
+  at collect 48553550241 (dark). Profiles wait for the API. Breckenridge 'no read' since 12-08 23Z = 12-09 snowstorm (NWS pop 57-68%, all 3 views whiteout); no fix.
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner
