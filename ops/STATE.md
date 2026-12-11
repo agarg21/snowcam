@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-11T05:10Z (operator)
-updated: 2026-12-11T01:40Z (health OK, API off since 12-04, next probe on the first daylight pass; 7-day recurring $0.00)
+run: none
+updated: 2026-12-11T05:25Z (health OK, API off since 12-04, next probe on the first daylight pass; 7-day recurring $0.00)
 
 ## Now
 - 113 resorts monitored (12-06: +7 resorts/12 cams from the S6 scan, unpublished, profiles wait for the API); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -41,7 +41,8 @@ updated: 2026-12-11T01:40Z (health OK, API off since 12-04, next probe on the fi
   at collect 48553550241 (dark). Profiles wait for the API. Breckenridge 'no read' since 12-08 23Z = 12-09 snowstorm (NWS pop 57-68%, all 3 views whiteout); no fix.
 - 12-10 17Z (60d0906): Windham 'view moved' since 12-07 never reset: 2 low-sun glare frames a day 'could not match', share 80-85%. Unmatched frames now
   leave the share (cap 25% of window); collect 48604112679: windham-base reset 17:28Z (10/12 moved). Replay 11-24..12-10: 19 -> 34 resets. 21Z: confirmed, feed 20:22Z Windham published, 5 fields (thin cover); no further resets 18-20Z (Killington 4893 PASS).
-- 12-11 01Z (f473f88): Grand Targhee (published) yt cam frozen since 12-09 16Z; 3 seejh stills from its cam page added, ConnectTimeout at the first collect (QUEUE S1).
+- 12-11 01Z (f473f88): Grand Targhee (published) yt cam frozen since 12-09 16Z; 3 seejh stills from its cam page added, ConnectTimeout at the first collect only (03Z/05Z fetched). 05Z (9d122ee): API-off student also reads
+  hand-added never-read view cams (16, only GT published); confirm GT fields after 16Z (QUEUE S1).
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner

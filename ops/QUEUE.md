@@ -269,6 +269,10 @@ Mt Bachelor, Schweitzer, Stowe stake). Collect 48604112679: windham-base reset 1
 at night (inconclusive). Added 3 view cams (summit, Habitat/Colter trail, Plaza base; stake + Teton Valley View left out). Collect 48690043839: all 3 ConnectTimeout from the
 collect runner (the scan runner fetched them). Next: if the seejh cams still time out at every pass through 12-11 daylight, set usable: false (no workaround); if they
 fetch, confirm they change in daylight, then profiles when credits return.
+12-11 05Z (9d122ee): the ConnectTimeout was one pass: collects 03:17Z and 05:12Z (48718769971) fetched all 3 (dark). API-off mode now lets the student read
+hand-added view cams never read or profiled (16 cams: GT seejh x3, Powder Mtn x4, S6 resorts, Alyeska); only GT is published, the rest stay publish: false.
+Next (after ~16Z): collect log 'student fallback reads' > 0 at grand-targhee-seejh-*, frames change in daylight, feed GT has fields; if the student reads a
+seejh view badly (e.g. summit infrared), set that cam usable: false.
 
 ## S1b DR1 follow-up: stake fields on published resorts
 11-30 (39ad4a2): DR1 answered. Vail's "Can't tell" was the field list frozen at its first 100 checks, not
