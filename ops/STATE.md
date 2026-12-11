@@ -4,7 +4,7 @@ run: none
 updated: 2026-12-11T17:45Z (health OK, API off since 12-04, off until 18:20Z probe; 7-day recurring $0.00)
 
 ## Now
-- 113 resorts monitored (12-06: +7 resorts/12 cams from the S6 scan, unpublished, profiles wait for the API); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
+- 113 resorts monitored (+7 S6 resorts 12-06, unpublished); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
   (the other published resorts wait for the family facts layer, QUEUE S3).
 - First reader: Haiku 5.5. Student v3 (CLIP + DINOv2, CPU) in shadow. 11-29 report: random checks
   student >= Haiku on every field; storm checks (146) student behind on visibility 78% vs 88% and
