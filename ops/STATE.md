@@ -35,7 +35,6 @@ updated: 2026-12-11T01:40Z (health OK, API off since 12-04, next probe on the fi
 - 12-08 21Z (caa6844): resets now count only frames gated against the current reference (metrics.json set_at); fresh refs are lost
   again within hours (Taos base 17:19Z -> unmatched 19:18Z, Windham), so old-ref frames could re-reset a cam every pass once the API is back.
 - 12-09 05Z (6247f3f): Bristol all 3 cams frozen resort-side since 12-07 23Z (no read); health now labels frozen resorts and never-read new resorts while off. 09Z (64daec1): feed says 'feed frozen' (not 'dark') for such frames in daylight.
-- 12-09 17Z: Windham (published) 'view moved' since 12-07: glare 'could not match' frames held the reset; expected 12-10 ~14Z (QUEUE S1). No change.
 - 12-09 21Z (db only): re-check resorts past 100 wait only on checks: Jackson cover 17/18 (needs 20 at 90%), Keystone 10/10, Park City 37/42 (patchy vs mostly line). Windham all 12-09 daylight frames fail moved only: reset still expected 12-10 ~14Z.
 - 12-10 09Z (aaf2dcf): S8 slim-gates: frames >3 days keep slim gates JSON; collect 48512048057 slimmed 97048, db 194->150 MB raw, packed 21.6 MB (was 27.1).
 - 12-10 13Z (1b5ffe7): Powder Mountain's YouTube cam 404 since 12-09 03Z; its cam page now shows Prism stills: 4 view cams added (stake left out), fetch OK
