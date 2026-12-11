@@ -86,6 +86,8 @@ model "ruler-v1"; then try board-style rulers elsewhere (wide bars like Northsta
 20 checks; Northstar has 1). Northstar's Sonnet stake reads were all zeroed as "stale" (overlay clock is America/Denver, 60 min
 "ahead" of Pacific), so its stake checks never accrued; fixed (clock_tz). Revisit S0f when a stake resort nears 20 stake checks
 or the API-off spell outlasts a week.
+12-11 01Z: the spell passed a week (since 12-04 12Z); still no page change from shipping: stake checks pause while off and no ruler cam is near 20
+(Northstar 1; top stake resorts Okemo 17 (ruler fails), Breckenridge 14, Vail 12). Hold until credits return or a ruler-type cam nears 20.
 
 ## S0d Under $1/day all-in, Console-measured (owner 12-03), by about 12-10. Work these in order
 Console for_snow: 12-02 $6.46 (Sonnet checks $2.50, Haiku reads $0.85 = 1353 trail + 269 base + 160 summit,
@@ -262,6 +264,11 @@ profiles/describe for powder-mountain-prism108/109/112/113 and that checks resum
 unmatched are <=25% of the window (replay 11-24..12-10, daylight-pass frames only: 19 -> 34 resets, extras steady new views: Killington 4893 x3, Jay Peak x2, Okemo,
 Mt Bachelor, Schweitzer, Stowe stake). Collect 48604112679: windham-base reset 17:28Z. Next: confirm Windham reads + publishes in the feed (18Z+ pass); watch Killington 4893 for churn.
 12-10 21Z: confirmed. Feed 20:22Z windham publish true, 5 fields (cover thin 0.97, fresh none, guns off, base quiet, not snowing). Collects 18-20Z: no new resets; killington-4893 PASS every pass. Closed.
+12-11 01Z (f473f88): Grand Targhee (published, one cam) 'feed frozen': its YouTube still has served one image since 12-09 16:19Z. Its cam page now also lists
+5 seejh.com stills (lazy img data-src, missed by the 11-26 scan). Scan scan-cam-inventory-2026-12-11-gt (48688956192): robots allow, all 200, but same bytes 5 min apart
+at night (inconclusive). Added 3 view cams (summit, Habitat/Colter trail, Plaza base; stake + Teton Valley View left out). Collect 48690043839: all 3 ConnectTimeout from the
+collect runner (the scan runner fetched them). Next: if the seejh cams still time out at every pass through 12-11 daylight, set usable: false (no workaround); if they
+fetch, confirm they change in daylight, then profiles when credits return.
 
 ## S1b DR1 follow-up: stake fields on published resorts
 11-30 (39ad4a2): DR1 answered. Vail's "Can't tell" was the field list frozen at its first 100 checks, not
