@@ -274,6 +274,11 @@ hand-added view cams never read or profiled (16 cams: GT seejh x3, Powder Mtn x4
 Next (after ~16Z): collect log 'student fallback reads' > 0 at grand-targhee-seejh-*, frames change in daylight, feed GT has fields; if the student reads a
 seejh view badly (e.g. summit infrared), set that cam usable: false.
 
+12-11 17Z (4cbac8a): no student reads at GT: all 3 seejh stills served one image every pass 03-16Z (stale gate, 0 reads). Render 48833298192: the page
+asks for them with ?v=<unix time>; probe 48834692878 (bare vs ?v=, 5 min apart): same bytes either way, origin Last-Modified summit 12-09 18:44Z, colter
+12-09 18:47Z, plaza 2026-10-24 (pre-season image) -> plaza usable: false. GT's yt + summit + colter all froze 12-09 16-19Z (resort-side outage, likely);
+GT stays published with 'feed frozen' / no fields. Same 12-13 rule as the other frozen cams: re-probe Last-Modified; if still 12-09, leave them gate-held ($0).
+
 ## S1b DR1 follow-up: stake fields on published resorts
 11-30 (39ad4a2): DR1 answered. Vail's "Can't tell" was the field list frozen at its first 100 checks, not
 the cam angle; published resorts now gain fields their initial checks pass with current cam blocks (+8

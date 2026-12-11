@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-11T17:10Z
-updated: 2026-12-11T13:20Z (health OK, API off since 12-04, 12:20Z probe still billing 400, off until 18:20Z; 7-day recurring $0.00)
+run: none
+updated: 2026-12-11T17:45Z (health OK, API off since 12-04, off until 18:20Z probe; 7-day recurring $0.00)
 
 ## Now
 - 113 resorts monitored (12-06: +7 resorts/12 cams from the S6 scan, unpublished, profiles wait for the API); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -21,7 +21,6 @@ updated: 2026-12-11T13:20Z (health OK, API off since 12-04, 12:20Z probe still b
   (12-03 12Z 289 / 38), feed 82 published; 13Z 41 fallback. 12-04 spend $0. DR4: feed `retracted` (678 tie-picked reads, 58 resorts, 7 days).
 - 12-05 05Z (lab only): S0f ruler pilot. Northstar stake read without the API: 98% within 1 in of Sonnet (previous read 81%), snow
   frames 96% vs 71%; Okemo/Stowe fail (white ruler on white). Next: ship Northstar in API-off mode as "ruler-v1" (QUEUE S0f).
-- 12-05 13Z (2d10e17): profile/reference sun floors cap at the day's peak - 2 deg (Alyeska, ref set 12-05).
 - 12-05 21Z (60f8bca): 37/250 cams' clear-day references no longer match ("could not match", never refreshed; pre-snow, fog or glare refs,
   2 real view changes: Deer Valley XZju, Taos base). Refresh + re-profile 6 cams/pass, held while API off (collect 47570278423: 29 held).
 - 12-06 01Z (fa20455, 8bf8216): S6 scan of 60 smaller resorts -> 7 added (HoliMont, Mount Peter, Ski Roundtop, Laurel, Blacktail, Sandia, Pajarito).
@@ -42,6 +41,7 @@ updated: 2026-12-11T13:20Z (health OK, API off since 12-04, 12:20Z probe still b
   leave the share (cap 25% of window); collect 48604112679: windham-base reset 17:28Z (10/12 moved). Replay 11-24..12-10: 19 -> 34 resets. 21Z: confirmed, feed 20:22Z Windham published, 5 fields (thin cover); no further resets 18-20Z (Killington 4893 PASS).
 - 12-11 01Z (f473f88): Grand Targhee (published) yt cam frozen since 12-09 16Z; 3 seejh stills from its cam page added, ConnectTimeout at the first collect only (03Z/05Z fetched). 05Z (9d122ee): API-off student also reads
   hand-added never-read view cams (16, only GT published); confirm GT fields after 16Z (QUEUE S1).
+- 12-11 17Z (4cbac8a): GT seejh stills frozen at origin too (Last-Modified summit/colter 12-09, plaza 10-24 -> plaza usable: false); GT 'feed frozen', 0 reads.
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner
