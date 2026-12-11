@@ -91,8 +91,14 @@ def apply(reg, con) -> None:
     # so the cam went dark until credits return (16 cams at 13 resorts on 12-08, Arapahoe Basin's only open cam among
     # them). A cam the readers read before as a view (Haiku or the student, never a stake) had a usable profile, so the
     # student may keep reading it while the API is off; Haiku still waits for the new profile.
+    # 12-11: a cam never read by any model and never profiled was added by hand from the resort's cam page with its
+    # view role set by eye (every such cam since 11-26: Grand Targhee's seejh stills after its only cam froze, Powder
+    # Mountain's Prism stills, the S6 resorts, Alyeska). A profile that judged a view unusable stays in cam_profiles,
+    # so these are views nobody has rejected; the student may read them too while the API is off (Grand Targhee,
+    # published, had no read for 40 h). Cams only Sonnet read (stakes, checks) still wait.
     seen = {r[0] for r in con.execute(
         "select distinct cam from readings where model like 'claude-haiku%' or model like 'student-%'")}
+    ever = {r[0] for r in con.execute("select distinct cam from readings")}
     for cam in reg.cams:
-        if not cam.describe and cam.id not in rows and cam.id in seen and cam.role != "stake":
+        if not cam.describe and cam.id not in rows and cam.role != "stake" and (cam.id in seen or cam.id not in ever):
             cam.read_before = True

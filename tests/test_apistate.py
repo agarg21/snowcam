@@ -83,7 +83,8 @@ def test_describe_new_skips_low_sun_frame_without_crashing(tmp_path, monkeypatch
 
 def test_cleared_profile_cams_read_before_stay_student_readable(tmp_path):
     """12-08: a moved-view reset clears the profile; while the API is off the student keeps reading a cam it or
-    Haiku read before, but never a stake, a cam only Sonnet read, or a cam never read (no usable profile seen)."""
+    Haiku read before, but never a stake or a cam only Sonnet read. 12-11: a hand-added view cam never read or profiled
+    counts too (nobody rejected the view)."""
     from types import SimpleNamespace
     from snowcam import describe
     con = sqlite3.connect(tmp_path / "t.db")
@@ -102,6 +103,6 @@ def test_cleared_profile_cams_read_before_stay_student_readable(tmp_path):
             mk("profiled"), mk("handwritten", desc="Hand-written.")]
     describe.apply(SimpleNamespace(cams=cams), con)
     got = {c.id: c.read_before for c in cams}
-    assert got == {"cleared": True, "cleared2": True, "stakey": False, "sonnet-only": False, "new": False,
+    assert got == {"cleared": True, "cleared2": True, "stakey": False, "sonnet-only": False, "new": True,
                    "profiled": False, "handwritten": False}
     assert all(not c.describe for c in cams[:5])  # Haiku still waits for describe-new
