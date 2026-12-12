@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-12T05:10Z
-updated: 2026-12-12T01:15Z (health OK, API off: probe on the first daylight pass; 7-day recurring $0.00; Beech no-read = snow/fog)
+run: none
+updated: 2026-12-12T05:15Z (health OK, API off since 12-04: probe on the first daylight pass; 7-day recurring $0.00)
 
 ## Now
 - 113 resorts monitored (+7 S6 resorts 12-06, unpublished); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
