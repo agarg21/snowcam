@@ -338,6 +338,9 @@ Nothing to add. 12-06 21Z: of the 12 new cams, 4 were frozen all daylight 12-06 
 10 frames, 1-3 distinct hashes); no cost while frozen (stale gate). Re-check with the others weekly; retire if still frozen 12-13. S6 next: onboarding of the 7 new resorts when credits return; re-check frozen YouTube cams (Sundown, Whaleback, Pebble Creek) weekly from 12-13.
 12-09 13Z: two published-resort cams also frozen all daylight 12-08 and at 12-09 sunrise (one phash): jay-peak-prism58, mad-river-glen-yt-m31oifdfy-c
 (health #1 lists both; stale gate, $0; their resorts read from other cams). Same 12-13 rule: retire if still frozen.
+12-12 21Z (db only, 12-12 13-20Z frames): now changing (keep): holimont-yt, ski-roundtop-disco/jbar, jay-peak-prism58. Still one image: mount-peter-top
+(since 12-10 00Z), powder-mountain-prism108 (one image since added 12-10), GT yt/summit/colter (12-09). mad-river-glen m31 moved 12-11 21-23Z, then one image again
+(stop-start: keep). 12-13 run: retire mount-peter-top and prism108 if still one image in 12-13 daylight; GT re-probe as planned.
 
 ## S8 Database growth
 Raw snowcam.db grows ~7 MB/day (frames.gates JSON 31 of 105 MB). Packed 14.9 MB, so ~2 MB/day: fine for weeks. When packed passes

@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-12T21:10Z (cloud scheduled run)
-updated: 2026-12-12T17:15Z (health OK, API off since 12-04: off_until 22:20Z probe; 7-day recurring $0.00)
+run: none
+updated: 2026-12-12T21:15Z (health OK, API off since 12-04: off_until 22:20Z probe; 7-day recurring $0.00)
 
 ## Now
 - 113 resorts monitored (+7 S6 resorts 12-06, unpublished); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
