@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-12T05:10Z
 updated: 2026-12-12T01:15Z (health OK, API off: probe on the first daylight pass; 7-day recurring $0.00; Beech no-read = snow/fog)
 
 ## Now
