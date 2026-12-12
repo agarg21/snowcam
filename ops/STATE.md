@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-12T01:10Z (cloud scheduled run)
 updated: 2026-12-11T21:20Z (health OK, API off: 20:22Z probe billing 400, off until 12-12 01:20Z; 7-day recurring $0.00)
 
 ## Now
