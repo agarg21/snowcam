@@ -347,6 +347,8 @@ probe ConnectTimeout to copyrighted.seejh.com (robots step), so Last-Modified un
 Next: weekly frozen-YouTube re-check (Sundown, Whaleback, Pebble Creek) in daylight; mad-river-glen m31 one image again 12-12 13Z..12-13 13Z (watch).
 12-13 17Z: GT re-probe lab-scan 49138676729 (probe only): all 200, same sha 5 min apart, Last-Modified summit 12-09 18:44Z, colter 12-09 18:47Z, plaza 10-24;
 collect frames one phash to 16:18Z (yt too). Still frozen resort-side: gate-held, $0; feed GT publish true, 'No read', fields {}. Re-probe weekly (next 12-20 ~17Z).
+12-13 21Z weekly frozen-YouTube re-check (lab-scan-wide 49164304688 day + 49164306946 west, fresh render, tag -1213, robots allow, no model calls): Ski Sundown,
+Whaleback, Pebble Creek x2 still byte-identical 5 min apart (frozen resort-side); Showdown page still no still/stream; Holimont yt live (registered). Nothing to add; next re-check 12-20.
 
 ## S8 Database growth
 Raw snowcam.db grows ~7 MB/day (frames.gates JSON 31 of 105 MB). Packed 14.9 MB, so ~2 MB/day: fine for weeks. When packed passes
