@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-13T13:10Z (scheduled)
-updated: 2026-12-13T09:15Z (health OK, API off since 12-04: off_until 05:20Z lapsed, probe first daylight pass; 7-day recurring $0.00)
+run: none
+updated: 2026-12-13T13:35Z (health OK, API off since 12-04: billing 400, off_until 16:19Z; 7-day recurring $0.00)
 
 ## Now
 - 113 resorts monitored (+7 S6 resorts 12-06, unpublished); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -32,7 +32,6 @@ updated: 2026-12-13T09:15Z (health OK, API off since 12-04: off_until 05:20Z lap
   read before (not stakes) while off; 15 read at collect 48117670336, feed 17:28Z 81/82 published with fields, 308 fields. Heavenly midstation now a deck view.
 - 12-08 21Z (caa6844): resets now count only frames gated against the current reference (metrics.json set_at); fresh refs are lost
   again within hours (Taos base 17:19Z -> unmatched 19:18Z, Windham), so old-ref frames could re-reset a cam every pass once the API is back.
-- 12-09 05Z (6247f3f): Bristol all 3 cams frozen resort-side since 12-07 23Z (no read); health now labels frozen resorts and never-read new resorts while off. 09Z (64daec1): feed says 'feed frozen' (not 'dark') for such frames in daylight.
 - 12-09 21Z (db only): re-check resorts past 100 wait only on checks: Jackson cover 17/18 (needs 20 at 90%), Keystone 10/10, Park City 37/42 (patchy vs mostly line). Windham all 12-09 daylight frames fail moved only: reset still expected 12-10 ~14Z.
 - 12-10 09Z (aaf2dcf): S8 slim-gates: frames >3 days keep slim gates JSON; collect 48512048057 slimmed 97048, db 194->150 MB raw, packed 21.6 MB (was 27.1).
 - 12-10 13Z (1b5ffe7): Powder Mountain's YouTube cam 404 since 12-09 03Z; its cam page now shows Prism stills: 4 view cams added (stake left out), fetch OK
@@ -42,6 +41,7 @@ updated: 2026-12-13T09:15Z (health OK, API off since 12-04: off_until 05:20Z lap
 - 12-11 01Z (f473f88): Grand Targhee (published) yt cam frozen since 12-09 16Z; 3 seejh stills from its cam page added, ConnectTimeout at the first collect only (03Z/05Z fetched). 05Z (9d122ee): API-off student also reads
   hand-added never-read view cams (16, only GT published); confirm GT fields after 16Z (QUEUE S1).
 - 12-11 17Z (4cbac8a): GT seejh stills frozen at origin too (Last-Modified summit/colter 12-09, plaza 10-24 -> plaza usable: false); GT 'feed frozen', 0 reads.
+- 12-13 13Z (b21f620): retired mount-peter-top, powder-mountain-prism108 (one image since 12-10; siblings live). GT still frozen (collect same phash; seejh probe ConnectTimeout 49113729129): re-probe 17Z.
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner

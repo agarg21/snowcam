@@ -341,6 +341,10 @@ Nothing to add. 12-06 21Z: of the 12 new cams, 4 were frozen all daylight 12-06 
 12-12 21Z (db only, 12-12 13-20Z frames): now changing (keep): holimont-yt, ski-roundtop-disco/jbar, jay-peak-prism58. Still one image: mount-peter-top
 (since 12-10 00Z), powder-mountain-prism108 (one image since added 12-10), GT yt/summit/colter (12-09). mad-river-glen m31 moved 12-11 21-23Z, then one image again
 (stop-start: keep). 12-13 run: retire mount-peter-top and prism108 if still one image in 12-13 daylight; GT re-probe as planned.
+12-13 13Z (b21f620): retired mount-peter-top (one phash 12-10 00Z..12-13 12:18Z daylight, mtpeter1 live) and powder-mountain-prism108 (one phash since added, prism109/112/113
+change every pass); collect 49114312152 green, neither fetched, feed 13:21Z 82 published / 41 with fields. GT: collect frames same phash to 12:18Z; lab-scan 49113729129
+probe ConnectTimeout to copyrighted.seejh.com (robots step), so Last-Modified unread: re-probe once at the 17Z run (GT daylight); if still frozen, leave gate-held.
+Next: weekly frozen-YouTube re-check (Sundown, Whaleback, Pebble Creek) in daylight; mad-river-glen m31 one image again 12-12 13Z..12-13 13Z (watch).
 
 ## S8 Database growth
 Raw snowcam.db grows ~7 MB/day (frames.gates JSON 31 of 105 MB). Packed 14.9 MB, so ~2 MB/day: fine for weeks. When packed passes
