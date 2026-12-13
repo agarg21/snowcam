@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-13T01:10Z (operator)
 updated: 2026-12-12T21:15Z (health OK, API off since 12-04: off_until 22:20Z probe; 7-day recurring $0.00)
 
 ## Now
