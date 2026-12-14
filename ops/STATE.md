@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-14T17:12Z
-updated: 2026-12-14T13:25Z (health OK, API off since 12-04: billing 400, off_until 16:19Z; 7-day recurring $0.00)
+run: none
+updated: 2026-12-14T17:25Z (health OK, API off since 12-04: billing 400, off_until 22:20Z; 7-day recurring $0.00)
 
 ## Now
 - 113 resorts monitored (+7 S6 resorts 12-06, unpublished); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -41,7 +41,7 @@ updated: 2026-12-14T13:25Z (health OK, API off since 12-04: billing 400, off_unt
   hand-added never-read view cams (16, only GT published); confirm GT fields after 16Z (QUEUE S1).
 - 12-11 17Z (4cbac8a): GT seejh stills frozen at origin too (Last-Modified summit/colter 12-09, plaza 10-24 -> plaza usable: false); GT 'feed frozen', 0 reads.
 - 12-13 13Z (b21f620): retired mount-peter-top, powder-mountain-prism108 (one image since 12-10; siblings live). 17Z re-probe 49138676729: GT seejh Last-Modified still 12-09 (yt frozen too): gate-held, re-probe 12-20.
-- 12-14 13Z (553b516): Donner yt suRZp_SIOfk frozen since 12-13 07Z, gone from its webcams page (yt-scan); added mkJEeiPqZfY (same view, live), fetched at collect 49294116927 (dark).
+- 12-14 13Z (553b516): Donner yt suRZp_SIOfk frozen since 12-13 07Z, gone from its webcams page (yt-scan); added mkJEeiPqZfY (same view, live), fetched at collect 49294116927 (dark); student reads it from 15:19Z. 17Z: Buck Hill reads again (lens cleared).
 - Health issue #1: 26 findings on 11-29, incl. 9 resorts unpublished (some since 11-17).
 
 ## Owner
