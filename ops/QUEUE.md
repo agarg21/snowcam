@@ -364,3 +364,6 @@ Sonnet checks ~$1.18 (re-checks ~$0.67, storm ~$0.51), Haiku reads $1.13, Sonnet
 Retrain from embeddings not done this week (S5 gate 400 storm checks).
 12-07 (Mon): no model calls since 12-03 23:21Z (API off), so no new labels to retrain on (v5 covers to 12-03) and $0 cost all week (7-day recurring
 $1.39). Prune: no new dead cams beyond the 4 frozen S6 cams (retire 12-13 if still frozen) and the known stale Solitude/Sierra YouTube cams (gate-held, $0).
+12-14 (Mon): still no model calls since 12-03 (API off): no new labels to retrain on, $0 all week (7-day recurring $0.00). Prune: retired mount-peter-top and
+powder-mountain-prism108 12-13; GT seejh + yt frozen at origin (gate-held, re-probe 12-20); no other new dead cams. Buck Hill (published, 1 yt cam) 'no read' since
+12-12 14Z: 12-13 every daylight frame held by visibility 0.15-0.34 (no precip forecast; 12-12 PM ~1.7 in snow) -> likely snow on lens or low cloud; re-check 12-14 daylight.
