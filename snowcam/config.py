@@ -31,6 +31,9 @@ class Cam:
     # true for a cam with no profile now that was read before (a moved-view reset cleared it): API-off mode lets
     # the student keep reading it, since the student never uses the profile text (12-08)
     read_before: bool = False
+    # true for a cam that sweeps between views all day (12-15: Bear Valley): a shift from the one reference says
+    # nothing, so the moved gate and the reference resets skip it. Set only where checks of its other views hold up.
+    pans: bool = False
     usable: bool = True  # false once a profile says the view is not a ski view  # close-up box as fractions (x0, y0, x1, y1)
 
     @property
@@ -82,6 +85,7 @@ def load_registry(path: Path | str | None = None) -> Registry:
                     cam_page=r.get("cam_page"),
                     crop=tuple(c["crop"]) if c.get("crop") else None,
                     usable=bool(c.get("usable", True)),
+                    pans=bool(c.get("pans", False)),
                     clock_tz=c.get("clock_tz"),
                     clock_check=bool(c.get("clock_check", True)),
                 )

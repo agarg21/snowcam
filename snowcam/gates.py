@@ -198,7 +198,9 @@ def run_gates(
     # 5. View moved
     if reference is not None:
         shift = _view_shift(im, reference)
-        if shift is None:
+        if cam.pans:  # every view is a normal view of a panning cam; keep the shift for the record
+            checks["moved"] = Check("pass", None if shift is None else round(shift, 3))
+        elif shift is None:
             checks["moved"] = Check("degraded", None, "could not match features to reference")
         elif shift > MOVED_FRAC:
             checks["moved"] = Check("fail", round(shift, 3), "view differs from reference (moved or different preset)")

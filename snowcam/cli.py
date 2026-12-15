@@ -787,7 +787,7 @@ def reference_refresh(reg, con) -> None:
     api_on = not apistate.off(con)[0]
     unmatched_cams = []
     for cam in reg.cams:
-        if not store.reference_path(cam.id).exists():
+        if cam.pans or not store.reference_path(cam.id).exists():  # a panning cam has no one view to reset to
             continue
         rows = con.execute("select path, gates, gate_status from frames where cam=? and ts>=? and path is not null "
                            "order by ts", (cam.id, max(since, _ref_set_at(cam.id) or since))).fetchall()

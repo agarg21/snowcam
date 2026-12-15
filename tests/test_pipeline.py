@@ -1189,3 +1189,45 @@ def test_reference_refresh_moved_with_some_glare_frames(tmp_path, monkeypatch):
     last = frame(9, "fail")              # now 2 unmatched + 6 moved
     cli.reference_refresh(reg, con)
     assert done == [(cam, last)]
+
+
+def test_panning_cam_is_not_held_or_reset_for_moving(tmp_path, monkeypatch):
+    import dataclasses, json, sqlite3
+    from datetime import datetime, timedelta, timezone
+    import numpy as np
+    from PIL import Image
+    from snowcam import cli, gates, store
+    from snowcam.config import load_registry
+    reg = load_registry()
+    cam = next(c for c in reg.cams if c.id == "bear-valley-yt-gb2fwpbxbbw")
+    assert cam.pans
+    fixed = dataclasses.replace(cam, pans=False)
+    base = (np.random.default_rng(0).random((90, 160)) > 0.5).astype("uint8") * 255
+    ref = Image.fromarray(np.kron(base, np.ones((8, 8), dtype="uint8"))).convert("RGB")
+    w, h = ref.size
+    panned = ref.crop((int(w * 0.15), 0, w, h)).resize((w, h))
+    noon = datetime(2026, 12, 15, 20, tzinfo=timezone.utc)
+    args = (panned, noon, gates.phash(panned), [], [], ref, gates.metrics(ref))
+    assert gates.run_gates(fixed, *args).checks["moved"].status == "fail"
+    assert gates.run_gates(cam, *args).checks["moved"].status == "pass"
+    fog = Image.new("RGB", ref.size, (150, 150, 150))     # every other gate still holds a panning cam
+    res = gates.run_gates(cam, fog, noon, gates.phash(fog), [], [], ref, gates.metrics(ref))
+    assert res.status == "fail" and res.checks["visibility"].status == "fail"
+
+    con = sqlite3.connect(tmp_path / "t.db"); con.row_factory = sqlite3.Row
+    con.executescript(store.SCHEMA)
+    rp = tmp_path / "ref.jpg"; rp.write_bytes(b"x")
+    monkeypatch.setattr(store, "reference_path", lambda cam_id: rp)
+    monkeypatch.setattr(gates, "daylight_floor", lambda c, when, want: 4.6)
+    done = []
+    monkeypatch.setattr(cli, "set_reference", lambda cam_id, p: done.append(cam_id))
+    for hrs in range(8, 0, -1):                           # old "moved" frames from before the flag
+        g = {"metrics": {"sun_elevation": 20}, "checks": {"moved": {"status": "fail"}}}
+        con.execute("insert into frames(cam, ts, path, phash, gate_status, gates) values (?,?,?,?,?,?)",
+                    (cam.id, (cli.now_utc() - timedelta(hours=hrs)).isoformat(), str(rp), "0", "fail", json.dumps(g)))
+    reg.cams = [cam]
+    cli.reference_refresh(reg, con)
+    assert done == []
+    reg.cams = [fixed]
+    cli.reference_refresh(reg, con)
+    assert done == [cam.id]
