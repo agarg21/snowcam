@@ -167,6 +167,12 @@ off on 11-24+, 15% off in the 11-27 storm week. Replay through record(): line + 
 after 2-3 days; a per-cam isotonic value reader only on the 7 cams that track.
 
 ## S1 Unpublished resorts (health #1)
+12-15 17Z NEXT: references from before the snow read as fog. Stevens Pass jupiter (unpublished): reference is bare ground (edges 61); snow-covered frames
+12-13 21Z and 12-14 23Z are readable by eye but score 0.18-0.30 (bar 0.35), so visibility holds them and no reset can fire (both reset rules need a visibility
+pass). Some other frames there are real fog. 20 cams also have resets held only because profiles need the API, though the student has read cams without a
+profile since 12-08 (a12b549). Find the class, replay a fix on archived frames, and check real fog (Schweitzer 12-14) still fails before shipping.
+12-15 17Z (71c372c) done: panning cams (playbook 5d). Left out, checks of their other views too weak: Mad River Glen wvoq (precip 23/28), Mt Bachelor lyn2
+(snowmaking 12/15). Schweitzer 7infy/7vfv/aanm also pan (real fog 12-14); judge them when checks resume.
 Killington (visibility 80%), Jackson Hole, Keystone, Schweitzer (snow cover 55-67%), Copper (fresh
 snow 76%), Park City, Stevens Pass, Deer Valley, Crested Butte (no snow field at 85% since 11-17/18).
 Per playbook 3: find the cam x field that fails most, fix or block it for that cam. Snow cover: prompt

@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-15T17:10Z
-updated: 2026-12-15T13:25Z (FEED DOWN since the 13:17Z pass: FEED_TOKEN expired; reads OK; API off since 12-04, billing 400; 7-day recurring $0.00)
+run: none
+updated: 2026-12-15T17:30Z (FEED STILL DOWN since the 13:17Z pass: FEED_TOKEN expired, not renewed; reads OK; API off since 12-04, billing 400; 7-day recurring $0.00)
 
 ## Now
 - 113 resorts monitored (+7 S6 resorts 12-06, unpublished); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -19,8 +19,7 @@ updated: 2026-12-15T13:25Z (FEED DOWN since the 13:17Z pass: FEED_TOKEN expired;
   resorts with a conditions line (real 56-77), fields +12%, 97% same values (QUEUE S0e).
 - 12-04 13Z (9323977): API-off live since 12:21Z (billing 400): 12Z pass 81 student fallback + 11 calm reads, 285 fused values at 37 resorts
   (12-03 12Z 289 / 38), feed 82 published; 13Z 41 fallback. 12-04 spend $0. DR4: feed `retracted` (678 tie-picked reads, 58 resorts, 7 days).
-- 12-05 05Z (lab only): S0f ruler pilot. Northstar stake read without the API: 98% within 1 in of Sonnet (previous read 81%), snow
-  frames 96% vs 71%; Okemo/Stowe fail (white ruler on white). Next: ship Northstar in API-off mode as "ruler-v1" (QUEUE S0f).
+- 12-05 05Z: S0f ruler pilot (lab only), Northstar works without the API (QUEUE S0f).
 - 12-05 21Z (60f8bca): 37/250 cams' clear-day references no longer match ("could not match", never refreshed; pre-snow, fog or glare refs,
   2 real view changes: Deer Valley XZju, Taos base). Refresh + re-profile 6 cams/pass, held while API off (collect 47570278423: 29 held).
 - 12-06 21Z (7e7228c): feed counted only reads <45 min while fusion carries same-view/calm reads up to 3 h, so with no fresh read it sent
@@ -39,9 +38,11 @@ updated: 2026-12-15T13:25Z (FEED DOWN since the 13:17Z pass: FEED_TOKEN expired;
   hand-added never-read view cams (16, only GT published); confirm GT fields after 16Z (QUEUE S1).
 - 12-13 13Z (b21f620): retired mount-peter-top, powder-mountain-prism108 (one image since 12-10; siblings live). 17Z re-probe 49138676729: GT seejh Last-Modified still 12-09 (yt frozen too): gate-held, re-probe 12-20.
 - 12-14 13Z (553b516): Donner yt suRZp_SIOfk frozen since 12-13 07Z, gone from its webcams page (yt-scan); added mkJEeiPqZfY (same view, live), fetched at collect 49294116927 (dark); student reads it from 15:19Z. 17Z: Buck Hill reads again (lens cleared).
+- 12-15 17Z (71c372c): `pans: true` for 8 sweeping cams (Bear Valley x2, Wintergreen x3, Dodge Ridge, Great Divide, Appalachian): moved gate and resets skip them.
+  Collect 49600320555: 7 of 8 pass, 6 read (Bear Valley gb2f first read since 12-12); fog/stale still hold. Next: pre-snow references (QUEUE S1).
 
 ## Owner
-- FEED_TOKEN EXPIRED 2026-12-15 13:06Z: collect 49548995636 feed push refused; last feed 12:22Z; pages hide cam reads ~18:22Z. Owner notified 09:15Z and 13:23Z. Once renewed the next pass republishes (check generated_at). LAB_TOKEN: 2027-11-24.
+- FEED_TOKEN EXPIRED 2026-12-15 13:06Z: collect 49548995636 feed push refused; last feed 12:22Z; pages hide cam reads ~18:22Z. Owner notified 09:15Z, 13:23Z, 17:30Z. Once renewed the next pass republishes (check generated_at). LAB_TOKEN: 2027-11-24.
 - S4: the pages side now reads new snow, base depth and open/closed itself (D63). Still move status reads into snowcam? (QUEUE S4)
 
 ## Holds
