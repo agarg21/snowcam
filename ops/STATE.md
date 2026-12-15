@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-15T09:10Z
-updated: 2026-12-15T05:20Z (health OK, API off since 12-04: billing 400, off_until 05:20Z; 7-day recurring $0.00)
+run: none
+updated: 2026-12-15T09:20Z (health OK, API off since 12-04: billing 400, probe on the first daylight pass; 7-day recurring $0.00)
 
 ## Now
 - 113 resorts monitored (+7 S6 resorts 12-06, unpublished); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -23,8 +23,6 @@ updated: 2026-12-15T05:20Z (health OK, API off since 12-04: billing 400, off_unt
   frames 96% vs 71%; Okemo/Stowe fail (white ruler on white). Next: ship Northstar in API-off mode as "ruler-v1" (QUEUE S0f).
 - 12-05 21Z (60f8bca): 37/250 cams' clear-day references no longer match ("could not match", never refreshed; pre-snow, fog or glare refs,
   2 real view changes: Deer Valley XZju, Taos base). Refresh + re-profile 6 cams/pass, held while API off (collect 47570278423: 29 held).
-- 12-06 01Z (fa20455, 8bf8216): S6 scan of 60 smaller resorts -> 7 added (HoliMont, Mount Peter, Ski Roundtop, Laurel, Blacktail, Sandia, Pajarito).
-  describe_new crashed (row["ts"] not selected, from 2d10e17) on the first pass after off_until lapsed: fixed + test; collect 47593183749 green.
 - 12-06 21Z (7e7228c): feed counted only reads <45 min while fusion carries same-view/calm reads up to 3 h, so with no fresh read it sent
   fusion's unchecked verdict/line with fields {} (0-21 published resorts per daytime snapshot since 11-29; 17/82 at 20:30Z, e.g. "Looks good, fresh
   snow" where fresh_snow is unchecked). Shared store.current_reading; collect 47702453044 feed 21:17Z: 79/82 published with fields, 279 fields, 0 leaks.
@@ -44,7 +42,7 @@ updated: 2026-12-15T05:20Z (health OK, API off since 12-04: billing 400, off_unt
 - 12-14 13Z (553b516): Donner yt suRZp_SIOfk frozen since 12-13 07Z, gone from its webcams page (yt-scan); added mkJEeiPqZfY (same view, live), fetched at collect 49294116927 (dark); student reads it from 15:19Z. 17Z: Buck Hill reads again (lens cleared).
 
 ## Owner
-- FEED_TOKEN expires 2026-12-15: renewed? Next runs: check feed `generated_at` (playbook 8).
+- FEED_TOKEN expires 2026-12-15 13:06Z, NOT renewed at 09:14Z (owner notified). Each collect logs the dates (e649f2f). LAB_TOKEN: 2027-11-24.
 - S4: the pages side now reads new snow, base depth and open/closed itself (D63). Still move status reads into snowcam? (QUEUE S4)
 
 ## Holds
