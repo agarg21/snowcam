@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-15T13:10Z (health, feed token)
-updated: 2026-12-15T09:20Z (health OK, API off since 12-04: billing 400, probe on the first daylight pass; 7-day recurring $0.00)
+run: none
+updated: 2026-12-15T13:25Z (FEED DOWN since the 13:17Z pass: FEED_TOKEN expired; reads OK; API off since 12-04, billing 400; 7-day recurring $0.00)
 
 ## Now
 - 113 resorts monitored (+7 S6 resorts 12-06, unpublished); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -37,12 +37,11 @@ updated: 2026-12-15T09:20Z (health OK, API off since 12-04: billing 400, probe o
   leave the share (cap 25% of window); collect 48604112679: windham-base reset 17:28Z (10/12 moved). Replay 11-24..12-10: 19 -> 34 resets. 21Z: confirmed, feed 20:22Z Windham published, 5 fields (thin cover); no further resets 18-20Z (Killington 4893 PASS).
 - 12-11 01Z (f473f88): Grand Targhee (published) yt cam frozen since 12-09 16Z; 3 seejh stills from its cam page added, ConnectTimeout at the first collect only (03Z/05Z fetched). 05Z (9d122ee): API-off student also reads
   hand-added never-read view cams (16, only GT published); confirm GT fields after 16Z (QUEUE S1).
-- 12-11 17Z (4cbac8a): GT seejh stills frozen at origin too (Last-Modified summit/colter 12-09, plaza 10-24 -> plaza usable: false); GT 'feed frozen', 0 reads.
 - 12-13 13Z (b21f620): retired mount-peter-top, powder-mountain-prism108 (one image since 12-10; siblings live). 17Z re-probe 49138676729: GT seejh Last-Modified still 12-09 (yt frozen too): gate-held, re-probe 12-20.
 - 12-14 13Z (553b516): Donner yt suRZp_SIOfk frozen since 12-13 07Z, gone from its webcams page (yt-scan); added mkJEeiPqZfY (same view, live), fetched at collect 49294116927 (dark); student reads it from 15:19Z. 17Z: Buck Hill reads again (lens cleared).
 
 ## Owner
-- FEED_TOKEN expires 2026-12-15 13:06Z, NOT renewed at 09:14Z (owner notified). Each collect logs the dates (e649f2f). LAB_TOKEN: 2027-11-24.
+- FEED_TOKEN EXPIRED 2026-12-15 13:06Z: collect 49548995636 feed push refused; last feed 12:22Z; pages hide cam reads ~18:22Z. Owner notified 09:15Z and 13:23Z. Once renewed the next pass republishes (check generated_at). LAB_TOKEN: 2027-11-24.
 - S4: the pages side now reads new snow, base depth and open/closed itself (D63). Still move status reads into snowcam? (QUEUE S4)
 
 ## Holds
