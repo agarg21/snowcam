@@ -199,6 +199,18 @@ jobs:
           git add conditions.json
           git diff --cached --quiet || { git commit -qm "conditions $(date -u +%FT%TZ)"; git push -q origin HEAD; }
 
+      # 12-15: whether the owner renewed the token couldn't be seen until it failed. Logs the date only.
+      - name: When do the feed and lab tokens expire
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 1
+        env:
+          FEED_TOKEN: ${{ secrets.FEED_TOKEN }}
+          LAB_TOKEN: ${{ secrets.LAB_TOKEN }}
+        run: |
+          GH_TOKEN="$FEED_TOKEN" bash .github/scripts/token-expiry.sh FEED_TOKEN agarg21/snowcam-feed
+          GH_TOKEN="$LAB_TOKEN" bash .github/scripts/token-expiry.sh LAB_TOKEN agarg21/snowcam-lab
+
       # Part zips go to the day's release in the private repo agarg21/snowcam-lab; the first pass
       # after midnight Eastern merges each earlier day's parts into snowcam-<day>.zip with a
       # manifest.csv. Needs a token with Contents read/write on snowcam-lab: LAB_TOKEN, or
