@@ -1231,3 +1231,33 @@ def test_panning_cam_is_not_held_or_reset_for_moving(tmp_path, monkeypatch):
     reg.cams = [fixed]
     cli.reference_refresh(reg, con)
     assert done == [cam.id]
+
+
+def test_snow_smoothed_view_is_read_but_fog_still_held():
+    """12-15: a pre-snow reference made clear snowy views score as fog (Stevens Pass jupiter)."""
+    from datetime import datetime, timezone
+    import numpy as np
+    from PIL import Image, ImageFilter
+    from snowcam import gates
+    from snowcam.config import load_registry
+    cam = next(c for c in load_registry().cams if c.id == "stevens-pass-jupiter")
+    noon = datetime(2026, 12, 15, 20, tzinfo=timezone.utc)
+    rng = np.random.default_rng(0)
+    ref = Image.fromarray(np.kron(rng.integers(0, 255, (90, 160), dtype="uint8"), np.ones((4, 4), dtype="uint8"))).convert("RGB")
+    snowy = np.full((360, 640), 170, dtype="uint8")       # smooth snow, crisp trees and towers all over the view
+    snowy[:, ::40] = snowy[:, 1::40] = snowy[:, 2::40] = 40
+    snowy = Image.fromarray(snowy).convert("RGB")
+    rm = gates.metrics(ref)
+
+    def vis(im, metrics=rm):
+        return gates.run_gates(cam, im, noon, gates.phash(im), [], [], None, metrics).checks["visibility"]
+
+    e = gates.metrics(snowy)["edges"]
+    v = vis(snowy, {"edges": e / 0.28})
+    assert v.status == "degraded" and "strong edges" in v.note
+    fog = snowy.filter(ImageFilter.GaussianBlur(12))
+    assert vis(fog, {"edges": gates.metrics(fog)["edges"] / 0.28}).status == "fail"   # soft everywhere
+    near = np.full((360, 640), 150, dtype="uint8"); near[:, 300:340:8] = 20             # fog behind one near tower
+    near = Image.fromarray(near).convert("RGB")
+    assert vis(near, {"edges": gates.metrics(near)["edges"] / 0.28}).status == "fail"
+    assert vis(snowy, {"edges": e / 0.18}).status == "fail"                             # far below: still held

@@ -33,6 +33,14 @@ ABS_LOW_CONTRAST = 18.0      # grey std-dev with no reference
 ABS_LOW_EDGES = 6.0          # mean Sobel magnitude with no reference
 REF_EDGE_FAIL = 0.35         # edge ratio vs clear-day reference
 REF_EDGE_DEGRADED = 0.60
+# 12-15: the mean-edge ratio also falls when bare ground in a pre-snow reference turns to smooth snow (Stevens Pass
+# jupiter, Bromley, Mount Snow summit), so clear views were held as fog. Fog, a wet lens or a whiteout wipes strong
+# edges out of most of the frame; a clear snowy view keeps them all over. A frame between REF_EDGE_FLOOR and REF_EDGE_FAIL
+# with strong edges in at least CLEAR_TILES of its 12x8 tiles is let through as degraded, so it is read but never becomes
+# a reference. The floor keeps real fog behind a near object held (Schweitzer's lift tower, 12-14: ratio 0.15-0.18).
+REF_EDGE_FLOOR = 0.22
+STRONG_EDGE = 100.0          # 97th percentile Sobel magnitude in a tile
+CLEAR_TILES = 0.40
 MOVED_FRAC = 0.06            # view shift (RANSAC fit) as a fraction of width
 MOVED_MIN_INLIERS = 12       # fewer agreeing features than this: can't tell (degraded)
 
@@ -82,6 +90,16 @@ def metrics(im: Image.Image) -> dict[str, float]:
         "sharpness": float(cv2.Laplacian(gray, cv2.CV_64F).var()),
         "edges": float(np.sqrt(gx**2 + gy**2).mean()),
     }
+
+
+def strong_tiles(im: Image.Image) -> float:
+    """Share of a 12x8 grid's tiles that hold strong edges (the top and bottom 6%, where captions sit, left out)."""
+    gray = cv2.cvtColor(_work(im), cv2.COLOR_BGR2GRAY)
+    h = gray.shape[0]
+    gray = gray[int(h * 0.06):int(h * 0.94)]
+    mag = np.hypot(cv2.Sobel(gray, cv2.CV_32F, 1, 0, ksize=3), cv2.Sobel(gray, cv2.CV_32F, 0, 1, ksize=3))
+    tiles = [t for row in np.array_split(mag, 8) for t in np.array_split(row, 12, axis=1)]
+    return float(np.mean([np.percentile(t, 97) > STRONG_EDGE if t.size else False for t in tiles]))
 
 
 def phash(im: Image.Image) -> str:
@@ -184,7 +202,11 @@ def run_gates(
     if reference_metrics:
         ratio = m["edges"] / max(reference_metrics.get("edges", 1e-6), 1e-6)
         m["edge_ratio"] = ratio
-        if ratio < REF_EDGE_FAIL:
+        tiles = strong_tiles(im) if REF_EDGE_FLOOR <= ratio < REF_EDGE_FAIL else 0.0
+        if tiles >= CLEAR_TILES:
+            checks["visibility"] = Check("degraded", round(ratio, 2),
+                                         f"smoother than the clear-day reference, but strong edges in {tiles:.0%} of the view")
+        elif ratio < REF_EDGE_FAIL:
             checks["visibility"] = Check("fail", round(ratio, 2), "fog, whiteout or blocked lens (edges far below clear-day reference)")
         elif ratio < REF_EDGE_DEGRADED:
             checks["visibility"] = Check("degraded", round(ratio, 2), "reduced visibility vs clear-day reference")
