@@ -167,6 +167,11 @@ off on 11-24+, 15% off in the 11-27 storm week. Replay through record(): line + 
 after 2-3 days; a per-cam isotonic value reader only on the 7 cams that track.
 
 ## S1 Unpublished resorts (health #1)
+12-16 09Z (0b91f1f) item (b), threshold part done: student "snowing" needs 0.90 (other values keep 0.70). Blind eyeball of 288 API-off frames (v5 P(snow) >= 0.5,
+NWS chance of precipitation > 10%), clear calls right/wrong at 0.70 37/32 (12-04..12-10) and 38/19 (12-11..12-15); at 0.90 34/19 and 31/6 (about 45% of frames can't be told
+from a still). Eye check first: 43 of 45 clear calls agree with Sonnet. Head retrained on the labels + forecast-dry negatives (11-27..12-10): AUC 0.83-0.88 vs v5
+0.89, not shipped. Replay of 2759 resort passes: "snowing" 641 -> 481 (142 go blank, 4 "not snowing"), and 60 split votes become "not snowing": spot-check some of those in daylight.
+NEXT for v6: embed the Nov 15-26 archive too (v5 had those days, this retrain did not), then refit with the labels (snowcam-lab labels/precip-eye-2026-12-16.json).
 12-16 05Z (b7b05db) item (b) below, partly done: "snowing" held when the NWS chance of precipitation is <=10% in all of the 5 hours around the frame.
 Blind sheets, clearly right / wrong / unclear: student <=10% 3/45/8 (24 from unseen days: 1/19/4), 11-20% 4/7/1, 21-30% 2/5/5, >50% 9/6/13; Haiku <=10% 2/10/4.
 NEXT: (a) first daylight pass: confirm "held: precip_now=snow" lines (about 20 a day expected) and no loss on real snow days; (b) 11-50% is still weak: student
