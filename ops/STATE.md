@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-16T05:10Z
 updated: 2026-12-16T01:20Z (FEED STILL DOWN since the 13:17Z pass 12-15: FEED_TOKEN expired, not renewed; reads OK; API off since 12-04, billing 400; 7-day recurring $0.00)
 
 ## Now
