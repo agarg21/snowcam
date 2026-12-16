@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-16T17:10Z
-updated: 2026-12-16T13:40Z (pages still without cam reads: FEED_TOKEN expired 12-15, not renewed; a second feed address without an expiring token works since 13:21Z, pages side asked to read it; reads OK; API off since 12-04, billing 400; 7-day recurring $0.00)
+run: none
+updated: 2026-12-16T18:00Z (pages still without cam reads: FEED_TOKEN expired 12-15, not renewed; the second feed address works, pages side has not read it yet (SC1); reads OK; API off since 12-04, billing 400; 7-day recurring $0.00)
 
 ## Now
 - 113 resorts monitored (+7 S6 resorts 12-06, unpublished); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -36,9 +36,10 @@ updated: 2026-12-16T13:40Z (pages still without cam reads: FEED_TOKEN expired 12
   Collect 49724725482 ran it at night (feed built, 74 retracted, push refused). First daylight "held:" lines still to be seen (QUEUE S1).
 - 12-16 13Z (daa3af2): each pass also writes the feed to this repo's `feed` branch with the built-in token (raw.githubusercontent.com/agarg21/snowcam/feed/conditions.json).
   Collect 49805668706: 82 published, 38 with fields; only the snowcam-feed push is red. Pages read it once Family Tripwise acts on data request SC1 (d78e0f4).
+- 12-16 17Z (ce52a2d): an unsure "snowing" in an hour with NWS chance above 60% blanks "not snowing" (was: dropped, other cams' "none" won). v6 falling-snow head tried, no clear gain (QUEUE S1).
 
 ## Owner
-- FEED_TOKEN EXPIRED 2026-12-15 13:06Z: collect 49548995636 feed push refused; last feed 12:22Z; pages hide cam reads ~18:22Z. Owner notified 09:15Z, 13:23Z, 17:30Z, 21:15Z, 12-16 01:20Z, 09:25Z, 13:40Z. Once renewed the next pass republishes (check generated_at). LAB_TOKEN: 2027-11-24.
+- FEED_TOKEN EXPIRED 2026-12-15 13:06Z: collect 49548995636 feed push refused; last feed 12:22Z; pages hide cam reads ~18:22Z. Owner notified 09:15Z, 13:23Z, 17:30Z, 21:15Z, 12-16 01:20Z, 09:25Z, 13:40Z, 18:00Z. Once renewed the next pass republishes (check generated_at). LAB_TOKEN: 2027-11-24.
 - S4: the pages side now reads new snow, base depth and open/closed itself (D63). Still move status reads into snowcam? (QUEUE S4)
 
 ## Holds

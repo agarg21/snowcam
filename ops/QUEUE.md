@@ -172,6 +172,12 @@ off on 11-24+, 15% off in the 11-27 storm week. Replay through record(): line + 
 after 2-3 days; a per-cam isotonic value reader only on the 7 cams that track.
 
 ## S1 Unpublished resorts (health #1)
+12-16 17Z (ce52a2d) item (b): side effect of the 0.90 cut-off fixed. A dropped "snowing" lean let other cams' "none" win (Stratton 16Z: "not snowing", flakes in 3 of 5 cams).
+Unsure leans (P 0.5-0.9), clear eye calls snow/none by NWS chance of precipitation: >60% 13/17, 31-60% 4/28, <=30% 0/24. Above 60% the lean is stored (conf 0, `lean`) and
+fusion gives no value instead of "none". Replay: 53 resort passes since 12-04. Live in collect 49859292684: 6 leans, 4 published resorts blank instead of "not snowing".
+v6 falling-snow head (lab/student_precip_v6.py; Nov 15-26 frames + eye labels + forecast-dry negatives): AUC 0.93 vs v5 0.91 on 109 later eye labels (45 snow), but at 70% of
+real snow caught 3-7 false "snowing" vs v5's 4: no clear gain, not shipped. Don't retry without more labels: about 200 more clear eye calls in hours above 60%, where the doubt is.
+Features for the older frames: snowcam-lab branch `emb`; new labels: labels/precip-eye-2026-12-16b.json. First live hold seen (Whitefish 16Z). Ski Cooper's 3 streams back at 16Z: closed.
 12-16 13Z: first daylight pass with the new holds (49805668706): 76 student reads, 8 "snowing" stored, all at 0.91+, no "held:" line yet (East only). Re-check
 after 17Z. Ski Cooper's 3 streams still 404 at 13:18Z (before sunrise there): look at its cam page if still 404 after 15Z.
 12-16 09Z (0b91f1f) item (b), threshold part done: student "snowing" needs 0.90 (other values keep 0.70). Blind eyeball of 288 API-off frames (v5 P(snow) >= 0.5,
