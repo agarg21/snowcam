@@ -8,6 +8,7 @@ so pages can be built while its reads are still being checked.
 from __future__ import annotations
 
 import json
+from collections import Counter
 from datetime import datetime, timedelta, timezone
 
 from .fusion import BUSY3, COVER, FUSED_FIELDS, SLOPE_ROLES, judge
@@ -16,6 +17,10 @@ LABELS = {"Go": "Looks good", "OK": "Fair", "Busy": "Busy", "Thin cover": "Thin 
           "Lifts idle": "Lifts not moving", "No read": "No read"}
 NO_READ = {"offline": "feed offline", "dark": "dark", "stale": "feed frozen",
            "visibility": "fogged in", "moved": "view moved"}
+# The same reasons inside the public line (pages print it; avoid their blocked words: open, closed, trail, run ...).
+NO_READ_LINE = {"fogged in": "fog, whiteout or a covered lens", "dark": "dark", "feed frozen": "the cam image is frozen",
+                "feed offline": "cam offline", "no recent frame": "no new cam image", "view moved": "the cam view moved",
+                "not read yet": "not read yet", "unclear view": "unclear view"}
 PUBLIC_FIELDS = ["fresh_snow", "stake_new_snow", "snow_cover", "visibility", "snowmaking",
                  "lifts_moving", "base_busyness", "lift_line", "precip_now"]
 # Public names and values: the page script shows "<label>: <value>" and accepts only these keys.
@@ -45,6 +50,16 @@ def no_read_reason(gates_json: str | None) -> str:
     if "stale" in failed and "dark" in failed and sun is not None and sun > 0:
         return NO_READ["stale"]
     return NO_READ.get(failed[0], "unclear view")
+
+
+def no_read_line(name: str, cams: list[dict]) -> str:
+    """Plain "No read" line for parents, from the cams' public reasons. Fusion's own line names cam ids, gates
+    and reader state ("6526ffaa1c3b... visibility: ... edges far below clear-day reference"): for logs only."""
+    view = [c for c in cams if c["role"] != "stake"] or cams  # a clear snow stake is not a clear view
+    why = Counter(NO_READ_LINE.get(c["no_read"], "unclear view") for c in view if c["no_read"])
+    if not why:
+        return f"{name}: no clear view right now."
+    return f"{name}: no clear view right now ({'; '.join(k for k, _ in why.most_common(2))})."
 
 
 def ps_changed(con, rid):
@@ -108,7 +123,7 @@ def build(reg, con, window_min: int = 45, now: datetime | None = None) -> dict:
             slope = any(c["read_at"] and c["role"] in SLOPE_ROLES for c in cams)
             # No cam read stands: say so; never publish fusion's own line (it is not limited to checked fields).
             verdict, line = (judge(r["name"], checked, slope) if used
-                             else ("No read", st["line"] if st["verdict"] == "No read" else None))
+                             else ("No read", no_read_line(r["name"], cams) if st["verdict"] == "No read" else None))
             stake = checked["stake_inches"] if used else None
             entry.update(status=LABELS.get(verdict, "No read"), label=LABELS.get(verdict, "No read"),
                          verdict=verdict, line=line, read_at=_iso(st["ts"]),

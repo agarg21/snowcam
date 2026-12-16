@@ -21,7 +21,7 @@ from lab import student_v5
 from lab.student_train import lab, train_label
 
 F = "precip_now"
-EYE_TRAIN_TO = "2026-12-10"
+EYE_TRAIN_TO = "2026-12-10"  # --eye-to overrides
 
 
 def load_embs(ds: Path, old: Path) -> dict:
@@ -41,7 +41,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("dataset"); ap.add_argument("old"); ap.add_argument("db"); ap.add_argument("eye", nargs="+")
     ap.add_argument("--v5", default="models/student-v5.npz")
+    ap.add_argument("--eye-to", default=EYE_TRAIN_TO, help="last day of eye labels used to fit; later days are the test")
     a = ap.parse_args()
+    globals()["EYE_TRAIN_TO"] = a.eye_to
     ds = Path(a.dataset)
     E = load_embs(ds, Path(a.old))
     print(len(E), "frames with both encoders")
