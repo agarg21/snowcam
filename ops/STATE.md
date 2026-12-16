@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-16T01:11Z
-updated: 2026-12-15T21:27Z (FEED STILL DOWN since the 13:17Z pass: FEED_TOKEN expired, not renewed; reads OK; API off since 12-04, billing 400; 7-day recurring $0.00)
+run: none
+updated: 2026-12-16T01:20Z (FEED STILL DOWN since the 13:17Z pass 12-15: FEED_TOKEN expired, not renewed; reads OK; API off since 12-04, billing 400; 7-day recurring $0.00)
 
 ## Now
 - 113 resorts monitored (+7 S6 resorts 12-06, unpublished); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -11,9 +11,6 @@ updated: 2026-12-15T21:27Z (FEED STILL DOWN since the 13:17Z pass: FEED_TOKEN ex
   falling snow 8/11 vs 11/11. Not ready to switch.
 - Weather: NWS forecast per resort every 3 h; storm checks 40/day (12-03).
 - Spend: 12-03 $2.10 = $1.58 recurring + $0.52 onboarding; 7-day recurring avg $2.67/day (budget $3.00). History in ops/runs.
-- 12-04 01Z (10ea3f0): student also reads trail/summit cams alone at snowy resorts when the NWS forecast has no snow from 2 h before to 3 h after
-  the frame and it is sure on every field (storm + random checks on such frames: student >= Haiku on every field). 12-03: 410 Haiku reads eligible,
-  ~60% sure -> ~250 fewer/day. Off switch SNOWCAM_SOLO_SNOWY_DRY=0. Collect 47241198366 green (night, nothing read). 12-03 $2.10 ($1.58 recurring).
 - 12-04 02Z owner: API credits out -> API-off mode (4f5d3e2): student v5 reads alone, checks/stakes/profiles pause, publish states hold.
   Not yet triggered (night passes make no calls). 05Z replay of 12-03 (lab/apioff_replay.py): pages keep loading, 61-79 of 82 published
   resorts with a conditions line (real 56-77), fields +12%, 97% same values (QUEUE S0e).
@@ -40,9 +37,11 @@ updated: 2026-12-15T21:27Z (FEED STILL DOWN since the 13:17Z pass: FEED_TOKEN ex
 - 12-15 17Z (71c372c): `pans: true` for 8 sweeping cams (Bear Valley x2, Wintergreen x3, Dodge Ridge, Great Divide, Appalachian): moved gate and resets skip them.
   Collect 49600320555: 7 of 8 pass, 6 read (Bear Valley gb2f first read since 12-12); fog/stale still hold. Next: pre-snow references (QUEUE S1).
 - 12-15 21Z (4d7c1c9): clear snowy views scored as fog against pre-snow references are now read (strong edges in 40%+ of the view, ratio 0.22+); collect 49649543520: 2 read (Stevens jupiter, Canaan 6911).
+- 12-16 01Z (d91f4b0, f24f3ac): "guns on" / "snowing" reads are held (conf 0) when the NWS forecast is above 5 C for 3 hours: 57 such reads since 12-04,
+  at most 1 right by eye (rain drops, fog, steam, glare). 9 passes retracted. First warm daylight hold still to be seen in a log (QUEUE S1).
 
 ## Owner
-- FEED_TOKEN EXPIRED 2026-12-15 13:06Z: collect 49548995636 feed push refused; last feed 12:22Z; pages hide cam reads ~18:22Z. Owner notified 09:15Z, 13:23Z, 17:30Z, 21:15Z. Once renewed the next pass republishes (check generated_at). LAB_TOKEN: 2027-11-24.
+- FEED_TOKEN EXPIRED 2026-12-15 13:06Z: collect 49548995636 feed push refused; last feed 12:22Z; pages hide cam reads ~18:22Z. Owner notified 09:15Z, 13:23Z, 17:30Z, 21:15Z, 12-16 01:20Z. Once renewed the next pass republishes (check generated_at). LAB_TOKEN: 2027-11-24.
 - S4: the pages side now reads new snow, base depth and open/closed itself (D63). Still move status reads into snowcam? (QUEUE S4)
 
 ## Holds

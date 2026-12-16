@@ -167,6 +167,11 @@ off on 11-24+, 15% off in the 11-27 storm week. Replay through record(): line + 
 after 2-3 days; a per-cam isotonic value reader only on the 7 cams that track.
 
 ## S1 Unpublished resorts (health #1)
+12-16 01Z (d91f4b0): blind audit of warm reads (no model calls). NWS above 5 C in the hour before, of and after the frame: student "guns on" 0 of 16
+right, "snowing" 0-1 of 41 (12-04..12-15); Haiku "guns on" ~3 of 43 (11-29, 12-01), and Sonnet agreed with several wrong ones (Winterplace grass).
+Now held as unsure for every reader. NEXT: (a) first warm daylight pass: confirm "held:" lines in the collect log; (b) still open: the student reads fog as
+"snowing" below 5 C too (cannon-summit 0.97 in plain fog, killington-2a8b, timberline-palmerbottom): give v6 fog/rain negatives for precip_now and lens-drop/
+glare negatives for snowmaking, from these eyeballed frames; (c) Winterplace snowmaking checks from 11-28..12-02 are false agreements.
 12-15 21Z (4d7c1c9) done: clear snowy views held as fog. Visibility ratio 0.22-0.35 with strong edges in 40%+ of a 12x8 grid is now `degraded` (read), not
 `fail`. Eyeballed on 837 held daylight frames 12-12..12-15: about 2 frames a pass admitted; untouched last sample 7 of 7 readable; Schweitzer fog stays held.
 A few lens-smeared frames get in (Smugglers' ktgq, Powder prism112 icicle). NEXT, only when the API is back: (a) read agreement of admitted frames in checks
