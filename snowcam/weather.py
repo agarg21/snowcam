@@ -209,13 +209,42 @@ def too_warm(con, resort_id: str, at: datetime) -> bool:
     return len(rows) == 3 and all(r[0] is not None and r[0] > TOO_WARM_C for r in rows)
 
 
-def hold_warm(con, resort_id: str, ts: str, fields: dict) -> dict:
-    """A read's fields with "guns on" / "snowing" held as unsure (conf 0, `held` keeps the old one) when it is too
-    warm for either. Held, never flipped: a held value is neither published nor scored, like a stale-clock read."""
-    hit = [k for k, v in WARM_FALSE.items() if isinstance(fields.get(k), dict) and fields[k].get("value") == v]
-    if not hit or not too_warm(con, resort_id, datetime.fromisoformat(ts)):
-        return fields
-    return {k: ({**v, "conf": 0.0, "held": v.get("conf")} if k in hit else v) for k, v in fields.items()}
+# 12-16, blind eyeball audit, NWS chance of precipitation at most DRY_POP in all five hours around the frame: student
+# "snowing" 3 of 56 clearly right (45 plainly fog, low cloud or a clear view; 8 could not be told), incl. 24 from days
+# not looked at before (1 right); Haiku 2 of 16 right, 10 wrong. At 11-30% a quarter or more is real, so the line is 10.
+DRY_POP = 10.0
+DRY_SPAN_H = 2
+
+
+def too_dry(con, resort_id: str, at: datetime) -> bool:
+    """True when the stored chance of precipitation is at most DRY_POP in every hour from DRY_SPAN_H before to
+    DRY_SPAN_H after the hour of `at` (all known)."""
+    ensure(con)
+    h0 = at.astimezone(timezone.utc).replace(minute=0, second=0, microsecond=0)
+    rows = con.execute("select pop from weather_hours where resort=? and hour>=? and hour<=?",
+                       (resort_id, (h0 - timedelta(hours=DRY_SPAN_H)).isoformat(),
+                        (h0 + timedelta(hours=DRY_SPAN_H)).isoformat())).fetchall()
+    return len(rows) == 2 * DRY_SPAN_H + 1 and all(r[0] is not None and r[0] <= DRY_POP for r in rows)
+
+
+def unlikely(con, resort_id: str, at: datetime, values: dict) -> dict[str, str]:
+    """Which of `values` (field -> value) the forecast rules out, with the reason: "guns on" / "snowing" when too
+    warm, "snowing" when too dry."""
+    hit = [k for k, v in WARM_FALSE.items() if values.get(k) == v]
+    out = {}
+    if hit and too_warm(con, resort_id, at):
+        out = {k: f"forecast above {TOO_WARM_C:g} C" for k in hit}
+    if "precip_now" in hit and "precip_now" not in out and too_dry(con, resort_id, at):
+        out["precip_now"] = f"chance of precipitation at most {DRY_POP:g}%"
+    return out
+
+
+def hold_unlikely(con, resort_id: str, ts: str, fields: dict) -> tuple[dict, dict[str, str]]:
+    """A read's fields with the values the forecast rules out held as unsure (conf 0, `held` keeps the old one), and
+    why. Held, never flipped: a held value is neither published nor scored, like a stale-clock read."""
+    why = unlikely(con, resort_id, datetime.fromisoformat(ts),
+                   {k: fields[k].get("value") for k in WARM_FALSE if isinstance(fields.get(k), dict)})
+    return {k: ({**v, "conf": 0.0, "held": v.get("conf")} if k in why else v) for k, v in fields.items()}, why
 
 
 def report(reg, con) -> str:

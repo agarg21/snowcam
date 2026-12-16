@@ -29,7 +29,7 @@ def test_load_keeps_last_week(tmp_path, monkeypatch):
     assert retract.load() == {}
 
 
-def test_replay_warm_and_merge():
+def test_replay_unlikely_and_merge():
     import sqlite3
     from datetime import timedelta
     from snowcam import weather
@@ -43,7 +43,7 @@ def test_replay_warm_and_merge():
         for k in (-1, 0, 1):
             con.execute("insert into weather_hours values (?,?,0,0,0,?,'')",
                         (rid, (at.replace(minute=0, second=0) + timedelta(hours=k)).isoformat(), temp))
-    got = retract.replay_warm(con, "2026-12-10")
+    got = retract.replay_unlikely(con, "2026-12-10")
     assert got == {"warm": {"2026-12-14T17:20:05+00:00": ["falling_snow", "snowmaking"]}}
     old = {"warm": {"2026-12-14T17:20:05+00:00": ["snow_cover"]}, "vail": {"2026-12-02T15:20:52+00:00": ["snow_cover"]}}
     m = retract.merge(old, got)

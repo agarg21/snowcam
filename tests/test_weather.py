@@ -132,22 +132,22 @@ def _temps(con, at, temps):
         con.execute("insert or replace into weather_hours values ('alta',?,0,0,0,?,'')", ((h0 + timedelta(hours=k)).isoformat(), t))
 
 
-def test_hold_warm_holds_only_guns_on_and_snowing():
+def test_hold_unlikely_warm_holds_only_guns_on_and_snowing():
     import sqlite3
     con = sqlite3.connect(":memory:")
     at = datetime(2026, 12, 14, 17, 18, tzinfo=timezone.utc)
     f = {"snowmaking": {"value": "on", "conf": 0.87}, "precip_now": {"value": "snow", "conf": 0.9},
          "snow_cover": {"value": "thin", "conf": 0.9}}
-    assert weather.hold_warm(con, "alta", at.isoformat(), f) == f  # no forecast: nothing is held
+    assert weather.hold_unlikely(con, "alta", at.isoformat(), f) == (f, {})  # no forecast: nothing is held
     _temps(con, at, (9, 11, 11))
-    got = weather.hold_warm(con, "alta", at.isoformat(), f)
+    got, why = weather.hold_unlikely(con, "alta", at.isoformat(), f)
     assert got["snowmaking"] == {"value": "on", "conf": 0.0, "held": 0.87} and got["precip_now"]["conf"] == 0.0
     assert got["snow_cover"] == f["snow_cover"] and f["snowmaking"]["conf"] == 0.87
     off = {"snowmaking": {"value": "off", "conf": 0.9}, "precip_now": {"value": "rain_or_mix", "conf": 0.9}}
-    assert weather.hold_warm(con, "alta", at.isoformat(), off) == off
+    assert weather.hold_unlikely(con, "alta", at.isoformat(), off) == (off, {})
     for temps in ((4, 6, 8), (6, 5, 6), (6, 6, None)):  # an hour at 5 C or under, or unknown: the read stands
         _temps(con, at, temps)
-        assert weather.hold_warm(con, "alta", at.isoformat(), f) == f
+        assert weather.hold_unlikely(con, "alta", at.isoformat(), f) == (f, {})
 
 
 def test_held_read_is_not_published_or_scored():
@@ -155,3 +155,30 @@ def test_held_read_is_not_published_or_scored():
     held = {"snowmaking": {"value": "on", "conf": 0.0, "held": 0.87}}
     assert fusion.fuse("Alta", [("trail", held)], []).fused["snowmaking"] is None
     assert "snowmaking" not in verify.compare(held, {"snowmaking": {"value": "off", "conf": 0.9}})
+
+
+def test_hold_unlikely_dry_holds_only_snowing():
+    import sqlite3
+    con = sqlite3.connect(":memory:")
+    at = datetime(2026, 12, 14, 17, 18, tzinfo=timezone.utc)
+    f = {"snowmaking": {"value": "on", "conf": 0.87}, "precip_now": {"value": "snow", "conf": 0.9}}
+
+    def pops(vals):
+        weather.ensure(con)
+        con.execute("delete from weather_hours")
+        for k, p in zip(range(-2, 3), vals):
+            con.execute("insert into weather_hours values ('alta',?,0,0,?,-5,'')",
+                        ((at.replace(minute=0) + timedelta(hours=k)).isoformat(), p))
+
+    pops((0, 5, 10, 10, 2))
+    got, why = weather.hold_unlikely(con, "alta", at.isoformat(), f)
+    assert got["precip_now"] == {"value": "snow", "conf": 0.0, "held": 0.9} and got["snowmaking"] == f["snowmaking"]
+    assert list(why) == ["precip_now"]
+    for vals in ((0, 0, 0, 0, 11), (0, 0, None, 0, 0), (0, 0, 0, 0)):  # some chance, or not all known: the read stands
+        pops(vals)
+        assert weather.hold_unlikely(con, "alta", at.isoformat(), f) == (f, {})
+
+
+def test_known_slate_is_held_as_offline():
+    from snowcam import store
+    assert "9f1f5f6065a58458" in store.offline_hashes() and all(len(h) == 16 for h in store.offline_hashes())

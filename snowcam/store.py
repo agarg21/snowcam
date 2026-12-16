@@ -187,8 +187,12 @@ def reference_path(cam_id: str) -> Path:
 
 
 def offline_hashes() -> list[str]:
-    p = DATA / "offline_hashes.txt"
-    return [l.strip() for l in p.read_text().splitlines() if l.strip()] if p.exists() else []
+    """Perceptual hashes of known "cam is down" slates: the tracked list, plus any kept with the data."""
+    out = []
+    for p in (Path(__file__).with_name("offline_hashes.txt"), DATA / "offline_hashes.txt"):
+        if p.exists():
+            out += [h for l in p.read_text().splitlines() if (h := l.split("#")[0].strip())]
+    return out
 
 
 def flush_calls(con) -> int:

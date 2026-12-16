@@ -236,12 +236,11 @@ def _local_frames(rows) -> tuple[list, int]:
 _SOLO_STATE: dict = {}
 
 
-def _hold_warm(con, cam, ts: str, fields: dict) -> dict:
+def _hold_unlikely(con, cam, ts: str, fields: dict) -> dict:
     from . import weather
-    out = weather.hold_warm(con, cam.resort_id, ts, fields)
-    for k, v in out.items():
-        if v is not fields[k]:
-            print(f"{cam.id:22s} held: {k}={v['value']}({v['held']}), forecast above {weather.TOO_WARM_C:g} C")
+    out, why = weather.hold_unlikely(con, cam.resort_id, ts, fields)
+    for k, w in why.items():
+        print(f"{cam.id:22s} held: {k}={out[k]['value']}({out[k]['held']}), {w}")
     return out
 
 
@@ -293,7 +292,7 @@ def _student_reads(con, cam, row) -> bool:
         return False
     if not calm:
         _SOLO_STATE["dry"] = _SOLO_STATE.get("dry", 0) + 1
-    out = _hold_warm(con, cam, row["ts"], out)
+    out = _hold_unlikely(con, cam, row["ts"], out)
     rid = store.insert_reading(con, row["id"], cam.id, row["ts"], f"student-{s.version}", f"student-{s.version}",
                                out, note, {})
     student.log_pred(con, s, rid, row["id"], cam.id, row["ts"], fields, sure, embs)
@@ -329,7 +328,7 @@ def _student_fallback(con, cam, row, why: str) -> bool:
     out = student.fallback_fields(fields, sure)
     if out is None:
         return False
-    out = _hold_warm(con, cam, row["ts"], out)
+    out = _hold_unlikely(con, cam, row["ts"], out)
     rid = store.insert_reading(con, row["id"], cam.id, row["ts"], f"student-{s.version}", f"student-{s.version}",
                                out, f"student read (API off: {why[:80]})", {})
     student.log_pred(con, s, rid, row["id"], cam.id, row["ts"], fields, sure, embs)
@@ -472,7 +471,7 @@ def read_pending(reg, con, dry_run: bool, samples: int, since_hours: float, limi
         if lag is not None and lag > 20:  # frame clock disagrees with fetch time: feed is stale
             fields = {k: ({**v, "conf": 0.0} if isinstance(v, dict) else v) for k, v in fields.items()}
             fields["stale_clock_lag_min"] = {"value": lag, "conf": 1.0}
-        fields = _hold_warm(con, cam, row["ts"], fields)
+        fields = _hold_unlikely(con, cam, row["ts"], fields)
         rid = store.insert_reading(con, row["id"], cam.id, row["ts"], r1.model, reader.PROMPT_VERSION, fields, r1.evidence, r1.raw)
         if cam.role == "stake":
             try:  # clean-board gate in shadow mode: log it beside the Sonnet read
@@ -929,7 +928,7 @@ def main(argv=None) -> None:
     mg.add_argument("parts", nargs="+")
     rt = sub.add_parser("retractions", help="replay pre-fix fusions; list tie-picked values in snowcam/retractions.json (DR4)")
     rt.add_argument("--since", default="2026-11-27T00:00:00+00:00")
-    rt.add_argument("--warm-since", help="instead: add passes since then that stored guns on / snowing when it was too warm (12-16)")
+    rt.add_argument("--unlikely-since", help="instead: add passes since then that stored guns on / snowing the forecast rules out (12-16)")
     sub.add_parser("savings", help="model calls skipped per day")
     sub.add_parser("stake-gate", help="clean-board gate (shadow) against Sonnet stake reads")
     st = sub.add_parser("student-shadow", help="run the student reader beside this pass's reads (shadow)")
@@ -965,10 +964,11 @@ def main(argv=None) -> None:
         return
     if a.cmd == "retractions":
         from . import retract
-        if a.warm_since:
-            res = retract.replay_warm(con, a.warm_since)
+        if a.unlikely_since:
+            res = retract.replay_unlikely(con, a.unlikely_since)
             data = json.loads(retract.PATH.read_text())
-            data.update(warm="guns on / snowing stored with the forecast above 5 C (held at the read since 12-16)",
+            data.update(warm="guns on / snowing stored with the forecast above 5 C, or snowing with a chance of precipitation "
+                             "of at most 10% (held at the read since 12-16)",
                         retracted=retract.merge(data["retracted"], res))
             retract.PATH.write_text(json.dumps(data, indent=1) + "\n")
             print(f"{sum(len(v) for v in res.values())} reads at {len(res)} resorts added -> {retract.PATH}")
