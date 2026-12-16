@@ -1,5 +1,10 @@
 # Snowcam queue (top to bottom; the health issue and data requests come first)
 
+## S9 Feed without an expiring token (12-16)
+12-16 13Z (daa3af2): the feed also goes to this repo's `feed` branch (built-in token, history kept; first commit a994a10). Asked the pages side to read whichever
+address is newer (family-tripwise data request SC1). Next: when its cam-read.js reads the second address, confirm a live resort page shows a read; then a dead
+FEED_TOKEN should warn instead of turning the pass red. Until then keep it red: the pages depend on it.
+
 ## S0 Recurring spend under $100/month (owner 11-29)
 11-30 13Z: 7-day window math: if days stay at $3.35, the average passes $3.00 on 12-02 (not 12-04) as 11-23/24 drop out.
 11-30: 11-29 was $7.07 ($3.35 recurring); 7-day recurring avg $2.32 but crosses $3.00 by ~12-04 if days
@@ -167,6 +172,8 @@ off on 11-24+, 15% off in the 11-27 storm week. Replay through record(): line + 
 after 2-3 days; a per-cam isotonic value reader only on the 7 cams that track.
 
 ## S1 Unpublished resorts (health #1)
+12-16 13Z: first daylight pass with the new holds (49805668706): 76 student reads, 8 "snowing" stored, all at 0.91+, no "held:" line yet (East only). Re-check
+after 17Z. Ski Cooper's 3 streams still 404 at 13:18Z (before sunrise there): look at its cam page if still 404 after 15Z.
 12-16 09Z (0b91f1f) item (b), threshold part done: student "snowing" needs 0.90 (other values keep 0.70). Blind eyeball of 288 API-off frames (v5 P(snow) >= 0.5,
 NWS chance of precipitation > 10%), clear calls right/wrong at 0.70 37/32 (12-04..12-10) and 38/19 (12-11..12-15); at 0.90 34/19 and 31/6 (about 45% of frames can't be told
 from a still). Eye check first: 43 of 45 clear calls agree with Sonnet. Head retrained on the labels + forecast-dry negatives (11-27..12-10): AUC 0.83-0.88 vs v5
