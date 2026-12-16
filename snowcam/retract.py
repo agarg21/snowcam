@@ -105,6 +105,30 @@ def replay_unlikely(con, since: str) -> dict:
     return out
 
 
+def replay_lean(reg, con, since: str, window_min: int = 45) -> dict:
+    """Same form as replay(): passes that stored "not snowing" while a student-read cam of that pass leaned "snowing"
+    (not sure at today's cut-off) in a wet hour (weather.snow_lean, left blank since 12-16)."""
+    from . import student, weather
+    floor = student.CLASS_FLOOR[("precip_now", "snow")]
+    out: dict[str, dict[str, list]] = {}
+    preds: dict[str, list] = {}
+    for p in con.execute("select p.cam, p.ts, p.fields from student_preds p join readings d on d.id=p.reading_id "
+                         "where d.model like 'student-%' and p.ts>=? order by p.ts",
+                         ((datetime.fromisoformat(since).replace(tzinfo=timezone.utc) - timedelta(minutes=window_min)).isoformat(),)):
+        preds.setdefault(p["cam"], []).append((p["ts"], json.loads(p["fields"]).get("precip_now")))
+    for r in con.execute("select resort, ts, fused from resort_state where ts>=? order by ts", (since,)).fetchall():
+        if r["resort"] not in reg.resorts or json.loads(r["fused"] or "{}").get("precip_now") != "none":
+            continue
+        at = datetime.fromisoformat(r["ts"]).astimezone(timezone.utc)
+        for cam in [c for c in reg.by_resort(r["resort"]) if c.usable]:
+            lo, hi = (at - timedelta(minutes=window_min)).isoformat(), at.isoformat()
+            ts, v = next(((t, x) for t, x in reversed(preds.get(cam.id, [])) if lo <= t <= hi), (None, None))
+            if v and weather.snow_lean(con, r["resort"], ts, v, (v.get("conf") or 0) >= floor):
+                out.setdefault(r["resort"], {})[at.isoformat(timespec="seconds")] = [PUBLIC_NAME["precip_now"]]
+                break
+    return out
+
+
 def merge(a: dict, b: dict) -> dict:
     out = {rid: dict(reads) for rid, reads in a.items()}
     for rid, reads in b.items():

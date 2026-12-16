@@ -227,6 +227,26 @@ def too_dry(con, resort_id: str, at: datetime) -> bool:
     return len(rows) == 2 * DRY_SPAN_H + 1 and all(r[0] is not None and r[0] <= DRY_POP for r in rows)
 
 
+# 12-16, blind eyeball of frames where student v5 leans "snowing" but is not sure (P 0.5-0.9), by the NWS chance of
+# precipitation in that hour, clear calls snow / none: above 60% 13 / 17, 31-60% 4 / 28, at most 30% 0 / 24. Above this
+# line the lean is kept as a doubt, so other cams' "none" can't make the resort say "not snowing".
+WET_POP = 60.0
+
+
+def snow_lean(con, resort_id: str, ts: str, pred: dict | None, sure: bool) -> dict | None:
+    """The unsure "snowing" to store beside a student read (conf 0, so never published or scored; `lean` keeps the
+    probability), or None when it is sure, not a lean to snow, too warm, or the forecast makes it unlikely or is unknown."""
+    if sure or not pred or pred.get("value") != "snow" or (pred.get("conf") or 0) < 0.5:
+        return None
+    at = datetime.fromisoformat(ts)
+    ensure(con)
+    h0 = at.astimezone(timezone.utc).replace(minute=0, second=0, microsecond=0).isoformat()
+    r = con.execute("select pop from weather_hours where resort=? and hour=?", (resort_id, h0)).fetchone()
+    if not r or r[0] is None or r[0] <= WET_POP or too_warm(con, resort_id, at):
+        return None
+    return {"value": "snow", "conf": 0.0, "lean": pred["conf"]}
+
+
 def unlikely(con, resort_id: str, at: datetime, values: dict) -> dict[str, str]:
     """Which of `values` (field -> value) the forecast rules out, with the reason: "guns on" / "snowing" when too
     warm, "snowing" when too dry."""

@@ -329,6 +329,11 @@ def _student_fallback(con, cam, row, why: str) -> bool:
     if out is None:
         return False
     out = _hold_unlikely(con, cam, row["ts"], out)
+    from . import weather
+    lean = weather.snow_lean(con, cam.resort_id, row["ts"], fields.get("precip_now"), bool(sure.get("precip_now")))
+    if lean:
+        out["precip_now"] = lean
+        print(f"{cam.id:22s} snow lean: {lean['lean']}, chance of precipitation above {weather.WET_POP:g}%")
     rid = store.insert_reading(con, row["id"], cam.id, row["ts"], f"student-{s.version}", f"student-{s.version}",
                                out, f"student read (API off: {why[:80]})", {})
     student.log_pred(con, s, rid, row["id"], cam.id, row["ts"], fields, sure, embs)
@@ -965,10 +970,11 @@ def main(argv=None) -> None:
     if a.cmd == "retractions":
         from . import retract
         if a.unlikely_since:
-            res = retract.replay_unlikely(con, a.unlikely_since)
+            res = retract.merge(retract.replay_unlikely(con, a.unlikely_since), retract.replay_lean(reg, con, a.unlikely_since))
             data = json.loads(retract.PATH.read_text())
             data.update(warm="guns on / snowing stored with the forecast above 5 C, or snowing with a chance of precipitation "
-                             "of at most 10% (held at the read since 12-16)",
+                             "of at most 10% (held at the read since 12-16); not snowing while a cam leaned snowing in a wet "
+                             "hour (blank since 12-16)",
                         retracted=retract.merge(data["retracted"], res))
             retract.PATH.write_text(json.dumps(data, indent=1) + "\n")
             print(f"{sum(len(v) for v in res.values())} reads at {len(res)} resorts added -> {retract.PATH}")

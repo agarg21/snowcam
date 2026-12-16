@@ -85,6 +85,11 @@ def fuse(resort_name: str, readings: list[tuple[str, dict]], no_read_reasons: li
         "lift_line": best("lift_line", ["base"]),
         "precip_now": best("precip_now", ["summit", "trail", "base", "stake"]),
     }
+    # An unsure "snowing" in a wet hour (weather.snow_lean): not enough to say snowing, too much to say "not snowing".
+    if fused["precip_now"] == "none" and any((f.get("precip_now") or {}).get("lean") for fs in by_role.values() for f in fs
+                                             if isinstance(f.get("precip_now"), dict)):
+        fused["precip_now"] = None
+        conf.pop("precip_now", None)
     stake = [f.get("stake_inches", {}).get("value") for f in by_role.get("stake", [])
              if isinstance(f.get("stake_inches"), dict) and f["stake_inches"].get("conf", 0) >= MIN_CONF]
     fused["stake_inches"] = next((s for s in stake if s is not None), None)

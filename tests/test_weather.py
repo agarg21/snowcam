@@ -182,3 +182,33 @@ def test_hold_unlikely_dry_holds_only_snowing():
 def test_known_slate_is_held_as_offline():
     from snowcam import store
     assert "9f1f5f6065a58458" in store.offline_hashes() and all(len(h) == 16 for h in store.offline_hashes())
+
+
+def test_snow_lean_in_a_wet_hour_blanks_not_snowing():
+    import sqlite3
+    from snowcam import fusion, verify
+    con = sqlite3.connect(":memory:")
+    weather.ensure(con)
+    at = datetime(2026, 12, 16, 16, 18, tzinfo=timezone.utc)
+
+    def wx(pop, temp):
+        con.execute("delete from weather_hours")
+        for k in (-1, 0, 1):
+            con.execute("insert into weather_hours values ('stratton',?,0,0,?,?,'')",
+                        ((at.replace(minute=0) + timedelta(hours=k)).isoformat(), pop, temp))
+    lean = lambda v, c, sure=False: weather.snow_lean(con, "stratton", at.isoformat(), {"value": v, "conf": c}, sure)
+    assert lean("snow", 0.89) is None                       # no forecast: nothing to lean on
+    wx(97, 2)
+    got = lean("snow", 0.89)
+    assert got == {"value": "snow", "conf": 0.0, "lean": 0.89}
+    assert lean("snow", 0.95, True) is None and lean("none", 0.6) is None and lean("snow", 0.45) is None
+    for pop, temp in ((60, 2), (None, 2), (97, 6)):
+        wx(pop, temp)
+        assert lean("snow", 0.89) is None
+    no, yes = ({"precip_now": {"value": v, "conf": 0.95}} for v in ("none", "snow"))
+    fuse = lambda *f: fusion.fuse("Stratton", [("trail", x) for x in f], [])
+    st = fuse(no, no, {"precip_now": got})
+    assert st.fused["precip_now"] is None and "not snowing" not in st.line and "precip_now" not in st.fused["conf"]
+    assert fuse(no, no).fused["precip_now"] == "none"
+    assert fuse(yes, {"precip_now": got}).fused["precip_now"] == "snow"
+    assert "precip_now" not in verify.compare({"precip_now": got}, no)
