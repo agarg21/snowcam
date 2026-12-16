@@ -180,24 +180,30 @@ jobs:
           git commit -qm "data $(date -u +%FT%TZ)"
           git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" data:data
 
+      - name: Build the text feed
+        id: feed
+        if: always() && steps.restore.outcome == 'success'
+        run: |
+          python -m snowcam.cli export-feed --out "$RUNNER_TEMP/conditions.json"
+          python -c "import json,sys; d=json.load(open(sys.argv[1])); r=d['resorts']; print('feed', d['generated_at'], len(r), 'resorts,', sum(v.get('lat') is not None and bool(v.get('state')) for v in r.values()), 'with state+lat/lon,', sum(bool(v['publish']) for v in r.values()), 'published,', sum(len(x) for x in d.get('retracted', {}).values()), 'retracted reads')" "$RUNNER_TEMP/conditions.json"
+
+      # 12-16: the same public file on this repo's `feed` branch, written with the workflow's own token, which
+      # never expires. FEED_TOKEN's expiry on 12-15 took every resort page's cam read down.
+      - name: Publish the feed copy in this repo
+        if: always() && steps.feed.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/publish-feed.sh "$RUNNER_TEMP/conditions.json" "${{ github.repository }}" feed
+
       # Text-only feed for the Family Tripwise resort pages (owner D47/D48). Needs the FEED_TOKEN
       # secret: a fine-grained token with Contents read/write on agarg21/snowcam-feed only.
       - name: Publish the text feed
-        if: always()
+        if: always() && steps.feed.outcome == 'success'
         env:
-          FEED_TOKEN: ${{ secrets.FEED_TOKEN }}
+          GH_TOKEN: ${{ secrets.FEED_TOKEN }}
         run: |
-          if [ -z "$FEED_TOKEN" ]; then echo "FEED_TOKEN not set; feed not published"; exit 0; fi
-          python -m snowcam.cli export-feed --out "$RUNNER_TEMP/conditions.json"
-          python -c "import json,sys; d=json.load(open(sys.argv[1])); r=d['resorts']; print('feed', d['generated_at'], len(r), 'resorts,', sum(v.get('lat') is not None and bool(v.get('state')) for v in r.values()), 'with state+lat/lon,', sum(bool(v['publish']) for v in r.values()), 'published,', sum(len(x) for x in d.get('retracted', {}).values()), 'retracted reads')" "$RUNNER_TEMP/conditions.json"
-          d=$(mktemp -d)
-          git clone -q --depth 1 "https://x-access-token:${FEED_TOKEN}@github.com/agarg21/snowcam-feed.git" "$d"
-          cp "$RUNNER_TEMP/conditions.json" "$d/conditions.json"
-          cd "$d"
-          git config user.name "snowcam-bot"
-          git config user.email "snowcam-bot@users.noreply.github.com"
-          git add conditions.json
-          git diff --cached --quiet || { git commit -qm "conditions $(date -u +%FT%TZ)"; git push -q origin HEAD; }
+          if [ -z "$GH_TOKEN" ]; then echo "FEED_TOKEN not set; feed not published"; exit 0; fi
+          bash .github/scripts/publish-feed.sh "$RUNNER_TEMP/conditions.json" agarg21/snowcam-feed main
 
       # 12-15: whether the owner renewed the token couldn't be seen until it failed. Logs the date only.
       - name: When do the feed and lab tokens expire
