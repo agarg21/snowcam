@@ -172,6 +172,11 @@ off on 11-24+, 15% off in the 11-27 storm week. Replay through record(): line + 
 after 2-3 days; a per-cam isotonic value reader only on the 7 cams that track.
 
 ## S1 Unpublished resorts (health #1)
+12-16 21Z item (b) CLOSED. 240 more wet-hour frames (NWS chance above 60%) labelled blind (snowcam-lab labels/precip-eye-2026-12-16c.json, c76d3b8): 37 snow, 104 none, 99 can't tell.
+By v5 P(snow), clear calls snow/none: <0.1 0/24, 0.1-0.5 8/53, 0.5-0.9 12/25, 0.9+ 17/2 (12-15/16 alone 8/2). The 0.90 cut-off holds; a lean of 0.5-0.9 stays blank, as shipped.
+v6 refit (eye labels to 12-14, test 114 labels of 12-15/16, 37 snow): AUC 0.92 at best vs v5 0.90; at 0.90 it finds 9-17 real ones vs v5's 18: not shipped. More eye labels
+moved it little twice: don't retry the linear head. A real gain needs flakes the 640 px stills lose (two frames seconds apart, or full-size crops): only worth it if a request asks.
+Also donner-ski-ranch mkJEeiPqZfY (unpublished) still one image since 12-15 19:18Z: yt-scan 12-17 daylight if still frozen.
 12-16 17Z (ce52a2d) item (b): side effect of the 0.90 cut-off fixed. A dropped "snowing" lean let other cams' "none" win (Stratton 16Z: "not snowing", flakes in 3 of 5 cams).
 Unsure leans (P 0.5-0.9), clear eye calls snow/none by NWS chance of precipitation: >60% 13/17, 31-60% 4/28, <=30% 0/24. Above 60% the lean is stored (conf 0, `lean`) and
 fusion gives no value instead of "none". Replay: 53 resort passes since 12-04. Live in collect 49859292684: 6 leans, 4 published resorts blank instead of "not snowing".
