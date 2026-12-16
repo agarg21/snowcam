@@ -1261,3 +1261,23 @@ def test_snow_smoothed_view_is_read_but_fog_still_held():
     near = Image.fromarray(near).convert("RGB")
     assert vis(near, {"edges": gates.metrics(near)["edges"] / 0.28}).status == "fail"
     assert vis(snowy, {"edges": e / 0.18}).status == "fail"                             # far below: still held
+
+
+def test_student_snowing_needs_more_confidence_than_other_values():
+    """v5 calls fog "snowing" at 0.7-0.9; only that class has the higher floor, and the value is never flipped (12-16)."""
+    import numpy as np
+    from snowcam import student
+    s = student.Student.__new__(student.Student)  # no image models needed to score features
+    s.means = [({}, np.zeros(1))]
+    classes = ["none", "snow", "wet"]
+
+    def read(value, p):
+        z = np.full(3, np.log((1 - p) / 2)); z[classes.index(value)] = np.log(p)
+        s.heads = {f: (0, np.zeros((3, 2)), z, classes, 0.70) for f in ("precip_now", "other")}
+        return s.predict("cam", [np.zeros(1)])
+
+    for p, ok in ((0.65, False), (0.80, False), (0.92, True)):
+        out, sure = read("snow", p)
+        assert out["precip_now"]["value"] == "snow" and sure["precip_now"] is ok
+        assert sure["other"] is (p >= 0.70)          # other fields keep their own threshold
+    assert read("none", 0.75)[1]["precip_now"] is True

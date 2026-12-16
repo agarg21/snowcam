@@ -47,6 +47,12 @@ def load_backbone(spec: str):
     model.eval()
     return encode, prep
 
+# A class that needs more than its field's threshold before it counts as sure (12-16). v5 calls fog, low cloud and crisp
+# grey views "snowing". Blind eyeball, API-off days, NWS chance of precipitation above 10%, clear calls only (right / wrong):
+# at 0.70, 37 / 32 on 12-04..12-10 and 38 / 19 on 12-11..12-15; at 0.90, 34 / 19 and 31 / 6. The same eye agreed with the
+# Sonnet checks on 43 of 45 clear calls. Below it the field stays unsure (no value), never flipped to "none".
+CLASS_FLOOR = {("precip_now", "snow"): 0.90}
+
 SCHEMA = """
 create table if not exists student_preds (
   id integer primary key, reading_id integer unique, frame_id integer, cam text not null, ts text not null,
@@ -108,7 +114,7 @@ class Student:
                 p = p / p.sum()
             i = int(p.argmax())
             out[f] = {"value": classes[i], "conf": round(float(p[i]), 3)}
-            sure[f] = bool(p[i] >= thr)
+            sure[f] = bool(p[i] >= max(thr, CLASS_FLOOR.get((f, classes[i]), 0)))
         return out, sure
 
 
