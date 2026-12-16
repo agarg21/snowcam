@@ -92,6 +92,29 @@ def replay(reg, con, since: str, until: str = FIX_AT) -> dict:
     return {k: {t: sorted(f) for t, f in sorted(v.items())} for k, v in sorted(out.items())}
 
 
+def replay_warm(con, since: str) -> dict:
+    """Same form as replay(): passes that stored "guns on" or "snowing" with the forecast above weather.TOO_WARM_C
+    (held at the read since 12-16). Every cam of a resort shares that forecast, so no vote for the value stands."""
+    from . import weather
+    out: dict[str, dict[str, list]] = {}
+    for r in con.execute("select resort, ts, fused from resort_state where ts>=? order by ts", (since,)).fetchall():
+        fused = json.loads(r["fused"] or "{}")
+        bad = [k for k, v in weather.WARM_FALSE.items() if fused.get(k) == v]
+        at = datetime.fromisoformat(r["ts"]).astimezone(timezone.utc)
+        if bad and weather.too_warm(con, r["resort"], at):
+            out.setdefault(r["resort"], {})[at.isoformat(timespec="seconds")] = sorted(PUBLIC_NAME.get(k, k) for k in bad)
+    return out
+
+
+def merge(a: dict, b: dict) -> dict:
+    out = {rid: dict(reads) for rid, reads in a.items()}
+    for rid, reads in b.items():
+        for t, f in reads.items():
+            mine = out.setdefault(rid, {})
+            mine[t] = sorted(set(mine.get(t, [])) | set(f))
+    return {k: dict(sorted(v.items())) for k, v in sorted(out.items())}
+
+
 def load(now: datetime | None = None, days: int = 7) -> dict:
     """Retractions with a read_at in the last `days` days (the pages show 5)."""
     try:

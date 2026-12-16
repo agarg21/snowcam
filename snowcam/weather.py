@@ -190,6 +190,34 @@ def snow_near(con, resort_id: str, now: datetime | None = None) -> bool | None:
     return any((r[0] or 0) > 0 for r in rows)
 
 
+TOO_WARM_C = 5.0
+# What the first readers may not claim when it is this warm at the resort's map point (12-16). Eyeballed, NWS hours
+# above 5 C: student "guns on" 12-04..12-15, 0 of 16 right (drops on the lens, fog, hotel steam, low sun); Haiku "guns
+# on" 11-29 + 12-01, about 3 of 43 right (Keystone's upper mountain x2, Beech at dawn), and Sonnet agreed with
+# several wrong ones (Winterplace: mown grass at 10 C). Student "snowing" there (41 reads) is fog or
+# rain, some over bare grass; only one (Snoqualmie 12-10) could be snow. At 3-5 C real cases
+# exist (Winterplace guns, Keystone and Telluride snow on cams above the map point), so the line is not lower.
+WARM_FALSE = {"snowmaking": "on", "precip_now": "snow"}
+
+
+def too_warm(con, resort_id: str, at: datetime) -> bool:
+    """True when the stored forecast is above TOO_WARM_C in the hour before, of and after `at` (all three known)."""
+    ensure(con)
+    h0 = at.astimezone(timezone.utc).replace(minute=0, second=0, microsecond=0)
+    rows = con.execute("select temp_c from weather_hours where resort=? and hour>=? and hour<=?",
+                       (resort_id, (h0 - timedelta(hours=1)).isoformat(), (h0 + timedelta(hours=1)).isoformat())).fetchall()
+    return len(rows) == 3 and all(r[0] is not None and r[0] > TOO_WARM_C for r in rows)
+
+
+def hold_warm(con, resort_id: str, ts: str, fields: dict) -> dict:
+    """A read's fields with "guns on" / "snowing" held as unsure (conf 0, `held` keeps the old one) when it is too
+    warm for either. Held, never flipped: a held value is neither published nor scored, like a stale-clock read."""
+    hit = [k for k, v in WARM_FALSE.items() if isinstance(fields.get(k), dict) and fields[k].get("value") == v]
+    if not hit or not too_warm(con, resort_id, datetime.fromisoformat(ts)):
+        return fields
+    return {k: ({**v, "conf": 0.0, "held": v.get("conf")} if k in hit else v) for k, v in fields.items()}
+
+
 def report(reg, con) -> str:
     """Snowy resorts now, and cams whose fresh-snow reads disagree with the forecast (last 24 h)."""
     ensure(con)

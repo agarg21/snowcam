@@ -123,3 +123,35 @@ def test_snow_near_needs_known_hours(tmp_path):
     assert weather.snow_near(con, "alta", now - timedelta(hours=9)) is True   # within 2 h after the snow hour
     assert weather.snow_near(con, "alta", now + timedelta(hours=22)) is None  # forecast runs out: unknown
     assert weather.snow_near(con, "nowhere", now) is None
+
+
+def _temps(con, at, temps):
+    weather.ensure(con)
+    h0 = at.replace(minute=0, second=0, microsecond=0)
+    for k, t in zip((-1, 0, 1), temps):
+        con.execute("insert or replace into weather_hours values ('alta',?,0,0,0,?,'')", ((h0 + timedelta(hours=k)).isoformat(), t))
+
+
+def test_hold_warm_holds_only_guns_on_and_snowing():
+    import sqlite3
+    con = sqlite3.connect(":memory:")
+    at = datetime(2026, 12, 14, 17, 18, tzinfo=timezone.utc)
+    f = {"snowmaking": {"value": "on", "conf": 0.87}, "precip_now": {"value": "snow", "conf": 0.9},
+         "snow_cover": {"value": "thin", "conf": 0.9}}
+    assert weather.hold_warm(con, "alta", at.isoformat(), f) == f  # no forecast: nothing is held
+    _temps(con, at, (9, 11, 11))
+    got = weather.hold_warm(con, "alta", at.isoformat(), f)
+    assert got["snowmaking"] == {"value": "on", "conf": 0.0, "held": 0.87} and got["precip_now"]["conf"] == 0.0
+    assert got["snow_cover"] == f["snow_cover"] and f["snowmaking"]["conf"] == 0.87
+    off = {"snowmaking": {"value": "off", "conf": 0.9}, "precip_now": {"value": "rain_or_mix", "conf": 0.9}}
+    assert weather.hold_warm(con, "alta", at.isoformat(), off) == off
+    for temps in ((4, 6, 8), (6, 5, 6), (6, 6, None)):  # an hour at 5 C or under, or unknown: the read stands
+        _temps(con, at, temps)
+        assert weather.hold_warm(con, "alta", at.isoformat(), f) == f
+
+
+def test_held_read_is_not_published_or_scored():
+    from snowcam import fusion, verify
+    held = {"snowmaking": {"value": "on", "conf": 0.0, "held": 0.87}}
+    assert fusion.fuse("Alta", [("trail", held)], []).fused["snowmaking"] is None
+    assert "snowmaking" not in verify.compare(held, {"snowmaking": {"value": "off", "conf": 0.9}})
