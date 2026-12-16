@@ -167,6 +167,11 @@ off on 11-24+, 15% off in the 11-27 storm week. Replay through record(): line + 
 after 2-3 days; a per-cam isotonic value reader only on the 7 cams that track.
 
 ## S1 Unpublished resorts (health #1)
+12-16 05Z (b7b05db) item (b) below, partly done: "snowing" held when the NWS chance of precipitation is <=10% in all of the 5 hours around the frame.
+Blind sheets, clearly right / wrong / unclear: student <=10% 3/45/8 (24 from unseen days: 1/19/4), 11-20% 4/7/1, 21-30% 2/5/5, >50% 9/6/13; Haiku <=10% 2/10/4.
+NEXT: (a) first daylight pass: confirm "held: precip_now=snow" lines (about 20 a day expected) and no loss on real snow days; (b) 11-50% is still weak: student
+fog negatives for v6 remain the cure (use these frames); (c) donner mkJEeiPqZfY one image since 12-15 19:18Z: check in daylight, yt-scan if still frozen.
+Slates: snowcam/offline_hashes.txt is the list; add a hash when a new "cam down" picture turns up (12-16 scan of runs held day to night: only Sugarbush's was read).
 12-16 01Z (d91f4b0): blind audit of warm reads (no model calls). NWS above 5 C in the hour before, of and after the frame: student "guns on" 0 of 16
 right, "snowing" 0-1 of 41 (12-04..12-15); Haiku "guns on" ~3 of 43 (11-29, 12-01), and Sonnet agreed with several wrong ones (Winterplace grass).
 Now held as unsure for every reader. NEXT: (a) first warm daylight pass: confirm "held:" lines in the collect log; (b) still open: the student reads fog as

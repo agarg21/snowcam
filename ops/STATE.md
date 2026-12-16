@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-16T05:10Z
-updated: 2026-12-16T01:20Z (FEED STILL DOWN since the 13:17Z pass 12-15: FEED_TOKEN expired, not renewed; reads OK; API off since 12-04, billing 400; 7-day recurring $0.00)
+run: none
+updated: 2026-12-16T05:20Z (FEED STILL DOWN since the 13:17Z pass 12-15: FEED_TOKEN expired, not renewed; reads OK; API off since 12-04, billing 400; 7-day recurring $0.00)
 
 ## Now
 - 113 resorts monitored (+7 S6 resorts 12-06, unpublished); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -26,10 +26,8 @@ updated: 2026-12-16T01:20Z (FEED STILL DOWN since the 13:17Z pass 12-15: FEED_TO
 - 12-08 21Z (caa6844): resets now count only frames gated against the current reference (metrics.json set_at); fresh refs are lost
   again within hours (Taos base 17:19Z -> unmatched 19:18Z, Windham), so old-ref frames could re-reset a cam every pass once the API is back.
 - 12-10 09Z (aaf2dcf): S8 slim-gates: frames >3 days keep slim gates JSON; collect 48512048057 slimmed 97048, db 194->150 MB raw, packed 21.6 MB (was 27.1).
-- 12-10 13Z (1b5ffe7): Powder Mountain's YouTube cam 404 since 12-09 03Z; its cam page now shows Prism stills: 4 view cams added (stake left out), fetch OK
-  at collect 48553550241 (dark). Profiles wait for the API. Breckenridge 'no read' since 12-08 23Z = 12-09 snowstorm (NWS pop 57-68%, all 3 views whiteout); no fix.
-- 12-10 17Z (60d0906): Windham 'view moved' since 12-07 never reset: 2 low-sun glare frames a day 'could not match', share 80-85%. Unmatched frames now
-  leave the share (cap 25% of window); collect 48604112679: windham-base reset 17:28Z (10/12 moved). Replay 11-24..12-10: 19 -> 34 resets. 21Z: confirmed, feed 20:22Z Windham published, 5 fields (thin cover); no further resets 18-20Z (Killington 4893 PASS).
+- 12-10 13Z (1b5ffe7): Powder Mountain YouTube cam 404; 4 Prism stills added, profiles wait for the API.
+- 12-10 17Z (60d0906): unmatched frames leave the moved-view share; Windham reset and published again.
 - 12-11 01Z (f473f88): Grand Targhee (published) yt cam frozen since 12-09 16Z; 3 seejh stills from its cam page added, ConnectTimeout at the first collect only (03Z/05Z fetched). 05Z (9d122ee): API-off student also reads
   hand-added never-read view cams (16, only GT published); confirm GT fields after 16Z (QUEUE S1).
 - 12-13 13Z (b21f620): retired mount-peter-top, powder-mountain-prism108 (one image since 12-10; siblings live). 17Z re-probe 49138676729: GT seejh Last-Modified still 12-09 (yt frozen too): gate-held, re-probe 12-20.
@@ -37,8 +35,10 @@ updated: 2026-12-16T01:20Z (FEED STILL DOWN since the 13:17Z pass 12-15: FEED_TO
 - 12-15 17Z (71c372c): `pans: true` for 8 sweeping cams (Bear Valley x2, Wintergreen x3, Dodge Ridge, Great Divide, Appalachian): moved gate and resets skip them.
   Collect 49600320555: 7 of 8 pass, 6 read (Bear Valley gb2f first read since 12-12); fog/stale still hold. Next: pre-snow references (QUEUE S1).
 - 12-15 21Z (4d7c1c9): clear snowy views scored as fog against pre-snow references are now read (strong edges in 40%+ of the view, ratio 0.22+); collect 49649543520: 2 read (Stevens jupiter, Canaan 6911).
-- 12-16 01Z (d91f4b0, f24f3ac): "guns on" / "snowing" reads are held (conf 0) when the NWS forecast is above 5 C for 3 hours: 57 such reads since 12-04,
-  at most 1 right by eye (rain drops, fog, steam, glare). 9 passes retracted. First warm daylight hold still to be seen in a log (QUEUE S1).
+- 12-16 01Z (d91f4b0, f24f3ac): "guns on" / "snowing" held (conf 0) when NWS is above 5 C for 3 hours; 9 passes retracted.
+- 12-16 05Z (b7b05db): "snowing" also held when NWS chance of precipitation is <=10% for 5 hours (blind audit: student 3 of 56 right, 45 wrong; 240 of
+  1573 such reads since 12-04). 65 more passes retracted. The offline-slate gate had no hash list: now tracked, 1 slate (Sugarbush).
+  Collect 49724725482 ran it at night (feed built, 74 retracted, push refused). First daylight "held:" lines still to be seen (QUEUE S1).
 
 ## Owner
 - FEED_TOKEN EXPIRED 2026-12-15 13:06Z: collect 49548995636 feed push refused; last feed 12:22Z; pages hide cam reads ~18:22Z. Owner notified 09:15Z, 13:23Z, 17:30Z, 21:15Z, 12-16 01:20Z. Once renewed the next pass republishes (check generated_at). LAB_TOKEN: 2027-11-24.
