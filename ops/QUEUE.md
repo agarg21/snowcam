@@ -5,6 +5,9 @@
 address is newer (family-tripwise data request SC1). Next: when its cam-read.js reads the second address, confirm a live resort page shows a read; then a dead
 FEED_TOKEN should warn instead of turning the pass red. Until then keep it red: the pages depend on it.
 
+12-17 01Z: pages side has not read SC1 (its AGENTS.md never tells it to read data-requests.md); owner asked to renew the token or pass SC1 on. Health no longer needs the red/green
+of `collect` to spot real failures (`feed_push` vs `runs_failed`), so a dead FEED_TOKEN can become a warning as soon as the pages read the second address.
+
 ## S0 Recurring spend under $100/month (owner 11-29)
 11-30 13Z: 7-day window math: if days stay at $3.35, the average passes $3.00 on 12-02 (not 12-04) as 11-23/24 drop out.
 11-30: 11-29 was $7.07 ($3.35 recurring); 7-day recurring avg $2.32 but crosses $3.00 by ~12-04 if days
@@ -172,6 +175,10 @@ off on 11-24+, 15% off in the 11-27 storm week. Replay through record(): line + 
 after 2-3 days; a per-cam isotonic value reader only on the 7 cams that track.
 
 ## S1 Unpublished resorts (health #1)
+12-17 01Z Copper (published): terrain-park poster 404 since 12-09 14:18Z; page scan 49948581661 still embeds the same ID, so it is broken resort-side: leave it ($0), it returns
+by itself. Unregistered sixth cam https://img.hdrelay.com/frames/671bcfb507697ecebbaffc13/default/last.jpg: robots allow, new image every ~5 min, 1920x1080. Night sheet
+(scan 49951518103): hut, snowy meadow, forest, peaks; no ski run seen. NEXT in daylight (after 16Z): dispatch lab-scan-wide with dir=cam-inventory-2026-12-17-copper, reuse=yes,
+tag=-day, look at sheets/copper-mountain.jpg in scan-0-day.zip; add it only if a ski run or lift shows (the student reads it at once on a published resort).
 12-16 21Z item (b) CLOSED. 240 more wet-hour frames (NWS chance above 60%) labelled blind (snowcam-lab labels/precip-eye-2026-12-16c.json, c76d3b8): 37 snow, 104 none, 99 can't tell.
 By v5 P(snow), clear calls snow/none: <0.1 0/24, 0.1-0.5 8/53, 0.5-0.9 12/25, 0.9+ 17/2 (12-15/16 alone 8/2). The 0.90 cut-off holds; a lean of 0.5-0.9 stays blank, as shipped.
 v6 refit (eye labels to 12-14, test 114 labels of 12-15/16, 37 snow): AUC 0.92 at best vs v5 0.90; at 0.90 it finds 9-17 real ones vs v5's 18: not shipped. More eye labels
