@@ -357,6 +357,9 @@ def fallback_fields(fields: dict, sure: dict) -> dict | None:
         val = FALLBACK_VALUE.get(f, {}).get(v.get("value"))
         if sure.get(f) and val is not None:
             out[f] = {"value": val, "conf": v["conf"]}
+    # A gun's plume in front of the cam looks like fog (12-17: Boyne "fog" on 4 sunny frames with its guns on): say neither.
+    if (out.get("visibility") or {}).get("value") == "fog" and (out.get("snowmaking") or {}).get("value") == "on":
+        del out["visibility"]
     return out or None
 
 
@@ -410,3 +413,42 @@ def no_run_cams(con) -> set[str]:
 def drop_no_run(cam_id: str, fields: dict, no_run: set[str]) -> dict:
     """A student read's fields without snow cover when the cam shows no ski run."""
     return {k: v for k, v in fields.items() if k != "snow_cover" or cam_id not in no_run}
+
+
+# --- Cams the edge gate holds back for fog (12-17) ----------------------------------------------------------
+# The gate drops a fogged frame before any reader sees it, so only the cams below the cloud voted and the page said
+# "clear" while the upper mountain was in it (Mount Snow 12-15: summit and Somerset fogged, "clear" all day). The student
+# looks at those frames; when it is sure of "poor" the cam is a witness against "clear" (fusion gives no value). It never
+# publishes "fog" from them: a wet or iced lens looks the same. Blind eyeball, one held frame a cam at published resorts,
+# 63 it was sure of: 46 fog or cloud, 8 covered lens, 2 gun mist, 7 borderline, none clear.
+FOG_SCHEMA = """
+create table if not exists fog_held (
+  frame_id integer primary key, cam text not null, ts text not null, conf real
+);
+"""
+
+
+def held_for_fog(gates_json: str | None) -> bool:
+    """The frame is daylight and the visibility gate alone failed it."""
+    g = json.loads(gates_json or "{}") or {}
+    sun = (g.get("metrics") or {}).get("sun_elevation")
+    return sun is not None and sun >= 0 and \
+        [k for k, c in (g.get("checks") or {}).items() if c.get("status") == "fail"] == ["visibility"]
+
+
+def log_fog(con, s: "Student", frame_id: int, cam: str, ts: str, path) -> bool:
+    """Read one gate-held frame; log the cam as fogged when the student is sure. True when logged."""
+    con.executescript(FOG_SCHEMA)
+    fields, sure, _ = s.read_path(cam, path)
+    v = fields.get("visibility") or {}
+    if v.get("value") != "poor" or not sure.get("visibility"):
+        return False
+    con.execute("insert or ignore into fog_held(frame_id, cam, ts, conf) values (?,?,?,?)", (frame_id, cam, ts, v["conf"]))
+    return True
+
+
+def fogged(con, cam_id: str, since: str, upto: str = "9999") -> bool:
+    """The cam's latest frame in the window was held for fog and the student agreed."""
+    con.executescript(FOG_SCHEMA)
+    r = con.execute("select id from frames where cam=? and ts>=? and ts<=? order by ts desc limit 1", (cam_id, since, upto)).fetchone()
+    return bool(r and con.execute("select 1 from fog_held where frame_id=?", (r[0],)).fetchone())

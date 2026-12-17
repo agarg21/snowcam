@@ -37,8 +37,9 @@ def _val(reading: dict, field: str):
     return f["value"]
 
 
-def fuse(resort_name: str, readings: list[tuple[str, dict]], no_read_reasons: list[str]) -> ResortState:
-    """readings: list of (role, fields) for usable recent frames."""
+def fuse(resort_name: str, readings: list[tuple[str, dict]], no_read_reasons: list[str], fogged: int = 0) -> ResortState:
+    """readings: list of (role, fields) for usable recent frames. fogged: summit/trail cams whose frame was held back
+    for fog and the student agreed (student.fogged)."""
     if not readings:
         why = no_read_reasons[0] if no_read_reasons else "no usable cam frames"
         return ResortState("No read", f"{resort_name}: no clear view right now ({why}).", {"reasons": no_read_reasons})
@@ -85,6 +86,11 @@ def fuse(resort_name: str, readings: list[tuple[str, dict]], no_read_reasons: li
         "lift_line": best("lift_line", ["base"]),
         "precip_now": best("precip_now", ["summit", "trail", "base", "stake"]),
     }
+    # "Clear" is for the whole mountain: one upper cam in fog, read or held back, and the page says nothing (12-17).
+    if fused["visibility"] == "clear" and (fogged or any(_val(f, "visibility") in ("fog", "whiteout")
+                                                         for r in ("summit", "trail") for f in by_role.get(r, []))):
+        fused["visibility"] = None
+        conf.pop("visibility", None)
     # An unsure "snowing" in a wet hour (weather.snow_lean): not enough to say snowing, too much to say "not snowing".
     if fused["precip_now"] == "none" and any((f.get("precip_now") or {}).get("lean") for fs in by_role.values() for f in fs
                                              if isinstance(f.get("precip_now"), dict)):

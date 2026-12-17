@@ -152,6 +152,25 @@ def replay_no_run(reg, con, since: str) -> dict:
     return out
 
 
+def replay_clear(reg, con, since: str, window_min: int = 45) -> dict:
+    """Same form as replay(): passes that stored visibility "clear" while a summit or trail cam was in fog, read so or held
+    back by the gate with the student agreeing (fog_held, logged since 12-17). Says nothing on passes it cannot show that for."""
+    from . import student
+    blocks = verify.cam_blocks(con)
+    out: dict[str, dict[str, list]] = {}
+    for r in con.execute("select resort, ts, fused from resort_state where ts>=? order by ts", (since,)).fetchall():
+        if r["resort"] not in reg.resorts or json.loads(r["fused"] or "{}").get("visibility") != "clear":
+            continue
+        at = datetime.fromisoformat(r["ts"]).astimezone(timezone.utc)
+        lo, hi = (at - timedelta(minutes=window_min)).isoformat(), at.isoformat()
+        n = sum(student.fogged(con, c.id, lo, hi) for c in reg.by_resort(r["resort"])
+                if c.usable and c.role in student.SOLO_ROLES and "visibility" not in blocks.get(c.id, set()))
+        votes = [_val(f, "visibility", None) for role, f in _readings(reg, con, r["resort"], at, blocks) if role in VOTED["visibility"][0]]
+        if "clear" in votes and (n or {"fog", "whiteout"} & set(votes)):  # else the replay did not rebuild this pass
+            out.setdefault(r["resort"], {})[at.isoformat(timespec="seconds")] = ["visibility"]
+    return out
+
+
 def merge(a: dict, b: dict) -> dict:
     out = {rid: dict(reads) for rid, reads in a.items()}
     for rid, reads in b.items():

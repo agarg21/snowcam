@@ -506,14 +506,42 @@ def read_pending(reg, con, dry_run: bool, samples: int, since_hours: float, limi
         print(f"{cam.id:22s} " + ", ".join(f"{k}={v.get('value')}({v.get('conf')})" for k, v in fields.items() if isinstance(v, dict)))
 
 
+def fog_held(reg, con, since_hours: float) -> None:
+    """The student looks at this pass's summit and trail frames that the gate held back for fog (student.log_fog)."""
+    from . import student
+    since = (now_utc() - timedelta(hours=since_hours)).isoformat()
+    con.executescript(student.FOG_SCHEMA)
+    todo = []
+    for r in con.execute("select id, cam, ts, path, gates from frames where gate_status='fail' and ts>=? and path is not null "
+                         "and id not in (select frame_id from fog_held)", (since,)).fetchall():
+        try:
+            cam = reg.cam(r["cam"])
+        except KeyError:
+            continue
+        if cam.usable and cam.role in student.SOLO_ROLES and student.held_for_fog(r["gates"]) and Path(r["path"]).exists():
+            todo.append(r)
+    s = student.solo_reader() if todo else None
+    if s is None:
+        return
+    n = 0
+    for r in todo:
+        try:
+            n += student.log_fog(con, s, r["id"], r["cam"], r["ts"], r["path"])
+        except Exception as e:  # a bad frame must not cost the pass
+            print(f"{r['cam']:22s} student error {type(e).__name__}: {str(e)[:120]}")
+    con.commit()
+    print(f"frames held back for fog: {len(todo)} looked at by the student, {n} in fog")
+
+
 def fuse_all(reg, con, window_min: int = 45) -> list[fusion.ResortState]:
+    from . import student
     since = (now_utc() - timedelta(minutes=window_min)).isoformat()
     carry_since = (now_utc() - timedelta(hours=CARRY_MAX_H, minutes=window_min)).isoformat()
     verify.ensure(con)
     blocks = verify.cam_blocks(con)
     out = []
     for rid, r in reg.resorts.items():
-        readings, reasons, awaiting = [], [], 0
+        readings, reasons, awaiting, fogged = [], [], 0, 0
         for cam in [c for c in reg.by_resort(rid) if c.usable]:
             # This pass's frame matched the last read frame, or the weather is calm and the last read
             # is under CALM_EVERY_H old: reuse that read (at most 3 hours old).
@@ -525,6 +553,8 @@ def fuse_all(reg, con, window_min: int = 45) -> list[fusion.ResortState]:
                 continue
             fr = con.execute("select gate_status, gates from frames where cam=? and ts>=? order by ts desc limit 1",
                              (cam.id, since)).fetchone()
+            if cam.role in student.SOLO_ROLES and "visibility" not in blocks.get(cam.id, set()):
+                fogged += student.fogged(con, cam.id, since)
             if fr and fr["gate_status"] in ("pass", "degraded"):
                 awaiting += 1
             elif fr and fr["gates"]:
@@ -533,7 +563,9 @@ def fuse_all(reg, con, window_min: int = 45) -> list[fusion.ResortState]:
                             if c.get("status") == "fail" and c.get("note")]
         if awaiting and not readings:
             reasons.insert(0, f"{awaiting} cam{'s' if awaiting > 1 else ''} clear but not read yet; reader is off")
-        st = fusion.fuse(r["name"], readings, reasons)
+        st = fusion.fuse(r["name"], readings, reasons, fogged)
+        if fogged and readings:
+            print(f"{rid:22s} {fogged} upper cam{'s' if fogged > 1 else ''} in fog (held frames): never \"clear\"")
         con.execute("insert into resort_state(resort, ts, verdict, line, fused) values (?,?,?,?,?)",
                     (rid, now_utc().isoformat(), st.verdict, st.line, json.dumps(st.fused)))
         con.commit()
@@ -984,11 +1016,13 @@ def main(argv=None) -> None:
         if a.unlikely_since:
             res = retract.merge(retract.replay_unlikely(con, a.unlikely_since), retract.replay_lean(reg, con, a.unlikely_since))
             res = retract.merge(res, retract.replay_no_run(reg, con, a.unlikely_since))
+            res = retract.merge(res, retract.replay_clear(reg, con, a.unlikely_since))
             data = json.loads(retract.PATH.read_text())
             data.update(warm="guns on / snowing stored with the forecast above 5 C, or snowing with a chance of precipitation "
                              "of at most 10% (held at the read since 12-16); not snowing while a cam leaned snowing in a wet "
                              "hour (blank since 12-16); new snow / no new snow against the snow forecast (held since 12-17)",
                         no_run="snow cover that leaned on a cam with no ski run in view (not read there since 12-17)",
+                        clear="visibility clear while an upper cam was in fog, read or held back by the gate (blank since 12-17)",
                         retracted=retract.merge(data["retracted"], res))
             retract.PATH.write_text(json.dumps(data, indent=1) + "\n")
             print(f"{sum(len(v) for v in res.values())} reads at {len(res)} resorts added -> {retract.PATH}")
@@ -1011,6 +1045,8 @@ def main(argv=None) -> None:
             time.sleep(a.loop * 60 + random.uniform(-60, 60))
     elif a.cmd == "read":
         read_pending(reg, con, a.dry_run, a.samples, a.since_hours, a.limit)
+        if not a.dry_run:
+            fog_held(reg, con, a.since_hours)
     elif a.cmd == "fuse":
         fuse_all(reg, con)
     elif a.cmd == "set-reference":

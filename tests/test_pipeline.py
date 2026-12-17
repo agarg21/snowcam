@@ -1282,3 +1282,48 @@ def test_student_snowing_needs_more_confidence_than_other_values():
         assert out["precip_now"]["value"] == "snow" and sure["precip_now"] is ok
         assert sure["other"] is (p >= 0.70)          # other fields keep their own threshold
     assert read("none", 0.75)[1]["precip_now"] is True
+
+
+def test_clear_needs_every_upper_cam():
+    """12-17: Mount Snow said "clear" while its summit cam was in fog and held back by the gate."""
+    from snowcam import fusion
+    clear = {"visibility": {"value": "clear", "conf": 0.97}, "snow_cover": {"value": "good", "conf": 0.9}}
+    fog = {"visibility": {"value": "fog", "conf": 0.95}}
+    vis = lambda rds, n=0: fusion.fuse("Mount Snow", rds, [], n).fused["visibility"]
+    assert vis([("trail", clear)]) == "clear"
+    assert vis([("trail", clear)], 1) is None
+    assert vis([("trail", clear), ("trail", clear), ("summit", fog)]) is None
+    assert vis([("trail", clear), ("summit", fog), ("trail", fog)]) == "fog"
+    assert vis([("summit", fog)], 1) == "fog"
+    st = fusion.fuse("Mount Snow", [("trail", clear)], [], 1)
+    assert "visibility" not in st.fused["conf"] and st.fused["snow_cover"] == "good"
+
+
+def test_fog_held_log():
+    import json
+    import sqlite3
+    from snowcam import student
+    gates = lambda sun, **st: json.dumps({"metrics": {"sun_elevation": sun}, "checks": {k: {"status": v} for k, v in st.items()}})
+    assert student.held_for_fog(gates(12, visibility="fail", dark="pass"))
+    assert not student.held_for_fog(gates(-3, visibility="fail"))
+    assert not student.held_for_fog(gates(12, visibility="fail", moved="fail"))
+    assert not student.held_for_fog(None)
+
+    class S:
+        def __init__(self, v, sure): self.v, self.sure = v, sure
+        def read_path(self, cam, path): return {"visibility": {"value": self.v, "conf": 0.95}}, {"visibility": self.sure}, []
+    con = sqlite3.connect(":memory:")
+    con.execute("create table frames (id integer primary key, cam text, ts text)")
+    con.executemany("insert into frames values (?,?,?)", [(1, "a", "2026-12-15T13:18"), (2, "a", "2026-12-15T14:18")])
+    assert student.log_fog(con, S("poor", True), 1, "a", "2026-12-15T13:18", "x")
+    assert not student.log_fog(con, S("poor", False), 2, "a", "2026-12-15T14:18", "x")
+    assert not student.log_fog(con, S("clear", True), 2, "a", "2026-12-15T14:18", "x")
+    assert student.fogged(con, "a", "2026-12-15T13:00", "2026-12-15T13:30")
+    assert not student.fogged(con, "a", "2026-12-15T13:00")  # its latest frame was not in fog
+
+
+def test_gun_plume_is_not_fog():
+    from snowcam.student import fallback_fields
+    f = {"visibility": {"value": "poor", "conf": 0.96}, "snowmaking": {"value": "on", "conf": 0.9}}
+    assert set(fallback_fields(f, {"visibility": True, "snowmaking": True})) == {"snowmaking"}
+    assert fallback_fields(f, {"visibility": True, "snowmaking": False})["visibility"]["value"] == "fog"
