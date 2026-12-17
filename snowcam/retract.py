@@ -165,7 +165,8 @@ def replay_clear(reg, con, since: str, window_min: int = 45) -> dict:
             continue
         at = datetime.fromisoformat(r["ts"]).astimezone(timezone.utc)
         lo, hi = (at - timedelta(minutes=window_min)).isoformat(), at.isoformat()
-        n = sum(student.fogged(con, c.id, lo, hi) for c in reg.by_resort(r["resort"])
+        summits = [c.id for c in reg.by_resort(r["resort"]) if c.usable and c.role == "summit"]
+        n = sum(student.fogged(con, c.id, lo, hi) and not student.lens_covered(con, c.id, summits, hi) for c in reg.by_resort(r["resort"])
                 if c.usable and c.role in student.SOLO_ROLES and "visibility" not in blocks.get(c.id, set()))
         votes = [_val(f, "visibility", None) for role, f in _readings(reg, con, r["resort"], at, blocks) if role in VOTED["visibility"][0]]
         if "clear" in votes and (n or {"fog", "whiteout"} & set(votes)):  # else the replay did not rebuild this pass

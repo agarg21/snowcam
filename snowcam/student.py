@@ -476,3 +476,24 @@ def fogged(con, cam_id: str, since: str, upto: str = "9999") -> bool:
     con.executescript(FOG_SCHEMA)
     r = con.execute("select id from frames where cam=? and ts>=? and ts<=? order by ts desc limit 1", (cam_id, since, upto)).fetchone()
     return bool(r and con.execute("select 1 from fog_held where frame_id=?", (r[0],)).fetchone())
+
+
+# A covered lens looks like fog to the student (12-17: Mount Snow's Somerset cam iced over since 12-16, "clear" blanked on a bluebird
+# day). Fog lifts or takes the summit with it; a trail cam the visibility gate has failed on every frame, night included, for
+# LENS_HOURS while a summit cam reads sure "clear" LENS_CLEAR times is covered (or has an old reference) and is no witness. Replay
+# 12-04..12-17 on 2557 held daylight frames: 8 at two cams, Somerset and Breckenridge's flat-light cam, both known not to be fog.
+LENS_HOURS, LENS_FRAMES, LENS_CLEAR, LENS_CLEAR_HOURS = 24, 8, 3, 12
+
+
+def lens_covered(con, cam_id: str, summits: list[str], at: str) -> bool:
+    """The cam has been held for visibility for a day while a summit cam of the resort keeps reading "clear"."""
+    from datetime import datetime, timedelta
+    t = datetime.fromisoformat(at)
+    back = lambda h: (t - timedelta(hours=h)).isoformat()
+    fr = con.execute("select ts, json_extract(gates, '$.checks.visibility.status') from frames where cam=? and ts>=? and ts<=? order by ts",
+                     (cam_id, back(LENS_HOURS), at)).fetchall()
+    if len(fr) < LENS_FRAMES or fr[0][0] > back(LENS_HOURS - 3) or any(r[1] != "fail" for r in fr):
+        return False
+    return any(con.execute("select count(*) from readings where cam=? and ts>=? and ts<=? and json_extract(fields, '$.visibility.value')='clear' "
+                           "and json_extract(fields, '$.visibility.conf')>=0.9", (s, back(LENS_CLEAR_HOURS), at)).fetchone()[0] >= LENS_CLEAR
+               for s in summits if s != cam_id)

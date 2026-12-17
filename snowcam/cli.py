@@ -557,7 +557,12 @@ def fuse_all(reg, con, window_min: int = 45) -> list[fusion.ResortState]:
             fr = con.execute("select gate_status, gates from frames where cam=? and ts>=? order by ts desc limit 1",
                              (cam.id, since)).fetchone()
             if cam.role in student.SOLO_ROLES and "visibility" not in blocks.get(cam.id, set()):
-                fogged += student.fogged(con, cam.id, since)
+                if student.fogged(con, cam.id, since):
+                    summits = [c.id for c in reg.by_resort(rid) if c.usable and c.role == "summit"]
+                    if student.lens_covered(con, cam.id, summits, now_utc().isoformat()):
+                        print(f"{cam.id:22s} held for a day while the summit cam is clear: covered lens, not fog")
+                    else:
+                        fogged += 1
             if fr and fr["gate_status"] in ("pass", "degraded"):
                 awaiting += 1
             elif fr and fr["gates"]:

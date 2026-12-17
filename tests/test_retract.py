@@ -149,3 +149,29 @@ def test_replay_crowds_retracts_unsure_busy_and_no_base_cams():
                     (rid, f"2026-12-14T{t}:20:00+00:00", json.dumps({"base_busyness": v})))
     assert retract.replay_crowds(reg, con, "2026-12-10") == {
         "ra": {"2026-12-14T15:20:00+00:00": ["base_busyness"]}, "rb": {"2026-12-14T15:20:00+00:00": ["base_busyness"]}}
+
+
+def test_covered_lens_is_not_fog():
+    from datetime import timedelta
+    from snowcam import student
+    con = _no_run_db()
+    at = datetime(2026, 12, 17, 16, 20, tzinfo=timezone.utc)
+    gate = lambda s: json.dumps({"checks": {"visibility": {"status": s}}})
+    n = 0
+    for cam in ("lens", "fog"):
+        for h in range(0, 24, 2):
+            n += 1
+            con.execute("insert into frames(id, cam, ts, gates) values (?,?,?,?)",
+                        (n, cam, (at - timedelta(hours=h, minutes=2)).isoformat(), gate("pass" if cam == "fog" and h == 20 else "fail")))
+    def clear(cam, k):
+        for h in range(k):
+            m = con.execute("select count(*) from readings").fetchone()[0] + 1
+            con.execute("insert into readings(id, frame_id, cam, ts, model, prompt_version, fields) values (?,?,?,?,?,?,?)",
+                        (m, m, cam, (at - timedelta(hours=h, minutes=2)).isoformat(), "student-v5", "student-v5", json.dumps({"visibility": f("clear", 0.95)})))
+    clear("two", 2); clear("top", 3)
+    covered = lambda cam, tops: student.lens_covered(con, cam, tops, at.isoformat())
+    assert covered("lens", ["top"])
+    assert not covered("lens", ["two"])  # the summit not clear for long enough
+    assert not covered("lens", [])       # no summit cam to say so
+    assert not covered("lens", ["lens"])
+    assert not covered("fog", ["top"])   # it cleared once in the day: real weather
