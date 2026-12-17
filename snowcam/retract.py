@@ -93,13 +93,14 @@ def replay(reg, con, since: str, until: str = FIX_AT) -> dict:
 
 
 def replay_unlikely(con, since: str) -> dict:
-    """Same form as replay(): passes that stored "guns on" or "snowing" where the forecast rules it out (weather.unlikely,
+    """Same form as replay(): passes that stored "guns on", "snowing" or (12-17) a new-snow value where the forecast rules it out (weather.unlikely,
     held at the read since 12-16). Every cam of a resort shares that forecast, so no vote for the value stands."""
     from . import weather
     out: dict[str, dict[str, list]] = {}
     for r in con.execute("select resort, ts, fused from resort_state where ts>=? order by ts", (since,)).fetchall():
         at = datetime.fromisoformat(r["ts"]).astimezone(timezone.utc)
-        bad = weather.unlikely(con, r["resort"], at, json.loads(r["fused"] or "{}"))
+        fused = json.loads(r["fused"] or "{}")
+        bad = weather.unlikely(con, r["resort"], at, fused, fused.get("conf"))
         if bad:
             out.setdefault(r["resort"], {})[at.isoformat(timespec="seconds")] = sorted(PUBLIC_NAME.get(k, k) for k in bad)
     return out

@@ -974,7 +974,7 @@ def main(argv=None) -> None:
             data = json.loads(retract.PATH.read_text())
             data.update(warm="guns on / snowing stored with the forecast above 5 C, or snowing with a chance of precipitation "
                              "of at most 10% (held at the read since 12-16); not snowing while a cam leaned snowing in a wet "
-                             "hour (blank since 12-16)",
+                             "hour (blank since 12-16); new snow / no new snow against the snow forecast (held since 12-17)",
                         retracted=retract.merge(data["retracted"], res))
             retract.PATH.write_text(json.dumps(data, indent=1) + "\n")
             print(f"{sum(len(v) for v in res.values())} reads at {len(res)} resorts added -> {retract.PATH}")

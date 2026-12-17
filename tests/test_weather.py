@@ -212,3 +212,51 @@ def test_snow_lean_in_a_wet_hour_blanks_not_snowing():
     assert fuse(no, no).fused["precip_now"] == "none"
     assert fuse(yes, {"precip_now": got}).fused["precip_now"] == "snow"
     assert "precip_now" not in verify.compare({"precip_now": got}, no)
+
+
+def test_new_snow_is_held_against_the_snow_forecast():
+    import sqlite3
+    con = sqlite3.connect(":memory:")
+    at = datetime(2026, 12, 16, 17, 18, tzinfo=timezone.utc)
+
+    def wx(mm_day, mm_before=0.0, temp=-3, hours=72):
+        weather.ensure(con)
+        con.execute("delete from weather_hours")
+        for k in range(hours):
+            con.execute("insert into weather_hours values ('alta',?,?,0,0,?,'')",
+                        ((at.replace(minute=0) - timedelta(hours=k)).isoformat(), (mm_day if k < 24 else mm_before) / 24, temp))
+
+    def held(value, conf):
+        f = {"fresh_snow": {"value": value, "conf": conf}, "snow_cover": {"value": "good", "conf": 0.9}}
+        got, why = weather.hold_unlikely(con, "alta", at.isoformat(), f)
+        assert got["snow_cover"] == f["snow_cover"]
+        assert got["fresh_snow"] == ({"value": value, "conf": 0.0, "held": conf} if why else f["fresh_snow"])
+        return bool(why)
+
+    assert not held("light", 0.75) and not held("none", 0.95)      # no forecast: every read stands
+    wx(0)
+    assert held("light", 0.89) and held("dusting", 0.7)            # nothing forecast, not sure
+    assert not held("light", 0.90) and not held("none", 0.75)
+    wx(5)
+    assert not held("light", 0.75)                                 # some snow forecast: the read stands
+    wx(0, temp=8)
+    assert held("light", 0.97)                                     # three dry days and a thaw: at any confidence
+    wx(0, mm_before=20, temp=8)
+    assert not held("light", 0.97)                                 # snow two days ago: sure reads stand
+    wx(61)
+    assert held("none", 0.99) and not held("light", 0.75)          # a big fall: "no new snow" is doubtful
+    wx(55)
+    assert not held("none", 0.99)
+    wx(0, hours=20)
+    assert not held("light", 0.75)                                 # too few hours known
+
+
+def test_unsure_new_snow_is_not_marked_held():
+    import sqlite3
+    con = sqlite3.connect(":memory:")
+    weather.ensure(con)
+    at = datetime(2026, 12, 16, 17, 18, tzinfo=timezone.utc)
+    for k in range(72):
+        con.execute("insert into weather_hours values ('alta',?,0,0,0,-3,'')", ((at.replace(minute=0) - timedelta(hours=k)).isoformat(),))
+    f = {"fresh_snow": {"value": "light", "conf": 0.0}}
+    assert weather.hold_unlikely(con, "alta", at.isoformat(), f) == (f, {})

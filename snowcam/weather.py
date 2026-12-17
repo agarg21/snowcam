@@ -247,23 +247,71 @@ def snow_lean(con, resort_id: str, ts: str, pred: dict | None, sure: bool) -> di
     return {"value": "snow", "conf": 0.0, "lean": pred["conf"]}
 
 
-def unlikely(con, resort_id: str, at: datetime, values: dict) -> dict[str, str]:
+# 12-17, "new snow" (about the last 24 h) against the snow NWS had forecast for those hours. Two looks: 261 API-off
+# frames labelled blind by eye (clear calls), and Sonnet's checks of 11-28..12-03 (student / Haiku reads). right / wrong:
+#   "new snow" under conf 0.90, none forecast in 24 h:    eye 10 / 16   Sonnet 4 / 11, 6 / 10
+#   "new snow" under conf 0.90, some forecast:            eye 19 / 7    Sonnet 52 / 2, 43 / 0
+#   "new snow" at 0.90+, none forecast in 72 h and above 5 C in the last 24 h: eye 0 / 3
+#   "no new snow" with 60 mm or more forecast in 24 h:    eye 11 / 7    Sonnet 4 / 10 (student); at 40-60 mm 16 / 0
+# One cam's "new snow" outranks every other cam in fusion, so one wrong read is the whole page's line.
+NEW_SNOW = ("dusting", "light", "heavy")
+NEW_SNOW_SURE = 0.90
+DRY_SNOW_MM = 1.0
+BIG_SNOW_MM = 60.0
+
+
+def snow_past(con, resort_id: str, at: datetime, hours: int) -> tuple[float, float | None] | None:
+    """(mm of snow, highest temperature in C) forecast over the `hours` hours up to the hour of `at`; None when more
+    than a tenth of those hours are unknown."""
+    ensure(con)
+    h0 = at.astimezone(timezone.utc).replace(minute=0, second=0, microsecond=0)
+    rows = con.execute("select snow_mm, temp_c from weather_hours where resort=? and hour>? and hour<=? and snow_mm is not null",
+                       (resort_id, (h0 - timedelta(hours=hours)).isoformat(), h0.isoformat())).fetchall()
+    if len(rows) < 0.9 * hours:
+        return None
+    return sum(r[0] for r in rows), max((r[1] for r in rows if r[1] is not None), default=None)
+
+
+def new_snow_doubt(con, resort_id: str, at: datetime, value, conf) -> str | None:
+    """Why the forecast makes this "new snow" / "no new snow" read too doubtful to publish, or None."""
+    if value != "none" and value not in NEW_SNOW:
+        return None
+    day = snow_past(con, resort_id, at, 24)
+    if day is None:
+        return None
+    if value == "none":
+        return f"{BIG_SNOW_MM:g} mm or more of snow forecast in the last 24 h" if day[0] >= BIG_SNOW_MM else None
+    if day[0] >= DRY_SNOW_MM:
+        return None
+    if (conf or 0) < NEW_SNOW_SURE:
+        return f"conf under {NEW_SNOW_SURE:g} with no snow forecast in the last 24 h"
+    three = snow_past(con, resort_id, at, 72)
+    if three and three[0] < DRY_SNOW_MM and day[1] is not None and day[1] > TOO_WARM_C:
+        return f"no snow forecast in 72 h and above {TOO_WARM_C:g} C in the last 24 h"
+    return None
+
+
+def unlikely(con, resort_id: str, at: datetime, values: dict, confs: dict | None = None) -> dict[str, str]:
     """Which of `values` (field -> value) the forecast rules out, with the reason: "guns on" / "snowing" when too
-    warm, "snowing" when too dry."""
+    warm, "snowing" when too dry, "new snow" / "no new snow" against the snow forecast (new_snow_doubt)."""
     hit = [k for k, v in WARM_FALSE.items() if values.get(k) == v]
     out = {}
     if hit and too_warm(con, resort_id, at):
         out = {k: f"forecast above {TOO_WARM_C:g} C" for k in hit}
     if "precip_now" in hit and "precip_now" not in out and too_dry(con, resort_id, at):
         out["precip_now"] = f"chance of precipitation at most {DRY_POP:g}%"
+    if why := new_snow_doubt(con, resort_id, at, values.get("fresh_snow"), (confs or {}).get("fresh_snow")):
+        out["fresh_snow"] = why
     return out
 
 
 def hold_unlikely(con, resort_id: str, ts: str, fields: dict) -> tuple[dict, dict[str, str]]:
     """A read's fields with the values the forecast rules out held as unsure (conf 0, `held` keeps the old one), and
     why. Held, never flipped: a held value is neither published nor scored, like a stale-clock read."""
-    why = unlikely(con, resort_id, datetime.fromisoformat(ts),
-                   {k: fields[k].get("value") for k in WARM_FALSE if isinstance(fields.get(k), dict)})
+    sure = {k: fields[k] for k in (*WARM_FALSE, "fresh_snow") if isinstance(fields.get(k), dict)
+            and (fields[k].get("conf") or 0) > 0}  # an unsure read has nothing to hold
+    why = unlikely(con, resort_id, datetime.fromisoformat(ts), {k: v.get("value") for k, v in sure.items()},
+                   {k: v.get("conf") for k, v in sure.items()})
     return {k: ({**v, "conf": 0.0, "held": v.get("conf")} if k in why else v) for k, v in fields.items()}, why
 
 
