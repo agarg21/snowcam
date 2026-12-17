@@ -175,6 +175,12 @@ off on 11-24+, 15% off in the 11-27 storm week. Replay through record(): line + 
 after 2-3 days; a per-cam isotonic value reader only on the 7 cams that track.
 
 ## S1 Unpublished resorts (health #1)
+12-17 09Z (88f708b) snow cover audited, published resorts: 308 API-off frames labelled blind (snowcam-lab labels/cover-eye-2026-12-17.json; 84d12b7). One daylight frame per cam (200): clear calls
+161 of 162 right, 20 near the 70% line or unreadable, 18 with no ski run in view. Under conf 0.90: thin 13 right / 3 wrong, good 10 / 1 (rest can't tell): no cut-off change. Fixed: cover graded on cams with no run. Haiku said
+"unknown" there; the student can't. 16 cams by the readers' own answers (student.py no_run_cams); replay 12-04..12-17: Stowe good -> thin on 32 passes, Wisp thin -> none/good 22 (its mini golf), Angel Fire 15, Tamarack 10.
+Snow Trails comp: wall and spruce since 12-11 07Z (the moved gate only says "could not match"), `usable: false`; look at it weekly (next 12-24) and put it back when the slope shows.
+NEXT: first daylight pass (after 14Z): the "no snow cover from N cams" line, Stowe/Wisp covers in the feed. Left out: cams that show a run at times or far off (Mad River jviq, Sierra 1-ffkh, Boyne plaza, Winter Park town).
+Same method next: visibility (published resorts).
 12-17 05Z (7d32ef2) "new snow" against the snow forecast, all published resorts. One cam's "new snow" outranks the others, so one wrong read is the page's line and a "Go".
 261 API-off frames labelled blind (snowcam-lab labels/fresh-eye-2026-12-17.json; 0d052a7), clear calls, plus Sonnet's checks 11-28..12-03:
   "new snow" under 0.90, none forecast in 24 h: eye 10 right / 16 wrong, Sonnet 4/11 (student) 6/10 (Haiku) -> held. Same with some forecast: 19/7, Sonnet 52/2, 43/0 -> stands.
