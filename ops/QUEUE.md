@@ -175,6 +175,14 @@ off on 11-24+, 15% off in the 11-27 storm week. Replay through record(): line + 
 after 2-3 days; a per-cam isotonic value reader only on the 7 cams that track.
 
 ## S1 Unpublished resorts (health #1)
+12-17 21Z (14532c2) "frozen" cams that were live. The stale gate compared a coarse hash only, so overcast slopes and snow stakes looked frozen while clocks, chairs and skiers moved.
+456 daylight stale holds 12-14..12-17 with both images kept: 178 byte-identical to the frame before (same edge value), 278 different; 63 of those looked at (one per cam + the closest pairs), all live.
+Now stale = same hash AND same edge value (within 0.1%). Replay since 12-10: 1533 of 2525 daylight stale holds released (about 190 a day; 1368 had no other fault), 64 "No read" passes at published resorts
+had such a cam (Hidden Valley, Caberfae, Bogus, Crystal, 49 North...). Truly frozen ones stay held (Solitude x2, GT x3, Sierra, Mad River m31, Donner; Wildcat's three since 12-17 03:18Z).
+Live: collect 50161560363 vs the pass before: stale 24 -> 11 cams, student reads 136 -> 146. Item (a) below closed: "covered lens, not fog" at Mount Snow fired in 3 passes.
+NEXT: the same question for frames held by visibility alone: 609 daylight ones in 27 passes 12-14..12-17 read by the student: sure "poor" 355, sure clear/hazy 13, unsure 241. One frame a cam of the 43 cams it leaned
+clear/hazy on: most of 29 seen show the slope plainly (Killington, Monarch, Angel Fire, Stowe midway, Stevens school), a few are smeared or glare (Aspen rsd06c, Sugarbush dr2p, Stratton ahch). Idea: let the student's sure
+cover/guns through when it leans clear or hazy and edge ratio >= 0.20 (about 5 frames a pass). Label ~150 blind first (cover right?), frames from the run artifacts (kept 3 days). Buck Hill leans "poor": low cloud or wet lens, leave it.
 12-17 17Z (3e24857, c96c029) crowds audited, the 39 published resorts that show it: 177 API-off base frames labelled blind (snowcam-lab labels/crowds-eye-2026-12-17.json; 591cd62).
 Clear calls right / wrong: "quiet" (one weekend midday frame a cam) 49 / 2; "normal" 18 / 11, nearly all one step off "quiet" (39 more sit on the line); "busy" under 0.90 3 / 13, at 0.90+ 11 / 1.
 Fixed: "busy" needs 0.90; under it a lean that only blanks another cam's "quiet". 13 cams with no base area in view (Sonnet "can't tell" on 80%+ of checks; Stowe's ice rink by hand) give no crowds.
