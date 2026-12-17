@@ -75,3 +75,58 @@ def test_replay_lean_retracts_not_snowing_in_a_wet_hour():
             con.execute("insert into student_preds values (?,?,?,?,?,'v5',?,'{}')",
                         (i, i, i, cam, at.isoformat(), json.dumps({"precip_now": {"value": v, "conf": c}})))
     assert retract.replay_lean(reg, con, "2026-12-10") == {"wet": {"2026-12-16T16:21:53+00:00": ["falling_snow"]}}
+
+
+def _no_run_db():
+    import sqlite3
+    from snowcam import store, verify
+    con = sqlite3.connect(":memory:")
+    con.row_factory = sqlite3.Row
+    con.executescript(store.SCHEMA)
+    verify.ensure(con)
+    return con
+
+
+def _read(con, cam, ts, model, pv, value, check=None):
+    n = con.execute("select count(*) from readings").fetchone()[0] + 1
+    con.execute("insert into readings(id, frame_id, cam, ts, model, prompt_version, fields) values (?,?,?,?,?,?,?)",
+                (n, n, cam, ts, model, pv, json.dumps({"snow_cover": f(value), "fresh_snow": f("none")})))
+    if check:
+        con.execute("insert into verifications(reading_id, cam, resort, ts, phase, model, fields) values (?,?,?,?,?,?,?)",
+                    (n, cam, "r", ts, "initial", "claude-sonnet-x", json.dumps({"snow_cover": f(check)})))
+
+
+def test_no_run_cams_follow_the_readers_unknown():
+    from snowcam import student
+    con = _no_run_db()
+    for i in range(12):
+        ts = f"2026-12-02T{i:02d}:00:00+00:00"
+        _read(con, "rink", ts, "claude-haiku-x", "v0.9", "unknown", "unknown")
+        _read(con, "far", ts, "claude-haiku-x", "v0.9", "unknown", "mostly" if i < 8 else "unknown")  # Sonnet sees a run
+        _read(con, "run", ts, "claude-haiku-x", "v0.9", "full" if i < 4 else "unknown")
+        _read(con, "old", ts, "claude-haiku-x", "v0.6", "unknown")  # before the runs-only definition
+        if i < 5:
+            _read(con, "new", ts, "claude-haiku-x", "v0.9", "unknown")  # too few reads
+    assert student.no_run_cams(con) == {"rink"}
+    got = student.drop_no_run("rink", {"snow_cover": f("good"), "fresh_snow": f("none")}, {"rink"})
+    assert got == {"fresh_snow": f("none")}
+    assert "snow_cover" in student.drop_no_run("run", {"snow_cover": f("good")}, {"rink"})
+    for i in range(40):  # re-aimed at a run: the latest reads decide
+        _read(con, "rink", f"2026-12-20T00:{i:02d}:00+00:00", "claude-haiku-x", "v0.9", "full")
+    assert student.no_run_cams(con) == set()
+
+
+def test_replay_no_run_retracts_only_cover_that_leaned_on_the_cam():
+    from snowcam.config import Cam, Registry
+    con = _no_run_db()
+    cams = [Cam(id=i, name=i, feed="still", role="trail", resort_id="r", resort_name="R", lat=0, lon=0, tz="UTC", url="x")
+            for i in ("rink", "run")]
+    for i in range(12):
+        _read(con, "rink", f"2026-12-02T{i:02d}:00:00+00:00", "claude-haiku-x", "v0.9", "unknown")
+    _read(con, "rink", "2026-12-14T15:18:00+00:00", "student-v5", "student-v5", "good")
+    _read(con, "rink", "2026-12-14T17:18:00+00:00", "student-v5", "student-v5", "good")
+    _read(con, "run", "2026-12-14T17:18:00+00:00", "student-v5", "student-v5", "good")
+    for t in ("2026-12-14T15:20:00+00:00", "2026-12-14T17:20:00+00:00"):
+        con.execute("insert into resort_state(resort, ts, fused) values ('r', ?, ?)", (t, json.dumps({"snow_cover": "good"})))
+    got = retract.replay_no_run(Registry(cams=cams, resorts={"r": {}}), con, "2026-12-10")
+    assert got == {"r": {"2026-12-14T15:20:00+00:00": ["snow_cover"]}}

@@ -370,3 +370,43 @@ def base_solo(fields: dict, sure: dict, haiku_fields: dict) -> tuple[dict | None
     carried = sorted(f for f in haiku_fields if f not in out)
     out.update({f: haiku_fields[f] for f in carried})
     return out, carried
+
+
+# --- Cams with no ski run in view (12-17) -----------------------------------------------------------------
+# The readers answer snow cover "unknown" when no run is in view; the student has no such answer and grades the
+# roof, plaza, rink or mini golf it sees. Blind eyeball, 308 API-off frames 12-04..12-16 (published resorts): where a run
+# is in view the student's cover is right (one frame a cam: 161 of 162 clear calls), but 30 frames showed none. So a
+# cam on which Haiku left cover unknown nearly always, and Sonnet's checks mostly too, gets no student cover.
+# Nothing is lost that was ever checked: an unknown is never scored, so no check stands behind those values.
+NO_RUN_MIN = 10       # Haiku reads under the current cover definition before the rule can apply
+NO_RUN_LAST = 40      # only the latest ones count, so a re-aimed cam recovers once Haiku reads it again
+NO_RUN_HAIKU = 0.80
+NO_RUN_SONNET = 0.40  # with any Sonnet check: at least this share unknown as well
+
+
+def no_run_cams(con) -> set[str]:
+    """Cams whose view shows no ski run, by the readers' own answers on snow cover."""
+    from .verify import FIELD_DEFINED, _pv
+    need = FIELD_DEFINED["snow_cover"]
+    reads: dict[str, list] = {}
+    for cam, pv, v in con.execute(
+            "select cam, prompt_version, json_extract(fields, '$.snow_cover.value') from readings where model like 'claude-haiku%' "
+            "and json_extract(fields, '$.snow_cover') is not null order by ts desc"):
+        got = _pv(pv)
+        if got is not None and got >= need and len(reads.setdefault(cam, [])) < NO_RUN_LAST:
+            reads[cam].append(v in (None, "unknown"))
+    out = {cam for cam, xs in reads.items() if len(xs) >= NO_RUN_MIN and sum(xs) / len(xs) >= NO_RUN_HAIKU}
+    checks: dict[str, list] = {}
+    for cam, pv, v in con.execute(
+            "select v.cam, r.prompt_version, json_extract(v.fields, '$.snow_cover.value') from verifications v join readings r "
+            "on r.id=v.reading_id where v.model like 'claude-sonnet%' and r.model like 'claude-haiku%' "
+            "and json_extract(v.fields, '$.snow_cover') is not null"):
+        got = _pv(pv)
+        if cam in out and got is not None and got >= need:
+            checks.setdefault(cam, []).append(v in (None, "unknown"))
+    return {cam for cam in out if not checks.get(cam) or sum(checks[cam]) / len(checks[cam]) >= NO_RUN_SONNET}
+
+
+def drop_no_run(cam_id: str, fields: dict, no_run: set[str]) -> dict:
+    """A student read's fields without snow cover when the cam shows no ski run."""
+    return {k: v for k, v in fields.items() if k != "snow_cover" or cam_id not in no_run}

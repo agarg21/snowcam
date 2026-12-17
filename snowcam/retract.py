@@ -130,6 +130,28 @@ def replay_lean(reg, con, since: str, window_min: int = 45) -> dict:
     return out
 
 
+def replay_no_run(reg, con, since: str) -> dict:
+    """Same form as replay(): passes whose stored snow cover leaned on a student read of a cam with no ski run in view
+    (student.no_run_cams, not stored since 12-17): the vote without those cams gives another grade, or none."""
+    from . import student
+    no_run = student.no_run_cams(con)
+    resorts = {c.resort_id for c in reg.cams if c.id in no_run}
+    blocks = verify.cam_blocks(con)
+    out: dict[str, dict[str, list]] = {}
+    for r in con.execute("select resort, ts, fused from resort_state where ts>=? order by ts", (since,)).fetchall():
+        was = json.loads(r["fused"] or "{}").get("snow_cover") if r["resort"] in resorts else None
+        if was is None:
+            continue
+        at = datetime.fromisoformat(r["ts"]).astimezone(timezone.utc)
+        with_all = fuse(r["resort"], _readings(reg, con, r["resort"], at, blocks), []).fused.get("snow_cover")
+        if with_all != was:  # the replay did not rebuild this pass: say nothing about it
+            continue
+        less = {**blocks, **{k: blocks.get(k, set()) | {"snow_cover"} for k in no_run}}
+        if fuse(r["resort"], _readings(reg, con, r["resort"], at, less), []).fused.get("snow_cover") != was:
+            out.setdefault(r["resort"], {})[at.isoformat(timespec="seconds")] = ["snow_cover"]
+    return out
+
+
 def merge(a: dict, b: dict) -> dict:
     out = {rid: dict(reads) for rid, reads in a.items()}
     for rid, reads in b.items():

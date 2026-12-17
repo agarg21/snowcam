@@ -51,6 +51,10 @@ def test_fallback_stores_sure_fields_any_role_and_skips_stakes_and_night(tmp_pat
     r = con.execute("select model, fields, notes from readings where cam='c-base'").fetchone()
     f = json.loads(r["fields"])
     assert r["model"] == "student-v3" and set(f) == {"snow_cover"} and "API off" in r["notes"]  # unsure fields left out
+    cli._SOLO_STATE["no_run"] = {"c-trail"}  # 12-17: no ski run in view, and cover was the only sure field: nothing stored
+    n = con.execute("select count(*) from readings").fetchone()[0]
+    assert not cli._student_fallback(con, mk("trail"), row(5), "test")
+    assert con.execute("select count(*) from readings").fetchone()[0] == n
 
 
 def test_v5_fields_crowds_only_on_base_and_solo_reads_unblocked():

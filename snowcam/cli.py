@@ -244,6 +244,15 @@ def _hold_unlikely(con, cam, ts: str, fields: dict) -> dict:
     return out
 
 
+def _drop_no_run(con, cam, fields: dict) -> dict:
+    """A student read without snow cover on a cam whose view shows no ski run (student.no_run_cams, once a pass)."""
+    from . import student
+    if "no_run" not in _SOLO_STATE:
+        _SOLO_STATE["no_run"] = student.no_run_cams(con)
+        print(f"student: no snow cover from {len(_SOLO_STATE['no_run'])} cams with no ski run in view")
+    return student.drop_no_run(cam.id, fields, _SOLO_STATE["no_run"])
+
+
 def _student_reads(con, cam, row) -> bool:
     """S0c: at a calm resort, a trail or summit cam's daylight frame may be read by the student alone
     (no model call) when it is sure on every field it reads. S0d (12-03): a base cam's frame too, when Haiku
@@ -290,6 +299,9 @@ def _student_reads(con, cam, row) -> bool:
         out = student.solo_fields(fields, sure)
     if out is None:
         return False
+    out = _drop_no_run(con, cam, out)
+    if not out:
+        return False
     if not calm:
         _SOLO_STATE["dry"] = _SOLO_STATE.get("dry", 0) + 1
     out = _hold_unlikely(con, cam, row["ts"], out)
@@ -325,8 +337,8 @@ def _student_fallback(con, cam, row, why: str) -> bool:
         return False
     if cam.role != "base":  # crowds only from base-area cams
         fields = {f: v for f, v in fields.items() if f != "base_busyness"}
-    out = student.fallback_fields(fields, sure)
-    if out is None:
+    out = _drop_no_run(con, cam, student.fallback_fields(fields, sure) or {})
+    if not out:
         return False
     out = _hold_unlikely(con, cam, row["ts"], out)
     from . import weather
@@ -971,10 +983,12 @@ def main(argv=None) -> None:
         from . import retract
         if a.unlikely_since:
             res = retract.merge(retract.replay_unlikely(con, a.unlikely_since), retract.replay_lean(reg, con, a.unlikely_since))
+            res = retract.merge(res, retract.replay_no_run(reg, con, a.unlikely_since))
             data = json.loads(retract.PATH.read_text())
             data.update(warm="guns on / snowing stored with the forecast above 5 C, or snowing with a chance of precipitation "
                              "of at most 10% (held at the read since 12-16); not snowing while a cam leaned snowing in a wet "
                              "hour (blank since 12-16); new snow / no new snow against the snow forecast (held since 12-17)",
+                        no_run="snow cover that leaned on a cam with no ski run in view (not read there since 12-17)",
                         retracted=retract.merge(data["retracted"], res))
             retract.PATH.write_text(json.dumps(data, indent=1) + "\n")
             print(f"{sum(len(v) for v in res.values())} reads at {len(res)} resorts added -> {retract.PATH}")
