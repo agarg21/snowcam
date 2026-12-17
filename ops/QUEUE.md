@@ -175,6 +175,15 @@ off on 11-24+, 15% off in the 11-27 storm week. Replay through record(): line + 
 after 2-3 days; a per-cam isotonic value reader only on the 7 cams that track.
 
 ## S1 Unpublished resorts (health #1)
+12-17 17Z (3e24857, c96c029) crowds audited, the 39 published resorts that show it: 177 API-off base frames labelled blind (snowcam-lab labels/crowds-eye-2026-12-17.json; 591cd62).
+Clear calls right / wrong: "quiet" (one weekend midday frame a cam) 49 / 2; "normal" 18 / 11, nearly all one step off "quiet" (39 more sit on the line); "busy" under 0.90 3 / 13, at 0.90+ 11 / 1.
+Fixed: "busy" needs 0.90; under it a lean that only blanks another cam's "quiet". 13 cams with no base area in view (Sonnet "can't tell" on 80%+ of checks; Stowe's ice rink by hand) give no crowds.
+Replay since 12-04 at published resorts: 175 of 5470 passes change (Stowe 148, Stratton 9, 27 of 63 "busy" go); 268 stored values since 12-10 retracted. Stowe shows no crowds now: it has no base cam.
+Item (a) below: Mount Snow's Somerset and Sugarbush dr2py9l3md8 are covered lenses, not fog (seen by eye 16Z). lens_covered: held 24 h while a summit cam reads clear = no fog witness.
+Item (c) below closed: Copper's sixth cam in daylight is trees, a hut and peaks, no run or lift: not added. Donner mkJE still one image since 12-15 19:18Z (unpublished; its page can't be reached from here).
+All six student fields are now audited out of sample. NEXT: (a) next daylight pass: first live "covered lens, not fog" line at Mount Snow (rule is true on the live database 16:18-17:25Z; the 17:29Z frame was held as stale instead, so it has not fired yet);
+then covered-lens lines and fog_held per cam (Sugarbush has no summit witness; harmless while nobody votes "clear" there);
+(b) "normal" vs "quiet" is the weakest call left: only worth a v6 head if a request asks; (c) Donner: if still frozen 12-19, playbook 5c from a runner.
 12-17 13Z (c532ac5) visibility audited, the 21 published resorts that show it: 290 frames labelled blind (snowcam-lab labels/visibility-eye-2026-12-17.json; a8ff8d4).
 Student reads: "clear" 101 right, 0 wrong (5 had no distance in view, 1 borderline); "fog" 72 of 80 right, 4 were Boyne's gun plumes, rest borderline. No cut-off change.
 The fault was upstream: the edge gate drops fogged frames, so cams below the cloud said "clear" for the mountain (8% of "clear" passes had an upper cam held for fog; part of
