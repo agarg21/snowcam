@@ -130,3 +130,22 @@ def test_replay_no_run_retracts_only_cover_that_leaned_on_the_cam():
         con.execute("insert into resort_state(resort, ts, fused) values ('r', ?, ?)", (t, json.dumps({"snow_cover": "good"})))
     got = retract.replay_no_run(Registry(cams=cams, resorts={"r": {}}), con, "2026-12-10")
     assert got == {"r": {"2026-12-14T15:20:00+00:00": ["snow_cover"]}}
+
+
+def test_replay_crowds_retracts_unsure_busy_and_no_base_cams():
+    from snowcam import student
+    from snowcam.config import Cam, Registry
+    con = _no_run_db()
+    cam = lambda i, r: Cam(id=i, name=i, feed="still", role="base", resort_id=r, resort_name=r, lat=0, lon=0, tz="UTC", url="x")
+    rink = next(iter(student.NO_BASE_CAMS))
+    reg = Registry(cams=[cam("a", "ra"), cam(rink, "rb")], resorts={"ra": {}, "rb": {}})
+    n = 0
+    for c, rid, t, v, p in (("a", "ra", "15", "busy", 0.8), ("a", "ra", "17", "busy", 0.95), ("a", "ra", "19", "light", 0.9),
+                            (rink, "rb", "15", "light", 1.0)):
+        n += 1
+        con.execute("insert into readings(id, frame_id, cam, ts, model, prompt_version, fields) values (?,?,?,?,?,?,?)",
+                    (n, n, c, f"2026-12-14T{t}:18:00+00:00", "student-v5", "student-v5", json.dumps({"base_busyness": f(v, p)})))
+        con.execute("insert into resort_state(resort, ts, fused) values (?,?,?)",
+                    (rid, f"2026-12-14T{t}:20:00+00:00", json.dumps({"base_busyness": v})))
+    assert retract.replay_crowds(reg, con, "2026-12-10") == {
+        "ra": {"2026-12-14T15:20:00+00:00": ["base_busyness"]}, "rb": {"2026-12-14T15:20:00+00:00": ["base_busyness"]}}

@@ -49,7 +49,8 @@ def tied(readings: list[tuple[str, dict]], field: str) -> set:
     return lead if len(lead) > 1 else set()
 
 
-def _readings(reg, con, rid: str, at: datetime, blocks: dict, window_min: int = 45, carry_h: float = 3.0):
+def _readings(reg, con, rid: str, at: datetime, blocks: dict, window_min: int = 45, carry_h: float = 3.0,
+              with_cam: bool = False):
     since = (at - timedelta(minutes=window_min)).isoformat()
     carry = (at - timedelta(hours=carry_h, minutes=window_min)).isoformat()
     upto = at.isoformat()
@@ -64,7 +65,8 @@ def _readings(reg, con, rid: str, at: datetime, blocks: dict, window_min: int = 
         if rd:
             f = json.loads(rd["fields"])
             blocked = blocks.get(cam.id, set())
-            out.append((cam.role, {k: v for k, v in f.items() if not verify.dropped(blocked, k, v)}))
+            kept = {k: v for k, v in f.items() if not verify.dropped(blocked, k, v)}
+            out.append((cam.id, cam.role, kept) if with_cam else (cam.role, kept))
     return out
 
 
@@ -168,6 +170,35 @@ def replay_clear(reg, con, since: str, window_min: int = 45) -> dict:
         votes = [_val(f, "visibility", None) for role, f in _readings(reg, con, r["resort"], at, blocks) if role in VOTED["visibility"][0]]
         if "clear" in votes and (n or {"fog", "whiteout"} & set(votes)):  # else the replay did not rebuild this pass
             out.setdefault(r["resort"], {})[at.isoformat(timespec="seconds")] = ["visibility"]
+    return out
+
+
+def replay_crowds(reg, con, since: str) -> dict:
+    """Same form as replay(): passes whose stored crowds leaned on a student "busy" under today's cut-off or on a cam with no
+    base area in view (student.no_base_cams), both dropped at the read since 12-17, where today's rules answer otherwise."""
+    from . import student
+    from .fusion import BUSY3
+    no_base, floor = student.no_base_cams(con), student.CLASS_FLOOR[("base_busyness", "busy")]
+    blocks = verify.cam_blocks(con)
+    out: dict[str, dict[str, list]] = {}
+    for r in con.execute("select resort, ts, fused from resort_state where ts>=? order by ts", (since,)).fetchall():
+        was = json.loads(r["fused"] or "{}").get("base_busyness") if r["resort"] in reg.resorts else None
+        if was is None:
+            continue
+        at = datetime.fromisoformat(r["ts"]).astimezone(timezone.utc)
+        then = _readings(reg, con, r["resort"], at, blocks, with_cam=True)
+        if fuse(r["resort"], [x[1:] for x in then], []).fused.get("base_busyness") != was:
+            continue  # the replay did not rebuild this pass: say nothing about it
+        now = []
+        for cam, role, f in then:
+            b = f.get("base_busyness")
+            if cam in no_base:
+                f = {k: v for k, v in f.items() if k != "base_busyness"}
+            elif isinstance(b, dict) and b.get("value") == "busy" and (b.get("conf") or 0) < floor:
+                f = {**f, "base_busyness": {"value": "busy", "conf": 0.0, "lean": b["conf"]}}
+            now.append((role, f))
+        if BUSY3.get(fuse(r["resort"], now, []).fused.get("base_busyness")) != BUSY3.get(was):
+            out.setdefault(r["resort"], {})[at.isoformat(timespec="seconds")] = ["base_busyness"]
     return out
 
 

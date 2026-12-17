@@ -96,6 +96,11 @@ def fuse(resort_name: str, readings: list[tuple[str, dict]], no_read_reasons: li
                                              if isinstance(f.get("precip_now"), dict)):
         fused["precip_now"] = None
         conf.pop("precip_now", None)
+    # An unsure "busy" (student.BUSY_LEAN): not enough to say busy, too much for another cam's "quiet" to be the page's line (12-17).
+    if BUSY3.get(fused["base_busyness"]) == "quiet" and any((f.get("base_busyness") or {}).get("lean") for f in by_role.get("base", [])
+                                                           if isinstance(f.get("base_busyness"), dict)):
+        fused["base_busyness"] = None
+        conf.pop("base_busyness", None)
     stake = [f.get("stake_inches", {}).get("value") for f in by_role.get("stake", [])
              if isinstance(f.get("stake_inches"), dict) and f["stake_inches"].get("conf", 0) >= MIN_CONF]
     fused["stake_inches"] = next((s for s in stake if s is not None), None)

@@ -51,7 +51,10 @@ def load_backbone(spec: str):
 # grey views "snowing". Blind eyeball, API-off days, NWS chance of precipitation above 10%, clear calls only (right / wrong):
 # at 0.70, 37 / 32 on 12-04..12-10 and 38 / 19 on 12-11..12-15; at 0.90, 34 / 19 and 31 / 6. The same eye agreed with the
 # Sonnet checks on 43 of 45 clear calls. Below it the field stays unsure (no value), never flipped to "none".
-CLASS_FLOOR = {("precip_now", "snow"): 0.90}
+# Crowds (12-17): "busy" is the page's headline and outranks every other base cam. Blind eyeball, API-off days, clear calls only
+# (right / wrong): below 0.90 3 / 13 (the rest were an ordinary base), at 0.90+ 11 / 1. Below it: see BUSY_LEAN.
+CLASS_FLOOR = {("precip_now", "snow"): 0.90, ("base_busyness", "busy"): 0.90}
+BUSY_LEAN = 0.5  # an unsure "busy" from here up is stored as a lean (conf 0): another cam's "quiet" must not win against it
 
 SCHEMA = """
 create table if not exists student_preds (
@@ -357,6 +360,9 @@ def fallback_fields(fields: dict, sure: dict) -> dict | None:
         val = FALLBACK_VALUE.get(f, {}).get(v.get("value"))
         if sure.get(f) and val is not None:
             out[f] = {"value": val, "conf": v["conf"]}
+    b = (fields or {}).get("base_busyness") or {}
+    if b.get("value") == "busy" and not sure.get("base_busyness") and (b.get("conf") or 0) >= BUSY_LEAN:
+        out["base_busyness"] = {"value": "busy", "conf": 0.0, "lean": b["conf"]}
     # A gun's plume in front of the cam looks like fog (12-17: Boyne "fog" on 4 sunny frames with its guns on): say neither.
     if (out.get("visibility") or {}).get("value") == "fog" and (out.get("snowmaking") or {}).get("value") == "on":
         del out["visibility"]
@@ -410,9 +416,27 @@ def no_run_cams(con) -> set[str]:
     return {cam for cam in out if not checks.get(cam) or sum(checks[cam]) / len(checks[cam]) >= NO_RUN_SONNET}
 
 
-def drop_no_run(cam_id: str, fields: dict, no_run: set[str]) -> dict:
-    """A student read's fields without snow cover when the cam shows no ski run."""
-    return {k: v for k, v in fields.items() if k != "snow_cover" or cam_id not in no_run}
+def drop_no_run(cam_id: str, fields: dict, no_run: set[str], no_base: set[str] = frozenset()) -> dict:
+    """A student read's fields without snow cover when the cam shows no ski run, and without crowds when it shows no base."""
+    return {k: v for k, v in fields.items() if not (k == "snow_cover" and cam_id in no_run or k == "base_busyness" and cam_id in no_base)}
+
+
+# The same for crowds (12-17): on 11 "base" cams Sonnet's checks answer "can't tell" (a golf course, a lake, mini golf, a town
+# street, a forest, a deck over Lake Tahoe), while Haiku and the student said "quiet". Unknowns are never scored, so nothing showed it.
+NO_BASE_MIN = 10
+NO_BASE_SONNET = 0.80
+# Eyeballed: Stowe's village ice rink. The readers grade the skaters, which says nothing about the lifts.
+NO_BASE_CAMS = {"stowe-village"}
+
+
+def no_base_cams(con) -> set[str]:
+    """Cams whose view shows no base area to judge crowds by, from Sonnet's latest NO_RUN_LAST checks."""
+    checks: dict[str, list] = {}
+    for cam, v in con.execute("select cam, json_extract(fields, '$.base_busyness.value') from verifications where model like 'claude-sonnet%' "
+                              "and json_extract(fields, '$.base_busyness') is not null order by ts desc"):
+        if len(checks.setdefault(cam, [])) < NO_RUN_LAST:
+            checks[cam].append(v in (None, "unknown"))
+    return NO_BASE_CAMS | {c for c, xs in checks.items() if len(xs) >= NO_BASE_MIN and sum(xs) / len(xs) >= NO_BASE_SONNET}
 
 
 # --- Cams the edge gate holds back for fog (12-17) ----------------------------------------------------------

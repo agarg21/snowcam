@@ -110,3 +110,33 @@ def test_cleared_profile_cams_read_before_stay_student_readable(tmp_path):
     assert got == {"cleared": True, "cleared2": True, "stakey": False, "sonnet-only": False, "new": True,
                    "profiled": False, "handwritten": False}
     assert all(not c.describe for c in cams[:5])  # Haiku still waits for describe-new
+
+
+def test_unsure_busy_is_a_lean_and_blanks_only_quiet():
+    f = {"base_busyness": {"value": "busy", "conf": 0.85}}
+    out = student.fallback_fields(f, {"base_busyness": False})
+    assert out["base_busyness"] == {"value": "busy", "conf": 0.0, "lean": 0.85}
+    assert student.fallback_fields({"base_busyness": {"value": "busy", "conf": 0.45}}, {"base_busyness": False}) is None
+    from snowcam import fusion
+    base = lambda v, c=0.95: ("base", {"base_busyness": {"value": v, "conf": c}})
+    crowd = lambda *r: fusion.fuse("R", list(r), []).fused["base_busyness"]
+    assert crowd(("base", out), base("light")) is None    # not "quiet" over a possible crowd
+    assert crowd(("base", out), base("normal")) == "normal"
+    assert crowd(("base", out)) is None
+    assert crowd(base("busy"), base("light")) == "busy"
+
+
+def test_no_crowds_from_cams_without_a_base_area():
+    con = sqlite3.connect(":memory:"); con.row_factory = sqlite3.Row
+    con.executescript(store.SCHEMA); verify.ensure(con)
+    n = 0
+    for cam, unknown, total in (("golf", 12, 12), ("base", 2, 12), ("few", 5, 5)):
+        for i in range(total):
+            n += 1
+            con.execute("insert into verifications(id, reading_id, cam, ts, model, fields) values (?,?,?,?,?,?)",
+                        (n, n, cam, f"2026-12-02T{i:02d}:00:00+00:00", "claude-sonnet-x",
+                         json.dumps({"base_busyness": {"value": "unknown" if i < unknown else "light", "conf": 0.9}})))
+    assert student.no_base_cams(con) == {"golf"} | student.NO_BASE_CAMS
+    f = {"base_busyness": {"value": "light", "conf": 1.0}, "snow_cover": {"value": "good", "conf": 1.0}}
+    assert set(student.drop_no_run("golf", f, set(), {"golf"})) == {"snow_cover"}
+    assert set(student.drop_no_run("base", f, set(), {"golf"})) == set(f)

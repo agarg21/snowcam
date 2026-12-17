@@ -245,12 +245,15 @@ def _hold_unlikely(con, cam, ts: str, fields: dict) -> dict:
 
 
 def _drop_no_run(con, cam, fields: dict) -> dict:
-    """A student read without snow cover on a cam whose view shows no ski run (student.no_run_cams, once a pass)."""
+    """A student read without snow cover on a cam that shows no ski run, or crowds where it shows no base area (once a pass)."""
     from . import student
     if "no_run" not in _SOLO_STATE:
         _SOLO_STATE["no_run"] = student.no_run_cams(con)
         print(f"student: no snow cover from {len(_SOLO_STATE['no_run'])} cams with no ski run in view")
-    return student.drop_no_run(cam.id, fields, _SOLO_STATE["no_run"])
+    if "no_base" not in _SOLO_STATE:
+        _SOLO_STATE["no_base"] = student.no_base_cams(con)
+        print(f"student: no crowds from {len(_SOLO_STATE['no_base'])} cams with no base area in view")
+    return student.drop_no_run(cam.id, fields, _SOLO_STATE["no_run"], _SOLO_STATE["no_base"])
 
 
 def _student_reads(con, cam, row) -> bool:
@@ -1017,12 +1020,14 @@ def main(argv=None) -> None:
             res = retract.merge(retract.replay_unlikely(con, a.unlikely_since), retract.replay_lean(reg, con, a.unlikely_since))
             res = retract.merge(res, retract.replay_no_run(reg, con, a.unlikely_since))
             res = retract.merge(res, retract.replay_clear(reg, con, a.unlikely_since))
+            res = retract.merge(res, retract.replay_crowds(reg, con, a.unlikely_since))
             data = json.loads(retract.PATH.read_text())
             data.update(warm="guns on / snowing stored with the forecast above 5 C, or snowing with a chance of precipitation "
                              "of at most 10% (held at the read since 12-16); not snowing while a cam leaned snowing in a wet "
                              "hour (blank since 12-16); new snow / no new snow against the snow forecast (held since 12-17)",
                         no_run="snow cover that leaned on a cam with no ski run in view (not read there since 12-17)",
                         clear="visibility clear while an upper cam was in fog, read or held back by the gate (blank since 12-17)",
+                        crowds="base busyness from an unsure \"busy\" read or a cam with no base area in view (not read since 12-17)",
                         retracted=retract.merge(data["retracted"], res))
             retract.PATH.write_text(json.dumps(data, indent=1) + "\n")
             print(f"{sum(len(v) for v in res.values())} reads at {len(res)} resorts added -> {retract.PATH}")
