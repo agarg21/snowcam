@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-17T21:10Z S1 next item + health
 updated: 2026-12-17T17:40Z (pages still without cam reads: FEED_TOKEN expired 12-15, not renewed; the second feed address works, pages side has not read it yet (SC1); reads OK; API off since 12-04, billing 400; 7-day recurring $0.00)
 
 ## Now
