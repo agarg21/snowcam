@@ -175,6 +175,14 @@ off on 11-24+, 15% off in the 11-27 storm week. Replay through record(): line + 
 after 2-3 days; a per-cam isotonic value reader only on the 7 cams that track.
 
 ## S1 Unpublished resorts (health #1)
+12-17 13Z (c532ac5) visibility audited, the 21 published resorts that show it: 290 frames labelled blind (snowcam-lab labels/visibility-eye-2026-12-17.json; a8ff8d4).
+Student reads: "clear" 101 right, 0 wrong (5 had no distance in view, 1 borderline); "fog" 72 of 80 right, 4 were Boyne's gun plumes, rest borderline. No cut-off change.
+The fault was upstream: the edge gate drops fogged frames, so cams below the cloud said "clear" for the mountain (8% of "clear" passes had an upper cam held for fog; part of
+those are flat light at Breckenridge, not fog). Now the student looks at held summit/trail frames (about 20 a pass, CPU): sure fog on 63 was 46 fog, 8 covered lens, 2 plume, 7 borderline,
+0 clear, so it only blanks "clear" and never claims "fog". Guns on in the same read also drops "fog". 18 published passes since 12-10 retracted (older held frames have no image left).
+Daylight checks done: "no snow cover from 16 cams" at 12:17Z and 13:26Z; 16 "no new snow" reads held in VT/NH at 12:17Z, and fresh snow is plainly on the ground there: right.
+NEXT: (a) 2-3 days on, count passes blanked per resort from `fog_held`: a cam that is "in fog" on dry days all day is a covered lens (Mount Snow Somerset reads 1.0 on 12-17 13Z: look);
+(b) crowds (base_busyness) is the last field not audited out of sample; (c) Copper's sixth cam sheet and Donner's stream, both after 16Z.
 12-17 09Z (88f708b) snow cover audited, published resorts: 308 API-off frames labelled blind (snowcam-lab labels/cover-eye-2026-12-17.json; 84d12b7). One daylight frame per cam (200): clear calls
 161 of 162 right, 20 near the 70% line or unreadable, 18 with no ski run in view. Under conf 0.90: thin 13 right / 3 wrong, good 10 / 1 (rest can't tell): no cut-off change. Fixed: cover graded on cams with no run. Haiku said
 "unknown" there; the student can't. 16 cams by the readers' own answers (student.py no_run_cams); replay 12-04..12-17: Stowe good -> thin on 32 passes, Wisp thin -> none/good 22 (its mini golf), Angel Fire 15, Tamarack 10.
