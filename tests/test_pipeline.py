@@ -1153,6 +1153,7 @@ def test_feed_no_read_frozen_night_image_in_daylight_says_frozen():
     only_dark = _j.dumps({"checks": {"dark": {"status": "fail"}}, "metrics": {"sun_elevation": 30}})
     assert no_read_reason(only_dark) == "dark"
     assert no_read_reason(None) == "unclear view"
+    assert no_read_reason('{"checks": {"fetch": {"status": "fail"}}}') == "no recent frame"  # Copper 404
 
 
 def test_reference_refresh_moved_with_some_glare_frames(tmp_path, monkeypatch):

@@ -265,3 +265,13 @@ def test_api_off_collapses_paused_checks_and_stakes():
     off = {f.key for f in health.check(reg, con, runs=None, now=NOW)[0]}
     assert {"stalled:api-off", "cam:stakes-api-off", "cam:beta-stake2"} <= off
     assert not {"stalled:beta", "cam:beta-stake1"} & off
+
+
+def test_dead_address_says_so():
+    con, reg = _con(), _reg()
+    con.execute("insert into frames(cam, ts, gate_status, gates) values ('alpha-2', ?, 'pass', '{}')", (_t(80),))
+    for h in range(10):
+        con.execute("insert into frames(cam, ts, gate_status, gates, error) values ('alpha-2', ?, 'fail', ?, 'http 404')",
+                    (_t(h * 3), json.dumps({"checks": {"fetch": {"status": "fail"}}})))
+    line = next(f.line for f in health.cam_findings(reg, con, NOW) if f.key == "cam:alpha-2")
+    assert "http 404 every time" in line and _t(80)[:16] in line and "new address" in line

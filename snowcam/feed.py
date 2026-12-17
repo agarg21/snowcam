@@ -16,7 +16,7 @@ from .fusion import BUSY3, COVER, FUSED_FIELDS, SLOPE_ROLES, judge
 LABELS = {"Go": "Looks good", "OK": "Fair", "Busy": "Busy", "Thin cover": "Thin cover",
           "Lifts idle": "Lifts not moving", "No read": "No read"}
 NO_READ = {"offline": "feed offline", "dark": "dark", "stale": "feed frozen",
-           "visibility": "fogged in", "moved": "view moved"}
+           "visibility": "fogged in", "moved": "view moved", "fetch": "no recent frame"}
 # The same reasons inside the public line (pages print it; avoid their blocked words: open, closed, trail, run ...).
 NO_READ_LINE = {"fogged in": "fog, whiteout or a covered lens", "dark": "dark", "feed frozen": "the cam image is frozen",
                 "feed offline": "cam offline", "no recent frame": "no new cam image", "view moved": "the cam view moved",

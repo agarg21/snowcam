@@ -206,7 +206,7 @@ def cam_findings(reg, con, now: datetime) -> list[Finding]:
     for cam in reg.cams:
         if not cam.usable:
             continue
-        frames = con.execute("select gate_status, gates from frames where cam=? and ts>=?", (cam.id, since)).fetchall()
+        frames = con.execute("select gate_status, gates, error from frames where cam=? and ts>=?", (cam.id, since)).fetchall()
         if len(frames) < CAM_MIN_FRAMES:
             continue
         reads = con.execute("select count(*) from readings where cam=? and ts>=?", (cam.id, since)).fetchone()[0]
@@ -223,6 +223,10 @@ def cam_findings(reg, con, now: datetime) -> list[Finding]:
             paused.append(cam.id)
             continue
         top = ", ".join(f"{k} {n}" for k, n in reasons.most_common(2))
+        if frames and all(f["error"] for f in frames):  # nothing arrives at all: the address is dead, not the view
+            good = con.execute("select max(ts) from frames where cam=? and error is null", (cam.id,)).fetchone()[0]
+            top = f"{frames[-1]['error']} every time; last image {good[:16] + 'Z' if good else 'never'}. Look for a new " \
+                  "address on the resort's cam page"
         out.append(Finding(f"cam:{cam.id}", "cam",
                            f"{cam.resort_name} / {cam.name}: {len(frames)} frames in {CAM_WINDOW_HOURS} h, none read "
                            f"(held by: {top}).", FIX["cam"]))
