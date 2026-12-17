@@ -29,6 +29,10 @@ IR_SAT_MAX = 6.0             # mean HSV saturation below this = infrared/greysca
 MIN_BRIGHTNESS = 18.0        # mean V (0-255) below this = too dark even if lit
 STALE_HASH_DIST = 2          # perceptual-hash distance counted as "same image"
 STALE_RUN = 3                # identical frames in a row (daylight) = frozen cam
+# 12-17: the hash is blind to small changes, so a live cam on an overcast slope or a snow stake looked "frozen" (clock ticking,
+# chairs and skiers moving). A frozen cam repeats its frame exactly: of 456 daylight frames held as stale 12-14..12-17 with both images
+# kept, 178 were byte-identical to the one before with the same edge value; the other 278 all differed, and all 63 looked at were live.
+STALE_EDGE_TOL = 0.001       # relative edge difference up to which a frame with the same hash is the same image
 ABS_LOW_CONTRAST = 18.0      # grey std-dev with no reference
 ABS_LOW_EDGES = 6.0          # mean Sobel magnitude with no reference
 REF_EDGE_FAIL = 0.35         # edge ratio vs clear-day reference
@@ -165,6 +169,7 @@ def run_gates(
     offline_hashes: list[str],
     reference: Image.Image | None = None,
     reference_metrics: dict[str, float] | None = None,
+    recent_edges: list[float | None] | None = None,  # edge value per recent hash; None = unknown, the hash decides
 ) -> GateResult:
     m = metrics(im)
     elev = sun_elevation(cam, when)
@@ -190,8 +195,10 @@ def run_gates(
 
     # 3. Stale (only meaningful in daylight; night scenes barely change)
     run = 0
-    for x in recent_hashes:
-        if h - imagehash.hex_to_hash(x) <= STALE_HASH_DIST:
+    for i, x in enumerate(recent_hashes):
+        e = recent_edges[i] if recent_edges else None
+        same = e is None or abs(m["edges"] - e) <= STALE_EDGE_TOL * max(e, 1.0)
+        if same and h - imagehash.hex_to_hash(x) <= STALE_HASH_DIST:
             run += 1
         else:
             break

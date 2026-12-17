@@ -1327,3 +1327,24 @@ def test_gun_plume_is_not_fog():
     f = {"visibility": {"value": "poor", "conf": 0.96}, "snowmaking": {"value": "on", "conf": 0.9}}
     assert set(fallback_fields(f, {"visibility": True, "snowmaking": True})) == {"snowmaking"}
     assert fallback_fields(f, {"visibility": True, "snowmaking": False})["visibility"]["value"] == "fog"
+
+
+def test_stale_needs_the_same_image_not_just_the_same_hash():
+    """12-17: live cams on flat scenes share a hash from pass to pass; only an exact repeat is a frozen cam."""
+    import sqlite3
+    from snowcam import store
+    reg = load_registry()
+    noon = datetime(2026, 11, 11, 17, 0, tzinfo=timezone.utc)
+    im = Image.effect_noise((640, 360), 60).convert("RGB")
+    h, e = gates.phash(im), gates.metrics(im)["edges"]
+    stale = lambda edges: gates.run_gates(reg.cam("hunter-base"), im, noon, h, [h, h], [], recent_edges=edges).checks["stale"].status
+    assert stale([round(e, 3), round(e, 3)]) == "fail"
+    assert stale([None, None]) == "fail"  # no record of the edges: the hash decides
+    assert stale([e * 1.02, e]) == "pass"
+    assert stale([e, e * 1.02]) == "pass"  # repeated once only
+    con = sqlite3.connect(":memory:")
+    con.row_factory = sqlite3.Row
+    con.execute("create table frames (cam text, ts text, phash text, gates text)")
+    con.executemany("insert into frames values ('a', ?, ?, ?)",
+                    [("1", "aa", '{"metrics": {"edges": 5.0}}'), ("2", None, '{"checks": {}}'), ("3", "bb", None)])
+    assert store.recent_hashes(con, "a") == ["bb", "aa"] and store.recent_edges(con, "a") == [None, 5.0]

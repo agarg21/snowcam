@@ -149,6 +149,14 @@ def recent_hashes(con, cam_id: str, n: int = 5) -> list[str]:
     return [r["phash"] for r in rows]
 
 
+def recent_edges(con, cam_id: str, n: int = 5) -> list[float | None]:
+    """The edge value of the same frames as recent_hashes (the stale gate compares both)."""
+    rows = con.execute(
+        "select json_extract(gates, '$.metrics.edges') e from frames where cam=? and phash is not null order by ts desc limit ?",
+        (cam_id, n)).fetchall()
+    return [r["e"] for r in rows]
+
+
 def last_read_frame(con, cam_id: str):
     return con.execute(
         "select f.* , r.fields, r.ts as read_ts from readings r join frames f on f.id=r.frame_id "

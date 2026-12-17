@@ -184,7 +184,8 @@ def collect_once(reg, con, only: list[str] | None = None, quiet: bool = False) -
         im = g.images[0]
         h = gates.phash(im)
         ref_im, ref_m = _ref(cam.id)
-        res = gates.run_gates(cam, im, ts, h, store.recent_hashes(con, cam.id), offline, ref_im, ref_m)
+        res = gates.run_gates(cam, im, ts, h, store.recent_hashes(con, cam.id), offline, ref_im, ref_m,
+                              store.recent_edges(con, cam.id))
         path = store.save_frame_image(cam.id, ts, im)
         for i, extra in enumerate(g.images[1:], start=2):
             store.save_frame_image(cam.id, ts, extra, suffix=f"_b{i}")
