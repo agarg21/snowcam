@@ -47,6 +47,7 @@ def allowed(url):
 def candidates(hits):
     c = {}
     for h in hits:
+        h = re.sub(r"(/last\.jpg)/:/.*$", r"\1", h)  # hdrelay resize suffix; the bare frame is the same still
         for vid in re.findall(r"(?:youtube(?:-nocookie)?\.com/(?:embed|live)/|ytimg\.com/vi(?:_webp)?/|[?&]v=)([A-Za-z0-9_-]{11})", h):
             c[f"https://i.ytimg.com/vi/{vid}/maxresdefault_live.jpg"] = "youtube"
         m = re.search(r"(https://[a-z0-9]+\.hdrelay\.com)/camera/([0-9a-f]{24})", h)
