@@ -175,6 +175,13 @@ off on 11-24+, 15% off in the 11-27 storm week. Replay through record(): line + 
 after 2-3 days; a per-cam isotonic value reader only on the 7 cams that track.
 
 ## S1 Unpublished resorts (health #1)
+12-17 05Z (7d32ef2) "new snow" against the snow forecast, all published resorts. One cam's "new snow" outranks the others, so one wrong read is the page's line and a "Go".
+261 API-off frames labelled blind (snowcam-lab labels/fresh-eye-2026-12-17.json; 0d052a7), clear calls, plus Sonnet's checks 11-28..12-03:
+  "new snow" under 0.90, none forecast in 24 h: eye 10 right / 16 wrong, Sonnet 4/11 (student) 6/10 (Haiku) -> held. Same with some forecast: 19/7, Sonnet 52/2, 43/0 -> stands.
+  "New snow" at 0.90+: 45 random API-off draws 34/2; after three dry days above 5 C 0/3 -> held. "No new snow" with 60 mm+ forecast in 24 h: 11/7, Sonnet 4/10 -> held; 40-60 mm 16/0.
+Replay 12-04..12-17: 246 of 1725 "new snow" passes (191 said "Go") and 115 of 9158 "no new snow" dropped; since 12-10 also in `retracted`.
+NEXT: first daylight pass (after 14Z): "held: fresh_snow" lines in the collect log, and no loss at resorts where it really snowed. A blanket 0.90 floor was tested and not used: it would
+drop 18 right for 7 wrong of the random draws. Not audited out of sample yet: snow_cover, visibility, crowds (crowds: no eye truth; cover next, same method).
 12-17 01Z Copper (published): terrain-park poster 404 since 12-09 14:18Z; page scan 49948581661 still embeds the same ID, so it is broken resort-side: leave it ($0), it returns
 by itself. Unregistered sixth cam https://img.hdrelay.com/frames/671bcfb507697ecebbaffc13/default/last.jpg: robots allow, new image every ~5 min, 1920x1080. Night sheet
 (scan 49951518103): hut, snowy meadow, forest, peaks; no ski run seen. NEXT in daylight (after 16Z): dispatch lab-scan-wide with dir=cam-inventory-2026-12-17-copper, reuse=yes,

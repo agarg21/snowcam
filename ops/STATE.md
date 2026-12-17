@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-17T05:10Z
-updated: 2026-12-17T01:45Z (pages still without cam reads: FEED_TOKEN expired 12-15, not renewed; the second feed address works, pages side has not read it yet (SC1); reads OK; API off since 12-04, billing 400; 7-day recurring $0.00)
+run: none
+updated: 2026-12-17T05:25Z (pages still without cam reads: FEED_TOKEN expired 12-15, not renewed; the second feed address works, pages side has not read it yet (SC1); reads OK; API off since 12-04, billing 400; 7-day recurring $0.00)
 
 ## Now
 - 113 resorts monitored (+7 S6 resorts 12-06, unpublished); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -25,7 +25,6 @@ updated: 2026-12-17T01:45Z (pages still without cam reads: FEED_TOKEN expired 12
   12-11..12-15; retraining on those labels did not beat v5. Labels: snowcam-lab labels/precip-eye-2026-12-16.json.
 - 12-16 05Z (b7b05db): "snowing" also held when NWS chance of precipitation is <=10% for 5 hours (blind audit: student 3 of 56 right, 45 wrong; 240 of
   1573 such reads since 12-04). 65 more passes retracted. The offline-slate gate had no hash list: now tracked, 1 slate (Sugarbush).
-  Collect 49724725482 ran it at night (feed built, 74 retracted, push refused). First daylight "held:" lines still to be seen (QUEUE S1).
 - 12-16 13Z (daa3af2): each pass also writes the feed to this repo's `feed` branch with the built-in token (raw.githubusercontent.com/agarg21/snowcam/feed/conditions.json).
   Collect 49805668706: 82 published, 38 with fields; only the snowcam-feed push is red. Pages read it once Family Tripwise acts on data request SC1 (d78e0f4).
 - 12-16 17Z (ce52a2d): an unsure "snowing" in an hour with NWS chance above 60% blanks "not snowing" (was: dropped, other cams' "none" won). v6 falling-snow head tried, no clear gain (QUEUE S1).
@@ -33,9 +32,11 @@ updated: 2026-12-17T01:45Z (pages still without cam reads: FEED_TOKEN expired 12
   240 blind wet-hour labels (12-04..12-16): "snowing" at the 0.90 cut-off 17 right, 2 wrong. v6 retried, no clear gain (QUEUE S1).
 - 12-17 01Z (d22c3d5, 7db42c6): health splits `feed_push` (dead token) from real `runs_failed`; paused checks/stakes are one line each (112 -> 63 findings).
   That surfaced Copper's terrain-park cam: 404 since 12-09 14Z, same ID still on its page (resort side). A sixth Copper cam is live, not added yet (QUEUE S1).
+- 12-17 05Z (7d32ef2): "new snow" / "no new snow" held when the snow forecast makes it doubtful (QUEUE S1): drops 14% of "new snow" passes since 12-04, 191 of them "Go".
+  Collect 49982201939 (night): feed 05:19Z 82 published, 334 retracted reads; only the snowcam-feed push red. First daylight "held: fresh_snow" lines still to be seen.
 
 ## Owner
-- FEED_TOKEN EXPIRED 2026-12-15 13:06Z: collect 49548995636 feed push refused; last feed 12:22Z; pages hide cam reads ~18:22Z. Owner notified 09:15Z, 13:23Z, 17:30Z, 21:15Z, 12-16 01:20Z, 09:25Z, 13:40Z, 18:00Z, 21:25Z, 12-17 01:45Z. Once renewed the next pass republishes (check generated_at). LAB_TOKEN: 2027-11-24.
+- FEED_TOKEN EXPIRED 2026-12-15 13:06Z: collect 49548995636 feed push refused; last feed 12:22Z; pages hide cam reads ~18:22Z. Owner notified 09:15Z, 13:23Z, 17:30Z, 21:15Z, 12-16 01:20Z, 09:25Z, 13:40Z, 18:00Z, 21:25Z, 12-17 01:45Z, 05:25Z. Once renewed the next pass republishes (check generated_at). LAB_TOKEN: 2027-11-24.
 - SC1 may never be picked up: family-tripwise AGENTS.md tells that operator to write to ops/data-requests.md, not to read it, and SC1 is not in its QUEUE/STATE.
   Owner asked 12-17 to renew the token or tell that operator to do SC1.
 - S4: the pages side now reads new snow, base depth and open/closed itself (D63). Still move status reads into snowcam? (QUEUE S4)
