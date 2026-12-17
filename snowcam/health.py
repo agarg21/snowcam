@@ -28,6 +28,7 @@ SPEND_RATIO = 1.5       # a day above 1.5x the median of the 7 days before it
 RECURRING_BUDGET = 3.00  # owner 11-29: recurring spend at most $100/month (7-day average $/day)
 DAY_CAP = 10.0          # owner 11-29: any day above this, stop adding spend and tell the owner
 ONBOARD_DAYS = 14       # checks of resorts added in the last 14 days count as one-time onboarding
+FEED_PUSH_STEP = "Publish the text feed"  # the step name in collect.yml
 DUP_MIN_PASSES = 8      # two cams of a resort with near-identical lit frames in this many passes ...
 DUP_SHARE = 0.9         # ... and in this share of their shared passes are one stream read twice
 DUP_HASH = 2            # perceptual-hash distance counted as "the same frame"
@@ -57,6 +58,9 @@ FIX = {
     "dup": "Playbook 5b: two cams of this resort return the same frames (one stream registered twice, e.g. an "
            "ipcamlive stream path and its alias). Mark the less stable URL `usable: false`; it is read and paid twice.",
     "runs_failed": "Playbook 6: open the failed run's log; a failure in two runs in a row is a code fix, not a re-run.",
+    "feed_push": "Playbook 8: FEED_TOKEN expired or was refused; only the owner can renew it. The reads, the database and "
+                 "this repo's feed branch are unaffected. Don't re-run.",
+    "api_off": "Nothing to fix: ends by itself when the API has credits again (AGENTS.md API-off mode).",
     "runs_missing": "Playbook 6: GitHub delayed or dropped scheduled runs. Nothing to fix unless it repeats 3 days.",
     "spend": "Playbook 7: more model calls than usual. Check for a new resort, a skip rule that stopped "
              "firing (savings line), or verification picking too many reads.",
@@ -104,15 +108,18 @@ def _frozen_since(con, ids: list[str], now: datetime) -> str | None:
     return min(starts) if starts else None
 
 
+def _api_off(con, now: datetime) -> bool:
+    """API-off mode per the pipeline's own record (not this process's env: health may run without the key).
+    The record is deleted when a call works again, so a just-lapsed one means the next pass hasn't tried yet."""
+    con.execute(apistate.SCHEMA)
+    row = con.execute("select value from api_state where key='off_until'").fetchone()
+    return bool(row and _parse(row[0]) + timedelta(hours=apistate.PROBE_EVERY_H) > now)
+
+
 def resort_findings(reg, con, now: datetime) -> list[Finding]:
     out: list[Finding] = []
-    # API-off mode per the pipeline's own record (not this process's env: health may run without the key).
-    try:
-        con.execute(apistate.SCHEMA)
-        row = con.execute("select value from api_state where key='off_until'").fetchone()
-        api_off = bool(row and row[0] > now.isoformat())
-    except Exception:
-        api_off = False
+    stalled: list[str] = []
+    api_off = _api_off(con, now)
     for rid, r in reg.resorts.items():
         name = r.get("name", rid)
         ids = [c.id for c in reg.by_resort(rid)]
@@ -178,15 +185,23 @@ def resort_findings(reg, con, now: datetime) -> list[Finding]:
                                f"{name}: re-checking since taken off {since[:10]}: {n}/{SAMPLE_TARGET} fresh checks, "
                                f"agreement {ev['agreement']}, snow fields passing: {', '.join(ev['fields_ok']) or 'none'}.",
                                FIX["recheck"]))
+        elif recent == 0 and age > timedelta(hours=STALL_HOURS) and api_off:
+            stalled.append(name)
         elif recent == 0 and age > timedelta(hours=STALL_HOURS):
             out.append(Finding(f"stalled:{rid}", "stalled",
                                f"{name}: no new accuracy checks in {STALL_HOURS} h, so it can't publish.",
                                FIX["stalled"]))
+    if stalled:
+        out.append(Finding("stalled:api-off", "stalled",
+                           f"{len(stalled)} unpublished resorts get no accuracy checks. Expected: checks pause while the "
+                           f"API is off ({', '.join(stalled)}).", FIX["api_off"]))
     return out
 
 
 def cam_findings(reg, con, now: datetime) -> list[Finding]:
     out: list[Finding] = []
+    paused: list[str] = []
+    api_off = _api_off(con, now)
     since = _iso(now - timedelta(hours=CAM_WINDOW_HOURS))
     for cam in reg.cams:
         if not cam.usable:
@@ -202,10 +217,19 @@ def cam_findings(reg, con, now: datetime) -> list[Finding]:
             checks = json.loads(f["gates"] or "{}").get("checks", {}) if f["gates"] else {}
             failed = [k for k, c in checks.items() if isinstance(c, dict) and c.get("status") == "fail"]
             reasons.update(failed or [f["gate_status"] or "no gate"])
+        # A stake cam with frames that pass the gates is only waiting for its reader. One with none is still
+        # listed: its gates would hold it when the API is back too.
+        if api_off and cam.role == "stake" and any(f["gate_status"] in ("pass", "degraded") for f in frames):
+            paused.append(cam.id)
+            continue
         top = ", ".join(f"{k} {n}" for k, n in reasons.most_common(2))
         out.append(Finding(f"cam:{cam.id}", "cam",
                            f"{cam.resort_name} / {cam.name}: {len(frames)} frames in {CAM_WINDOW_HOURS} h, none read "
                            f"(held by: {top}).", FIX["cam"]))
+    if paused:
+        out.append(Finding("cam:stakes-api-off", "cam",
+                           f"{len(paused)} snow stake cams send readable frames but are not read. Expected: stake reads pause "
+                           f"while the API is off ({', '.join(paused)}).", FIX["api_off"]))
     return out
 
 
@@ -238,16 +262,26 @@ def dup_findings(reg, con, now: datetime) -> list[Finding]:
 
 
 def run_findings(runs: list[dict] | None, now: datetime) -> list[Finding]:
-    """runs: `gh run list --json conclusion,createdAt,databaseId,event,url` for collect.yml."""
+    """runs: `gh run list --json conclusion,createdAt,databaseId,event,url` for collect.yml, plus `failed_steps`
+    (names of the steps that failed) on the failed ones. A run whose only failure is the push to snowcam-feed is
+    reported apart: while that token is dead every run is red, and a real failure must still stand out."""
     if runs is None:
         return []
     # Passes come from the cron and from a timed dispatch (GitHub's cron is often late), so count both.
     day = [r for r in runs if now - _parse(r["createdAt"].replace("Z", "+00:00")) <= timedelta(hours=24)]
     out: list[Finding] = []
     failed = [r for r in day if r.get("conclusion") in ("failure", "timed_out", "startup_failure")]
+    push = [r for r in failed if r.get("failed_steps") == [FEED_PUSH_STEP]]
+    failed = [r for r in failed if r not in push]
+    if push:
+        out.append(Finding("feed_push", "feed_push",
+                           f"{len(push)} of {len(day)} runs in 24 h did everything except the push to snowcam-feed "
+                           f"(latest: {push[0].get('url', push[0].get('databaseId'))}).", FIX["feed_push"]))
     if failed:
         links = " ".join(r.get("url", str(r.get("databaseId"))) for r in failed[:3])
-        out.append(Finding("runs_failed", "runs_failed", f"{len(failed)} of {len(day)} runs failed in 24 h: {links}",
+        steps = ", ".join(dict.fromkeys(s for r in failed for s in r.get("failed_steps") or []))
+        out.append(Finding("runs_failed", "runs_failed", f"{len(failed)} of {len(day)} runs failed in 24 h: {links}"
+                           + (f" (failed at: {steps})" if steps else ""),
                            FIX["runs_failed"]))
     if len(day) < RUNS_MIN:
         out.append(Finding("runs_missing", "runs_missing",
@@ -340,7 +374,7 @@ def render(findings: list[Finding], spend_line: str, now: datetime, previous: se
     previous = previous or set()
     lines = [f"Health check {now.strftime('%Y-%m-%d %H:%MZ')}: {len(findings)} finding(s). No model calls were made.", "",
              spend_line, ""]
-    order = ["runs_failed", "no_read", "unpublished", "recheck", "stalled", "stuck", "cam", "dup", "spend", "runs_missing"]
+    order = ["runs_failed", "feed_push", "no_read", "unpublished", "recheck", "stalled", "stuck", "cam", "dup", "spend", "runs_missing"]
     for kind in order:
         group = [f for f in findings if f.kind == kind]
         if not group:

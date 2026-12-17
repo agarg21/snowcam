@@ -222,3 +222,46 @@ def test_never_read_new_resort_explained_while_api_off():
     con.execute("insert into api_state values ('off_until', ?)", ((NOW + timedelta(hours=3)).isoformat(),))
     found, _ = health.check(reg, con, runs=None, now=NOW)
     assert "profiles wait for the API" in [f.line for f in found if f.key == "no_read:alpha"][0]
+
+
+def _runs(steps_by_hour):
+    return [{"createdAt": (NOW - timedelta(hours=h)).isoformat().replace("+00:00", "Z"), "url": f"u{h}",
+             "conclusion": "failure" if steps else "success", **({"failed_steps": steps} if steps else {})}
+            for h, steps in steps_by_hour.items()]
+
+
+def test_dead_feed_token_does_not_hide_a_real_failure():
+    push = [health.FEED_PUSH_STEP]
+    only_push = health.run_findings(_runs({h: push for h in range(1, 13)}), NOW)
+    assert [f.key for f in only_push] == ["feed_push"] and "12 of 12" in only_push[0].line
+    mixed = {f.key: f.line for f in health.run_findings(
+        _runs({**{h: push for h in range(1, 13)}, 3: ["Collect, gate, read, fuse"] + push}), NOW)}
+    assert set(mixed) == {"feed_push", "runs_failed"}
+    assert mixed["runs_failed"].startswith("1 of 12") and "Collect, gate, read, fuse" in mixed["runs_failed"]
+    # unknown steps (lookup failed) stay a plain failure
+    unknown = [dict(r, failed_steps=None) for r in _runs({h: push for h in range(1, 13)})]
+    assert [f.key for f in health.run_findings(unknown, NOW)] == ["runs_failed"]
+
+
+def test_feed_push_step_name_matches_the_workflow():
+    from pathlib import Path
+    wf = (Path(__file__).parents[1] / ".github/workflows/collect.yml").read_text()
+    assert f"- name: {health.FEED_PUSH_STEP}\n" in wf
+
+
+def test_api_off_collapses_paused_checks_and_stakes():
+    con, reg = _con(), _reg()
+    for i, status in ((1, "pass"), (2, "fail")):
+        reg.cams.append(Cam(id=f"beta-stake{i}", name=f"Stake {i}", feed="still", role="stake", resort_id="beta",
+                            resort_name="Beta", lat=0, lon=0, tz="America/New_York", url="x"))
+        for h in range(10):
+            con.execute("insert into frames(cam, ts, gate_status, gates) values (?, ?, ?, '{}')",
+                        (f"beta-stake{i}", _t(h * 3), status))
+    con.execute("insert into readings(cam, ts, model) values ('beta-1', ?, 'claude-haiku-5-5')", (_t(100),))
+    on = {f.key for f in health.check(reg, con, runs=None, now=NOW)[0]}
+    assert {"stalled:beta", "cam:beta-stake1", "cam:beta-stake2"} <= on
+    con.execute("create table if not exists api_state (key text primary key, value text)")
+    con.execute("insert into api_state values ('off_until', ?)", (_t(1),))  # just lapsed, next probe pending
+    off = {f.key for f in health.check(reg, con, runs=None, now=NOW)[0]}
+    assert {"stalled:api-off", "cam:stakes-api-off", "cam:beta-stake2"} <= off
+    assert not {"stalled:beta", "cam:beta-stake1"} & off
