@@ -24,7 +24,6 @@ jobs:
 
       - name: Restore database from the data branch
         run: |
-          git fetch origin data:data
           bash .github/scripts/restore-db.sh
 
       - uses: actions/setup-python@v5

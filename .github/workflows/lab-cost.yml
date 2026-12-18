@@ -33,7 +33,6 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Restore database, references and last frames
         run: |
-          git fetch origin data:data
           bash .github/scripts/restore-db.sh
           git archive data refs | tar -x -C data || true
           git archive data last | tar -x -C data || true

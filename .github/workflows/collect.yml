@@ -29,14 +29,11 @@ jobs:
       - name: Restore database from the data branch
         id: restore
         run: |
-          git fetch origin data:data 2>/dev/null || true
-          mkdir -p data
-          if git show-ref --quiet refs/heads/data; then
-            bash .github/scripts/restore-db.sh
-            git show data:offline_hashes.txt > data/offline_hashes.txt 2>/dev/null || true
-            git archive data refs 2>/dev/null | tar -x -C data 2>/dev/null || true
-            git archive data last 2>/dev/null | tar -x -C data 2>/dev/null || true
-          fi
+          # fails the pass when the branch can't be fetched: no database, no pass (12-18 20:17Z)
+          bash .github/scripts/restore-db.sh
+          git show data:offline_hashes.txt > data/offline_hashes.txt 2>/dev/null || true
+          git archive data refs 2>/dev/null | tar -x -C data 2>/dev/null || true
+          git archive data last 2>/dev/null | tar -x -C data 2>/dev/null || true
           # lab-run spend files (lab-prompt / lab-cost push them; imported into calls once, 12-03)
           if git fetch origin labcost:labcost 2>/dev/null; then
             mkdir -p data/labcost && git archive labcost | tar -x -C data/labcost || true
@@ -155,11 +152,17 @@ jobs:
             data/archive
           retention-days: 3
 
+      # 12-18: the database must hold at least the readings this pass restored, or nothing is saved or published
+      - name: Check the database before saving it
+        id: dbok
+        if: always() && steps.restore.outcome == 'success'
+        run: bash .github/scripts/check-db.sh
+
       # Only the database, reference frames and each cam's last read frame go to the data
       # branch (one commit, replaced every run). Raw frames stay in the run artifact above.
       - name: Save database to the data branch
         # never after a failed restore: that would push an empty or partial database over the real one
-        if: always() && steps.restore.outcome == 'success'
+        if: always() && steps.dbok.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -182,7 +185,7 @@ jobs:
 
       - name: Build the text feed
         id: feed
-        if: always() && steps.restore.outcome == 'success'
+        if: always() && steps.dbok.outcome == 'success'
         run: |
           python -m snowcam.cli export-feed --out "$RUNNER_TEMP/conditions.json"
           python -c "import json,sys; d=json.load(open(sys.argv[1])); r=d['resorts']; print('feed', d['generated_at'], len(r), 'resorts,', sum(v.get('lat') is not None and bool(v.get('state')) for v in r.values()), 'with state+lat/lon,', sum(bool(v['publish']) for v in r.values()), 'published,', sum(len(x) for x in d.get('retracted', {}).values()), 'retracted reads')" "$RUNNER_TEMP/conditions.json"
