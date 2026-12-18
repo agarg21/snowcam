@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-18T17:10Z
-updated: 2026-12-18T14:05Z (pages still without cam reads: FEED_TOKEN expired 12-15, not renewed; the second feed address works, pages side has not read it yet (SC1); reads OK; API off since 12-04, billing 400; 7-day recurring $0.00)
+run: none
+updated: 2026-12-18T17:25Z (pages still without cam reads: FEED_TOKEN expired 12-15, not renewed; the second feed address works, pages side has not read it yet (SC1); reads OK; API off since 12-04, billing 400; 7-day recurring $0.00)
 
 ## Now
 - 113 resorts monitored (+7 S6 resorts 12-06, unpublished); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -23,9 +23,11 @@ updated: 2026-12-18T14:05Z (pages still without cam reads: FEED_TOKEN expired 12
   Replay 12-15..12-17: +45 cover values, 30 "No read" passes filled. Collect 50265626520 (night): 82 published, only the snowcam-feed push red; first daylight use due after 13Z.
 - 12-18 13Z (e0dbca5, 2fdbcf0): while the API is off, frames held only as "moved" are read (blind: cover 69 of 69, guns 73 of 75 right; Hidden Valley PA back). A held "new snow" blanks another cam's "no new snow".
   Collect 50309114205: feed 13:59Z 82 published, 59 with fields (West still dark), only the snowcam-feed push red. Today's earlier fixes confirmed in daylight (guns 18 of 18, held covers 6 of 6).
+- 12-18 17Z (381307f): the moved gate measures the shift at the frame's centre and ignores collapsed zoom fits: 108 of 196 "moved" frames of 12-16..12-18 were the reference's own view.
+  Collect 50347082383: Alta, Mt Bachelor and Mt Hood stakes and Sandia tram pass the gate again (they were held all day); feed 17:19Z 82 published, 81 with fields, only the snowcam-feed push red. Buck Hill reads since 15:19Z.
 
 ## Owner
-- FEED_TOKEN EXPIRED 2026-12-15 13:06Z: collect 49548995636 feed push refused; last feed 12:22Z; pages hide cam reads ~18:22Z. Owner notified 09:15Z, 13:23Z, 17:30Z, 21:15Z, 12-16 01:20Z, 09:25Z, 13:40Z, 18:00Z, 21:25Z, 12-17 (6 times), 12-18 01:40Z, 05:26Z, 09:30Z, 14:05Z. Once renewed the next pass republishes (check generated_at). LAB_TOKEN: 2027-11-24.
+- FEED_TOKEN EXPIRED 2026-12-15 13:06Z: collect 49548995636 feed push refused; last feed 12:22Z; pages hide cam reads ~18:22Z. Owner notified 09:15Z, 13:23Z, 17:30Z, 21:15Z, 12-16 01:20Z, 09:25Z, 13:40Z, 18:00Z, 21:25Z, 12-17 (6 times), 12-18 01:40Z, 05:26Z, 09:30Z, 14:05Z, 17:25Z. Once renewed the next pass republishes (check generated_at). LAB_TOKEN: 2027-11-24.
 - SC1 may never be picked up: family-tripwise AGENTS.md tells that operator to write to ops/data-requests.md, not to read it, and SC1 is not in its QUEUE/STATE.
   Owner asked 12-17 to renew the token or tell that operator to do SC1.
 - S4: the pages side now reads new snow, base depth and open/closed itself (D63). Still move status reads into snowcam? (QUEUE S4)

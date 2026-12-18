@@ -175,6 +175,13 @@ off on 11-24+, 15% off in the 11-27 storm week. Replay through record(): line + 
 after 2-3 days; a per-cam isotonic value reader only on the 7 cams that track.
 
 ## S1 Unpublished resorts (health #1)
+12-18 17Z (381307f) item (b) below done, and a bigger cause found. 8,870 daylight frames 12-16..12-18 matched again (lab/moved_gate_replay.py): the gate failed 196. The shift was measured at the top left corner, so a 4 degree
+roll or 10% zoom about the middle held a steady view all day (Alta, Mt Bachelor, Mt Hood stakes, Sandia tram); now at the centre: 83 pass. 25 "zoomed" ones were collapsed fits or under 20 features: now "can't tell".
+88 stay moved (Bear Valley, Dodge Ridge, Schweitzer sweeping; Snowbird 5780 really re-aimed); no passing frame became moved. Eyeballed every changed cam: same view, except Jay Peak and Canaan 6911 (re-aimed, both show slopes)
+and one Mt Bachelor gaftc frame that matched on its logo. This matters most with the API back: 3 of those cams are snow stakes, whose reads pause while it is off.
+Item (c) CLOSED: okemo-sugarhouse "on" on dry 12-17 and 12-18 shows real plumes behind the slope. Item (d) CLOSED: Buck Hill reads since 15:19Z. Live guns "on" at 16:18Z: 9 of 10 cams fine, Killington a0de is a glare frame (0.82).
+NEXT: (a) below, when the API returns; (b) Snowbird 5780 (steady 0.33 shift since 12-17 17Z): confirm its reference resets 12-18/19; (c) matcher fits on burned-in captions (Canaan 6758, Mt Bachelor) pass a re-aimed view:
+mask the top and bottom 6% of the frame, replayed the same way.
 12-18 13Z (e0dbca5) frames held by the moved gate alone: 1,175 daylight ones since 12-04 (about 84 a day, all resorts). 136 of the 240 "zoomed" (1.0) holds are isolated matcher slips. 85 frames at 43 cams of
 published resorts labelled blind (snowcam-lab labels/moved-eye-2026-12-18.json; 02b4985): every one shows the resort's terrain; student cover 69 right / 0 wrong, guns 73 / 2. While the API is off they are now read in
 full like passed frames (stakes excluded). Of 131 published passes 12-15..12-18 with such a frame, 6 were "No read", 13 lacked cover or guns. Live in collect 50305169703: 3 read, Hidden Valley PA back from "No read".
