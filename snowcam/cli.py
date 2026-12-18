@@ -539,7 +539,8 @@ def fog_held(reg, con, since_hours: float) -> None:
             fields, sure, embs = got = s.read_path(cam.id, r["path"])
             if cam.role in student.SOLO_ROLES:
                 n += student.log_fog(con, s, r["id"], cam.id, r["ts"], r["path"], got)
-            out = _drop_no_run(con, cam, student.held_fields(fields, sure, r["gates"]) or {}) if reads else {}
+            out = _drop_no_run(con, cam, student.held_fields(
+                fields, sure, r["gates"], lambda: gates.strong_tiles(Image.open(r["path"]).convert("RGB"))) or {}) if reads else {}
             # A full read of the same cam minutes ago (two passes close together) says more than this frame.
             near = (datetime.fromisoformat(r["ts"]) - timedelta(minutes=45)).isoformat()
             if out and not con.execute("select 1 from readings where cam=? and ts>=?", (cam.id, near)).fetchone():
@@ -573,16 +574,18 @@ def fuse_all(reg, con, window_min: int = 45) -> list[fusion.ResortState]:
                 f = json.loads(rd["fields"])
                 blocked = blocks.get(cam.id, set())
                 readings.append((cam.role, {k: v for k, v in f.items() if not verify.dropped(blocked, k, v)}))
+            # A held frame can give snow cover and still be in fog up the hill (12-18), so such a cam stays a witness against "clear".
+            if (cam.role in student.SOLO_ROLES and "visibility" not in blocks.get(cam.id, set()) and not (rd and "visibility" in f)
+                    and student.fogged(con, cam.id, since)):
+                summits = [c.id for c in reg.by_resort(rid) if c.usable and c.role == "summit"]
+                if student.lens_covered(con, cam.id, summits, now_utc().isoformat()):
+                    print(f"{cam.id:22s} held for a day while the summit cam is clear: covered lens, not fog")
+                else:
+                    fogged += 1
+            if rd:
                 continue
             fr = con.execute("select gate_status, gates from frames where cam=? and ts>=? order by ts desc limit 1",
                              (cam.id, since)).fetchone()
-            if cam.role in student.SOLO_ROLES and "visibility" not in blocks.get(cam.id, set()):
-                if student.fogged(con, cam.id, since):
-                    summits = [c.id for c in reg.by_resort(rid) if c.usable and c.role == "summit"]
-                    if student.lens_covered(con, cam.id, summits, now_utc().isoformat()):
-                        print(f"{cam.id:22s} held for a day while the summit cam is clear: covered lens, not fog")
-                    else:
-                        fogged += 1
             if fr and fr["gate_status"] in ("pass", "degraded"):
                 awaiting += 1
             elif fr and fr["gates"]:

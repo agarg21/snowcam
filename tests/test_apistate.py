@@ -152,6 +152,32 @@ def test_held_frames_give_only_cover_and_guns_the_student_sees_plainly():
     assert student.held_fields(f, sure, g(0.15)) is None
     assert student.held_fields(f, sure, None) is None
     assert student.held_fields({**f, "visibility": {"value": "poor", "conf": 0.5}}, sure, g(0.25)) is None
+    # Smooth snow in plain view (Buck Hill 12-18): its visibility says "poor", so a sure cover and edges across the view decide.
+    poor = {**f, "visibility": {"value": "poor", "conf": 0.97}}
+    assert set(student.held_fields(poor, sure, g(0.15), lambda: 0.12)) == {"snow_cover", "snowmaking"}
+    assert student.held_fields(poor, sure, g(0.15), lambda: 0.05) is None  # fog: few edges
+    assert student.held_fields({**poor, "snow_cover": {"value": "good", "conf": 0.94}}, sure, g(0.15), lambda: 0.5) is None
+    assert student.held_fields(poor, {**sure, "snow_cover": False}, g(0.15), lambda: 0.5) is None
+
+
+def test_a_held_read_in_fog_still_blanks_clear(monkeypatch):
+    from datetime import datetime, timedelta, timezone
+    from snowcam import cli
+    from snowcam.config import Registry
+    con = sqlite3.connect(":memory:"); con.row_factory = sqlite3.Row
+    con.executescript(store.SCHEMA); verify.ensure(con)
+    ts = (datetime.now(timezone.utc) - timedelta(minutes=5)).isoformat()
+    cams = [Cam(id=c, name=c, feed="still", role=role, resort_id="r", resort_name="R", lat=40.0, lon=-105.0, tz="America/Denver",
+                url="http://x") for c, role in (("top", "summit"), ("low", "trail"))]
+    cover = {"snow_cover": {"value": "good", "conf": 0.99}}
+    for i, (cid, st, f) in enumerate((("top", "fail", cover), ("low", "pass", {**cover, "visibility": {"value": "clear", "conf": 0.99}})), 1):
+        con.execute("insert into frames(id, cam, ts, gate_status) values (?,?,?,?)", (i, cid, ts, st))
+        store.insert_reading(con, i, cid, ts, "student-x", "student-x", f, store.HELD_NOTE if st == "fail" else "", {})
+    reg = Registry(cams=cams, resorts={"r": {"name": "R"}})
+    assert cli.fuse_all(reg, con)[0].fused["visibility"] == "clear"
+    con.execute("insert into fog_held(frame_id, cam, ts, conf) values (1,'top',?,0.99)", (ts,))
+    st = cli.fuse_all(reg, con)[0]
+    assert st.fused["visibility"] is None and st.fused["snow_cover"] == "good"
 
 
 def test_held_read_stands_for_its_pass_but_is_never_carried(tmp_path, monkeypatch):

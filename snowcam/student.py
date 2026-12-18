@@ -484,12 +484,24 @@ def held_for_fog(gates_json: str | None) -> bool:
 # fields are stored from such frames; nothing else is (new snow, falling snow, crowds and visibility were not judged on them).
 HELD_RATIO = 0.20
 HELD_FIELDS = ("snow_cover", "snowmaking")
+# Its visibility leans "poor" on smooth snow too (12-18: Buck Hill's only cam, a groomed slope in plain view, "No read" since 12-12
+# because the reference shows bare ground). Second way in: snow cover at 0.95+ with strong edges in 10%+ of the view (gates.strong_tiles);
+# fog, gun mist and a covered lens leave few. Cut-offs picked on 174 held frames labelled blind (cover 93 right / 1 wrong of the clear
+# calls; 62 could not be judged, 4 of them pass the cut-offs), then tried on 80 new ones it lets in: cover 68 right, 0 wrong, 4 not
+# judgeable, 8 near the good/thin line; snow guns 59 right, 1 wrong.
+HELD_COVER = 0.95
+HELD_TILES = 0.10
 
 
-def held_fields(fields: dict, sure: dict, gates_json: str | None) -> dict | None:
-    """The sure cover and snow guns of a frame held by the visibility gate alone, when the student sees through it; else None."""
+def held_fields(fields: dict, sure: dict, gates_json: str | None, tiles=lambda: 0.0) -> dict | None:
+    """The sure cover and snow guns of a frame held by the visibility gate alone, when the slope is in plain view; else None.
+    `tiles` gives gates.strong_tiles of the frame, worked out only when needed."""
     ratio = ((json.loads(gates_json or "{}") or {}).get("metrics") or {}).get("edge_ratio")
-    if ratio is None or ratio < HELD_RATIO or (fields.get("visibility") or {}).get("value") not in ("clear", "hazy"):
+    if ratio is None:
+        return None
+    through = ratio >= HELD_RATIO and (fields.get("visibility") or {}).get("value") in ("clear", "hazy")
+    cover = fields.get("snow_cover") or {}
+    if not through and not (sure.get("snow_cover") and (cover.get("conf") or 0) >= HELD_COVER and tiles() >= HELD_TILES):
         return None
     return fallback_fields({f: v for f, v in fields.items() if f in HELD_FIELDS}, sure)
 
