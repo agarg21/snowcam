@@ -1075,6 +1075,7 @@ def main(argv=None) -> None:
             res = retract.merge(res, retract.replay_clear(reg, con, a.unlikely_since))
             res = retract.merge(res, retract.replay_crowds(reg, con, a.unlikely_since))
             res = retract.merge(res, retract.replay_guns(reg, con, a.unlikely_since))
+            res = retract.merge(res, retract.replay_new_snow(reg, con, a.unlikely_since))
             data = json.loads(retract.PATH.read_text())
             data.update(warm="guns on / snowing stored with the forecast above 5 C, or snowing with a chance of precipitation "
                              "of at most 10% (held at the read since 12-16); not snowing while a cam leaned snowing in a wet "
@@ -1083,6 +1084,7 @@ def main(argv=None) -> None:
                         clear="visibility clear while an upper cam was in fog, read or held back by the gate (blank since 12-17)",
                         crowds="base busyness from an unsure \"busy\" read or a cam with no base area in view (not read since 12-17)",
                         guns="snow guns off while a cam saw them running, or on from a cam that can never tell (12-18)",
+                        new_snow="no new snow while another cam's new snow was held for want of forecast snow (blank since 12-18)",
                         retracted=retract.merge(data["retracted"], res))
             retract.PATH.write_text(json.dumps(data, indent=1) + "\n")
             print(f"{sum(len(v) for v in res.values())} reads at {len(res)} resorts added -> {retract.PATH}")

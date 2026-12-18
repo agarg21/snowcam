@@ -227,6 +227,26 @@ def replay_guns(reg, con, since: str) -> dict:
     return out
 
 
+def replay_new_snow(reg, con, since: str) -> dict:
+    """Same form as replay(): passes that stored "no new snow" while a cam's "new snow" was held, or would be now, because none was
+    forecast (blank since 12-18, fusion.NEW_SNOW_HELD)."""
+    from . import weather
+    blocks = verify.cam_blocks(con)
+    out: dict[str, dict[str, list]] = {}
+    for r in con.execute("select resort, ts, fused from resort_state where ts>=? order by ts", (since,)).fetchall():
+        if r["resort"] not in reg.resorts or json.loads(r["fused"] or "{}").get("fresh_snow") != "none":
+            continue
+        at = datetime.fromisoformat(r["ts"]).astimezone(timezone.utc)
+        then = _readings(reg, con, r["resort"], at, blocks)
+        if not any(isinstance(x := f.get("fresh_snow"), dict) and x.get("value") not in (None, "none", "unknown") for _, f in then):
+            continue
+        now = [(role, weather.hold_unlikely(con, r["resort"], r["ts"], f)[0]) for role, f in then]
+        votes = [_val(f, "fresh_snow", None) for role, f in now if role != "stake"]
+        if "none" in votes and fuse(r["resort"], now, []).fused.get("fresh_snow") is None:
+            out.setdefault(r["resort"], {})[at.isoformat(timespec="seconds")] = [PUBLIC_NAME.get("fresh_snow", "fresh_snow")]
+    return out
+
+
 def merge(a: dict, b: dict) -> dict:
     out = {rid: dict(reads) for rid, reads in a.items()}
     for rid, reads in b.items():

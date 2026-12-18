@@ -23,6 +23,7 @@ SLOPE_ROLES = ("summit", "trail", "base")
 # eyeball 12-18, 182 frames 12-04..12-17 whose "on" lost the vote: at 0.90+ 90 right / 4 wrong, under it 37 / 14 (rest can't be
 # told). Haiku at 0.90+ against Sonnet's checks: 69 of 69. So a sure "on" decides; a weaker one only blanks "off".
 GUNS_SURE = 0.90
+NEW_SNOW_HELD = 0.90  # weather.NEW_SNOW_SURE
 
 
 @dataclass
@@ -100,6 +101,12 @@ def fuse(resort_name: str, readings: list[tuple[str, dict]], no_read_reasons: li
                                              if isinstance(f.get("precip_now"), dict)):
         fused["precip_now"] = None
         conf.pop("precip_now", None)
+    # "New snow" under NEW_SNOW_HELD held because none was forecast: right 10 of 26 times, so too much for another cam's "no new snow" to be
+    # the page's line (12-18: of 18 such passes labelled blind, new snow lay there in 6). A surer read held for warmth was never right: ignored.
+    if fused["fresh_snow"] == "none" and any(x.get("value") != "none" and 0 < (x.get("held") or 0) < NEW_SNOW_HELD
+                                             for r in SLOPE_ROLES for f in by_role.get(r, []) if isinstance(x := f.get("fresh_snow"), dict)):
+        fused["fresh_snow"] = None
+        conf.pop("fresh_snow", None)
     # An unsure "busy" (student.BUSY_LEAN): not enough to say busy, too much for another cam's "quiet" to be the page's line (12-17).
     if BUSY3.get(fused["base_busyness"]) == "quiet" and any((f.get("base_busyness") or {}).get("lean") for f in by_role.get("base", [])
                                                            if isinstance(f.get("base_busyness"), dict)):

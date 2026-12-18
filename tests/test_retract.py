@@ -204,3 +204,32 @@ def test_covered_lens_is_not_fog():
     assert not covered("lens", [])       # no summit cam to say so
     assert not covered("lens", ["lens"])
     assert not covered("fog", ["top"])   # it cleared once in the day: real weather
+
+
+def test_held_new_snow_blanks_another_cams_no_new_snow():
+    from snowcam import weather
+    from snowcam.fusion import NEW_SNOW_HELD, fuse
+    assert NEW_SNOW_HELD == weather.NEW_SNOW_SURE
+    fresh = lambda **k: {"fresh_snow": {"conf": 0.0, **k}}
+    none = ("trail", {"fresh_snow": f("none", 0.97)})
+    got = lambda *r: fuse("r", list(r), []).fused["fresh_snow"]
+    assert got(none) == "none"
+    assert got(none, ("base", fresh(value="light", held=0.83))) is None
+    assert got(none, ("base", fresh(value="light", held=0.95))) == "none"   # held for three warm, dry days: never right
+    assert got(none, ("base", fresh(value="none", held=0.83))) == "none"
+    assert got(none, ("summit", {"fresh_snow": f("light", 0.95)}), ("base", fresh(value="light", held=0.83))) == "light"
+
+
+def test_replay_new_snow():
+    from snowcam import weather
+    from snowcam.config import Cam, Registry
+    con = _no_run_db()
+    cams = [Cam(id=i, name=i, feed="still", role="trail", resort_id="r", resort_name="r", lat=0, lon=0, tz="UTC", url="x") for i in "ab"]
+    for t, a in (("15", {"value": "light", "conf": 0.0, "held": 0.8}), ("19", f("none"))):
+        ts = f"2026-12-14T{t}:18:00+00:00"
+        for c, v in (("a", a), ("b", f("none", 0.95))):
+            con.execute("insert into readings(frame_id, cam, ts, model, prompt_version, fields) values (0,?,?,'student-v5','student-v5',?)",
+                        (c, ts, json.dumps({"fresh_snow": v})))
+        con.execute("insert into resort_state(resort, ts, fused) values ('r',?,?)", (f"2026-12-14T{t}:20:00+00:00", json.dumps({"fresh_snow": "none"})))
+    weather.ensure(con)
+    assert retract.replay_new_snow(Registry(cams=cams, resorts={"r": {}}), con, "2026-12-10") == {"r": {"2026-12-14T15:20:00+00:00": ["fresh_snow"]}}
