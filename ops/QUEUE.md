@@ -175,6 +175,16 @@ off on 11-24+, 15% off in the 11-27 storm week. Replay through record(): line + 
 after 2-3 days; a per-cam isotonic value reader only on the 7 cams that track.
 
 ## S1 Unpublished resorts (health #1)
+12-18 13Z (e0dbca5) frames held by the moved gate alone: 1,175 daylight ones since 12-04 (about 84 a day, all resorts). 136 of the 240 "zoomed" (1.0) holds are isolated matcher slips. 85 frames at 43 cams of
+published resorts labelled blind (snowcam-lab labels/moved-eye-2026-12-18.json; 02b4985): every one shows the resort's terrain; student cover 69 right / 0 wrong, guns 73 / 2. While the API is off they are now read in
+full like passed frames (stakes excluded). Of 131 published passes 12-15..12-18 with such a frame, 6 were "No read", 13 lacked cover or guns. Live in collect 50305169703: 3 read, Hidden Valley PA back from "No read".
+Same run, held "new snow": when its forecast hold left another cam's "no new snow" as the page's line, new snow lay there in 6 of 18 labelled frames. Such a pass now says nothing (fusion.NEW_SNOW_HELD; about 10 passes a day).
+Daylight checks due today, done on the 13:17Z pass: guns "on" right on 18 of 18 frames viewed (16 resorts); 6 of 6 held-frame covers right (Mount Snow x2, Bromley, Canaan, Winterplace, Laurel).
+Item (b) of the 09Z note CLOSED, no reference change: scoring edges against the cam's own recent snowy frames (3/7/10 days, p50/75/90) on the 301 labelled held frames leaves readable and unreadable ones overlapping
+(best: median 0.51 vs 0.27; a cut that frees 75% of the readable also frees about 30% of the unreadable). The ratio drops within one day with the light (Stratton ahch 0.41 at 13Z, 0.18 at 17Z).
+NEXT: (a) when the API is back all the API-off reads of held and moved frames stop and Buck Hill goes dark again: decide from its first checks whether Haiku should read frames the student's held rule admits; (b) matcher slips:
+raise MOVED_MIN_INLIERS for the zoom branch only, replayed on saved frames, so the gate is right with the API on too; (c) okemo-sugarhouse wet-lens guns, still open; (d) Buck Hill
+was really murky at 13:56Z (viewed; held, right): look for it in "held frames read" from the 15Z pass on; (e) Liberty's plaza cam votes "thin" (lawn in front, slopes far behind): agrees with the runs now, watch it after snow.
 12-18 09Z (3eb2411) Buck Hill was not "low cloud or wet lens" (12-14 and 12-17 notes): its only cam shows a groomed slope; the reference is bare ground, so smooth snow scored 0.15-0.25 and the student
 called it "poor". 678 daylight frames held by visibility alone 12-15..12-17 (113 cams, published); 174 labelled blind: student cover 93 right / 1 wrong of clear calls, 62 not judgeable. Cover 0.95+ and strong edges in
 10%+ of the view separates them (4 of the 62 pass); tested on 80 new frames: cover 68 / 0, guns 59 / 1 (snowcam-lab labels/held-eye-2026-12-18b.json; 205095a). Replay: cover none -> good 41, -> thin 4, two flips;
