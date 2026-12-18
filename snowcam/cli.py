@@ -363,6 +363,28 @@ def _student_fallback(con, cam, row, why: str) -> bool:
     return True
 
 
+def _moved_rows(con, since: str) -> list:
+    """This pass's unread frames that only the moved gate held."""
+    from . import student
+    rows = con.execute("select f.* from frames f left join readings r on r.frame_id=f.id "
+                       "where r.id is null and f.gate_status='fail' and f.ts>=? order by f.ts", (since,)).fetchall()
+    return _local_frames([r for r in rows if student.moved_only(r["gates"])])[0]
+
+
+def _read_moved(reg, con, rows, why: str) -> int:
+    """API off: the student reads frames that only the moved gate held (student.moved_only)."""
+    read = []
+    for row in rows:
+        try:
+            cam = reg.cam(row["cam"])
+        except KeyError:
+            continue
+        if cam.usable and (cam.describe or cam.read_before) and _student_fallback(con, cam, row, why):
+            read.append(cam.id)
+    print(f"moved frames read by the student: {len(read)} ({', '.join(read) or 'none'})")
+    return len(read)
+
+
 def read_pending(reg, con, dry_run: bool, samples: int, since_hours: float, limit: int | None) -> None:
     global _REG
     _REG = reg
@@ -371,13 +393,14 @@ def read_pending(reg, con, dry_run: bool, samples: int, since_hours: float, limi
         "select f.* from frames f left join readings r on r.frame_id=f.id "
         "where r.id is null and f.gate_status in ('pass','degraded') and f.ts>=? order by f.ts", (since,)
     ).fetchall()
+    moved = [] if dry_run else _moved_rows(con, since)
     if not dry_run:
         rows, elsewhere = _local_frames(rows)
         if elsewhere:
             print(f"{elsewhere} unread frames from an earlier pass (images not on this runner) left alone")
     if limit:
         rows = rows[:limit]
-    if not rows:
+    if not rows and not moved:
         print("no usable unread frames")
         return
     from . import apistate
@@ -385,6 +408,7 @@ def read_pending(reg, con, dry_run: bool, samples: int, since_hours: float, limi
     fallback = 0
     if api_off:
         print(f"API off ({api_why}): the student reads what it can; stake reads pause")
+        fallback += _read_moved(reg, con, moved, api_why)
     month = now_utc().strftime("%Y-%m")
     try:
         spent = con.execute("select coalesce(sum(cost),0) from calls where ts like ?", (month + "%",)).fetchone()[0]
@@ -480,6 +504,7 @@ def read_pending(reg, con, dry_run: bool, samples: int, since_hours: float, limi
         apistate.mark_off(con, f"{type(billing).__name__}: {billing}")
         n = sum(_student_fallback(con, cam, row, "billing error") for (row, cam, _, _), _, _, e in results if e is not None)
         n += sum(_student_fallback(con, cam, row, "billing error") for row, cam in awaiting_profile)
+        n += _read_moved(reg, con, moved, "billing error")
         print(f"student fallback reads after the billing error: {n}")
     elif jobs and any(e is None for _, _, _, e in results):
         apistate.mark_on(con)

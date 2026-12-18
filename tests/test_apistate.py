@@ -223,3 +223,38 @@ def test_held_read_stands_for_its_pass_but_is_never_carried(tmp_path, monkeypatc
     assert store.last_read_frame(con, "a")["id"] == 3
     con.execute("insert into skips(ts, cam, reason) values (?,?,?)", (now.isoformat(), "a", "calm"))
     assert set(json.loads(store.current_reading(con, "a", back(minutes=1), back(hours=3))["fields"])) == {"visibility"}
+
+
+def test_moved_only_frames_are_read_by_the_student_while_api_off(tmp_path, monkeypatch):
+    """12-18: every one of 85 "moved" frames looked at still showed the slope; a second failed gate, a stake or the API on keeps the hold."""
+    from datetime import datetime, timedelta, timezone
+    from snowcam.config import Registry
+    con = sqlite3.connect(":memory:"); con.row_factory = sqlite3.Row
+    con.executescript(store.SCHEMA); verify.ensure(con)
+    img = tmp_path / "a.jpg"; Image.new("RGB", (64, 36)).save(img)
+    g = lambda *bad: json.dumps({"metrics": {"sun_elevation": 20}, "checks": {k: {"status": "fail" if k in bad else "degraded"}
+                                                                              for k in ("moved", "visibility", "stale")}})
+    assert student.moved_only(g("moved"))
+    assert not student.moved_only(g("moved", "visibility")) and not student.moved_only(g()) and not student.moved_only(None)
+    mk = lambda cid, role="trail": Cam(id=cid, name=cid, feed="still", role=role, resort_id="r", resort_name="R", lat=40.0, lon=-105.0,
+                                       tz="America/Denver", describe="A run.", url="http://x")
+    ts = (datetime.now(timezone.utc) - timedelta(minutes=5)).isoformat()
+    for cid, bad in (("moved", ("moved",)), ("foggy", ("moved", "visibility")), ("stake", ("moved",))):
+        con.execute("insert into frames(cam, ts, path, gate_status, gates) values (?,?,?,?,?)", (cid, ts, str(img), "fail", g(*bad)))
+
+    class S:
+        version, backbones = "x", ["m"]
+        def read_path(self, cam, path):
+            return {"snow_cover": {"value": "good", "conf": 0.97}}, {"snow_cover": True}, []
+    monkeypatch.setattr(store, "DATA", tmp_path)
+    monkeypatch.setattr(student, "solo_reader", lambda: S())
+    monkeypatch.setattr(student, "EMB_DIR", tmp_path / "emb")
+    monkeypatch.setattr(cli, "_SOLO_STATE", {})
+    reg = Registry(cams=[mk("moved"), mk("foggy"), mk("stake", "stake")], resorts={})
+    read = lambda: [r[0] for r in con.execute("select cam from readings")]
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "x"); monkeypatch.setenv("SNOWCAM_API", "")
+    cli.read_pending(reg, con, False, 1, 0.5, None)
+    assert read() == []
+    monkeypatch.setenv("SNOWCAM_API", "off")
+    cli.read_pending(reg, con, False, 1, 0.5, None)
+    assert read() == ["moved"]

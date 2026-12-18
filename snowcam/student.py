@@ -478,6 +478,16 @@ def held_for_fog(gates_json: str | None) -> bool:
         [k for k, c in (g.get("checks") or {}).items() if c.get("status") == "fail"] == ["visibility"]
 
 
+def moved_only(gates_json: str | None) -> bool:
+    """The moved gate alone failed the frame. The cam was nudged, zoomed or swept, or the matcher slipped (136 of the 240 "zoomed" holds
+    since 12-04 had a matching frame on both sides); the student does not lean on the reference. Blind eyeball 12-18, 85 such daylight
+    frames at 43 cams of published resorts, 12-15..12-18: all show the resort's terrain plainly; sure snow cover 69 right / 0 wrong,
+    snow guns 73 / 2. So while the API is off they are read like a frame that passed. Haiku's reads keep the gate: its prompt carries
+    the old view's profile and reference."""
+    checks = (json.loads(gates_json or "{}") or {}).get("checks") or {}
+    return [k for k, c in checks.items() if c.get("status") == "fail"] == ["moved"]
+
+
 # The other held frames (12-18): the edge ratio also falls in shade, glare, flat light and on smooth new snow, so frames that show
 # the slope plainly were dropped. Blind eyeball, 107 held daylight frames 12-15..12-17 (46 cams, at most 4 each) with the student's visibility
 # on clear or hazy and edge ratio 0.20+: sure snow cover 91 right of 92, snow guns 82 of 83. So while the API is off those two
