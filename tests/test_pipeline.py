@@ -1360,3 +1360,32 @@ def test_stale_needs_the_same_image_not_just_the_same_hash():
     con.executemany("insert into frames values ('a', ?, ?, ?)",
                     [("1", "aa", '{"metrics": {"edges": 5.0}}'), ("2", None, '{"checks": {}}'), ("3", "bb", None)])
     assert store.recent_hashes(con, "a") == ["bb", "aa"] and store.recent_edges(con, "a") == [None, 5.0]
+
+
+def test_moved_gate_measures_at_the_centre_and_ignores_collapsed_fits(monkeypatch):
+    # 12-18: a small roll or zoom about the middle is the same view (Mt Bachelor, Alta, Sandia tram held all day); a real shift or zoom
+    # is not; a fit that collapses on one point says nothing.
+    import cv2
+    import numpy as np
+    from PIL import Image
+    from snowcam import gates
+    rng = np.random.default_rng(3)
+    big = cv2.GaussianBlur(cv2.resize(rng.integers(0, 255, (120, 200, 3), dtype=np.uint8), (1000, 600), interpolation=cv2.INTER_NEAREST), (3, 3), 0)
+
+    def view(angle=0.0, zoom=1.0, dx=0):
+        M = cv2.getRotationMatrix2D((500, 300), angle, zoom)
+        M[0, 2] += dx
+        return Image.fromarray(cv2.warpAffine(big, M, (1000, 600))[120:480, 180:820])
+    ref = view()
+    assert gates._view_shift(view(angle=4), ref) < gates.MOVED_FRAC / 2
+    assert gates._view_shift(view(zoom=1.1), ref) < gates.MOVED_FRAC / 2
+    assert gates._view_shift(view(dx=80), ref) > gates.MOVED_FRAC
+    assert gates._view_shift(view(zoom=1.3), ref) == 1.0
+
+    def fit(scale, n):
+        M = np.array([[scale, 0, 100.0], [0, scale, 50.0]])
+        monkeypatch.setattr(cv2, "estimateAffinePartial2D", lambda src, dst, **k: (M, np.array([[1]] * n + [[0]] * 5, dtype=np.uint8)))
+        return gates._view_shift(ref, ref)
+    assert fit(0.001, 40) is None            # collapsed
+    assert fit(0.75, 15) is None             # too few features for a zoom
+    assert fit(0.75, 30) == 1.0

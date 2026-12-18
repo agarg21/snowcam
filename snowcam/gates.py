@@ -47,6 +47,12 @@ STRONG_EDGE = 100.0          # 97th percentile Sobel magnitude in a tile
 CLEAR_TILES = 0.40
 MOVED_FRAC = 0.06            # view shift (RANSAC fit) as a fraction of width
 MOVED_MIN_INLIERS = 12       # fewer agreeing features than this: can't tell (degraded)
+# 12-18: 8,870 daylight frames of 12-16..12-18 matched again (lab/moved_gate_replay.py). The shift was measured at the frame's top left corner,
+# where a small roll or zoom about the middle adds up: steady views with a 4 degree roll or a 10% zoom were held all day (Alta and Mt Bachelor stakes,
+# Sandia tram, Mt Hood Meadows stake). It is now measured at the centre. And "zoomed" was mostly a failed fit: many features agreeing on one point
+# (scale near 0), or under 20 of them in a corner; at 12 of the 14 cams (not Jay Peak and one Canaan Valley cam, really re-aimed) such a frame was the reference's own view.
+MOVED_SCALES = (0.5, 2.0)    # a fitted zoom outside this is a collapsed fit: can't tell
+ZOOM_MIN_INLIERS = 20        # agreeing features needed to call a zoom change
 
 
 @dataclass
@@ -135,8 +141,9 @@ def _view_shift(im: Image.Image, ref: Image.Image) -> float | None:
     """How far the view has moved from the reference, as a fraction of frame width.
 
     Matches ORB features with a ratio test, then fits a similarity transform with RANSAC so
-    that wrong matches (new snow, low sun, people) cannot drag the estimate. Returns None
-    when too few features agree to tell. A zoom change counts as moved.
+    that wrong matches (new snow, low sun, people) cannot drag the estimate. The shift is the
+    one at the frame's centre. Returns None when too few features agree to tell or the fit
+    collapsed. A zoom change of more than 15% counts as moved.
     """
     a = cv2.cvtColor(_work(im), cv2.COLOR_BGR2GRAY)
     b = cv2.cvtColor(_work(ref), cv2.COLOR_BGR2GRAY)
@@ -155,9 +162,13 @@ def _view_shift(im: Image.Image, ref: Image.Image) -> float | None:
     if M is None or inliers is None or int(inliers.sum()) < MOVED_MIN_INLIERS:
         return None
     scale = float(np.hypot(M[0, 0], M[1, 0]))
+    if not MOVED_SCALES[0] <= scale <= MOVED_SCALES[1]:
+        return None
     if abs(scale - 1) > 0.15:
-        return 1.0
-    return float(np.hypot(M[0, 2], M[1, 2]) / a.shape[1])
+        return 1.0 if int(inliers.sum()) >= ZOOM_MIN_INLIERS else None
+    h, w = a.shape
+    cx, cy = M @ np.array([w / 2, h / 2, 1.0])
+    return float(np.hypot(cx - w / 2, cy - h / 2) / w)
 
 
 def run_gates(
