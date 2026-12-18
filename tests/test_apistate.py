@@ -140,3 +140,60 @@ def test_no_crowds_from_cams_without_a_base_area():
     f = {"base_busyness": {"value": "light", "conf": 1.0}, "snow_cover": {"value": "good", "conf": 1.0}}
     assert set(student.drop_no_run("golf", f, set(), {"golf"})) == {"snow_cover"}
     assert set(student.drop_no_run("base", f, set(), {"golf"})) == set(f)
+
+
+def test_held_frames_give_only_cover_and_guns_the_student_sees_plainly():
+    g = lambda r: json.dumps({"metrics": {"edge_ratio": r}})
+    f = {"visibility": {"value": "hazy", "conf": 0.5}, "snow_cover": {"value": "good", "conf": 0.97}, "snowmaking": {"value": "on", "conf": 0.9},
+         "fresh_snow": {"value": "some", "conf": 0.99}, "precip_now": {"value": "snow", "conf": 0.99}, "base_busyness": {"value": "busy", "conf": 0.8}}
+    sure = {k: True for k in f}
+    assert set(student.held_fields(f, sure, g(0.25))) == {"snow_cover", "snowmaking"}
+    assert set(student.held_fields(f, {**sure, "snowmaking": False}, g(0.25))) == {"snow_cover"}
+    assert student.held_fields(f, sure, g(0.15)) is None
+    assert student.held_fields(f, sure, None) is None
+    assert student.held_fields({**f, "visibility": {"value": "poor", "conf": 0.5}}, sure, g(0.25)) is None
+
+
+def test_held_read_stands_for_its_pass_but_is_never_carried(tmp_path, monkeypatch):
+    from datetime import datetime, timedelta, timezone
+    from PIL import Image
+    from snowcam import cli
+    from snowcam.config import Registry
+    con = sqlite3.connect(":memory:"); con.row_factory = sqlite3.Row
+    con.executescript(store.SCHEMA); verify.ensure(con)
+    now = datetime.now(timezone.utc)
+    img = tmp_path / "a.jpg"; Image.new("RGB", (64, 36)).save(img)
+    held = json.dumps({"status": "fail", "metrics": {"edge_ratio": 0.25, "sun_elevation": 20}, "checks": {"visibility": {"status": "fail"}}})
+    mk = lambda cid: Cam(id=cid, name=cid, feed="still", role="trail", resort_id="r", resort_name="R", lat=40.0, lon=-105.0,
+                         tz="America/Denver", describe="A run.", url="http://x")
+    ts = (now - timedelta(minutes=5)).isoformat()
+    for i, cid in enumerate(("a", "b"), 1):
+        con.execute("insert into frames(id, cam, ts, path, gate_status, gates) values (?,?,?,?,?,?)", (i, cid, ts, str(img), "fail", held))
+    old = (now - timedelta(hours=2)).isoformat()
+    con.execute("insert into frames(id, cam, ts, gate_status) values (3,'a',?,'pass')", (old,))
+    store.insert_reading(con, 3, "a", old, "student-x", "student-x", {"visibility": {"value": "clear", "conf": 0.99}}, "student read", {})
+    store.insert_reading(con, 2, "b", (now - timedelta(minutes=12)).isoformat(), "student-x", "student-x",
+                         {"visibility": {"value": "clear", "conf": 0.99}}, "student read", {})  # read in full minutes ago
+
+    class S:
+        version = "x"
+        backbones = ["m"]
+        def read_path(self, cam, path):
+            f = {"visibility": {"value": "clear", "conf": 0.6}, "snow_cover": {"value": "good", "conf": 0.97}, "fresh_snow": {"value": "some", "conf": 0.99}}
+            return f, {"visibility": False, "snow_cover": True, "fresh_snow": True}, []
+    monkeypatch.setattr(student, "solo_reader", lambda: S())
+    monkeypatch.setattr(student, "EMB_DIR", tmp_path / "emb")
+    monkeypatch.setattr(cli, "_SOLO_STATE", {})
+    reg = Registry(cams=[mk("a"), mk("b")], resorts={})
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "x"); monkeypatch.setenv("SNOWCAM_API", "")
+    cli.fog_held(reg, con, 0.5)
+    count = lambda cid: con.execute("select count(*) from readings where cam=?", (cid,)).fetchone()[0]
+    assert (count("a"), count("b")) == (1, 1)  # API on: the gate stands
+    monkeypatch.setenv("SNOWCAM_API", "off")
+    cli.fog_held(reg, con, 0.5)
+    assert (count("a"), count("b")) == (2, 1)
+    back = lambda **k: (now - timedelta(**k)).isoformat()
+    assert set(json.loads(store.current_reading(con, "a", back(minutes=45), back(hours=3))["fields"])) == {"snow_cover"}
+    assert store.last_read_frame(con, "a")["id"] == 3
+    con.execute("insert into skips(ts, cam, reason) values (?,?,?)", (now.isoformat(), "a", "calm"))
+    assert set(json.loads(store.current_reading(con, "a", back(minutes=1), back(hours=3))["fields"])) == {"visibility"}

@@ -460,10 +460,27 @@ def held_for_fog(gates_json: str | None) -> bool:
         [k for k, c in (g.get("checks") or {}).items() if c.get("status") == "fail"] == ["visibility"]
 
 
-def log_fog(con, s: "Student", frame_id: int, cam: str, ts: str, path) -> bool:
-    """Read one gate-held frame; log the cam as fogged when the student is sure. True when logged."""
+# The other held frames (12-18): the edge ratio also falls in shade, glare, flat light and on smooth new snow, so frames that show
+# the slope plainly were dropped. Blind eyeball, 107 held daylight frames 12-15..12-17 (46 cams, at most 4 each) with the student's visibility
+# on clear or hazy and edge ratio 0.20+: sure snow cover 91 right of 92, snow guns 82 of 83. So while the API is off those two
+# fields are stored from such frames; nothing else is (new snow, falling snow, crowds and visibility were not judged on them).
+HELD_RATIO = 0.20
+HELD_FIELDS = ("snow_cover", "snowmaking")
+
+
+def held_fields(fields: dict, sure: dict, gates_json: str | None) -> dict | None:
+    """The sure cover and snow guns of a frame held by the visibility gate alone, when the student sees through it; else None."""
+    ratio = ((json.loads(gates_json or "{}") or {}).get("metrics") or {}).get("edge_ratio")
+    if ratio is None or ratio < HELD_RATIO or (fields.get("visibility") or {}).get("value") not in ("clear", "hazy"):
+        return None
+    return fallback_fields({f: v for f, v in fields.items() if f in HELD_FIELDS}, sure)
+
+
+def log_fog(con, s: "Student", frame_id: int, cam: str, ts: str, path, read: tuple | None = None) -> bool:
+    """Read one gate-held frame (`read`: its read_path answer, if known); log the cam as fogged when the student is sure.
+    True when logged."""
     con.executescript(FOG_SCHEMA)
-    fields, sure, _ = s.read_path(cam, path)
+    fields, sure, _ = read or s.read_path(cam, path)
     v = fields.get("visibility") or {}
     if v.get("value") != "poor" or not sure.get("visibility"):
         return False

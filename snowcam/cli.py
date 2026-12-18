@@ -511,8 +511,10 @@ def read_pending(reg, con, dry_run: bool, samples: int, since_hours: float, limi
 
 
 def fog_held(reg, con, since_hours: float) -> None:
-    """The student looks at this pass's summit and trail frames that the gate held back for fog (student.log_fog)."""
-    from . import student
+    """The student looks at this pass's frames that the visibility gate held back. A summit or trail cam it is sure is in fog
+    is logged (student.log_fog); while the API is off, snow cover and snow guns it sees plainly are stored (student.held_fields)."""
+    from . import apistate, student
+    api_off, _ = apistate.off(con)
     since = (now_utc() - timedelta(hours=since_hours)).isoformat()
     con.executescript(student.FOG_SCHEMA)
     todo = []
@@ -522,19 +524,33 @@ def fog_held(reg, con, since_hours: float) -> None:
             cam = reg.cam(r["cam"])
         except KeyError:
             continue
-        if cam.usable and cam.role in student.SOLO_ROLES and student.held_for_fog(r["gates"]) and Path(r["path"]).exists():
-            todo.append(r)
+        reads = api_off and cam.role != "stake" and (cam.describe or cam.read_before)
+        if cam.usable and (cam.role in student.SOLO_ROLES or reads) and student.held_for_fog(r["gates"]) and Path(r["path"]).exists():
+            todo.append((r, cam, reads))
     s = student.solo_reader() if todo else None
     if s is None:
         return
-    n = 0
-    for r in todo:
+    n, seen = 0, []
+    for r, cam, reads in todo:
         try:
-            n += student.log_fog(con, s, r["id"], r["cam"], r["ts"], r["path"])
+            fields, sure, embs = got = s.read_path(cam.id, r["path"])
+            if cam.role in student.SOLO_ROLES:
+                n += student.log_fog(con, s, r["id"], cam.id, r["ts"], r["path"], got)
+            out = _drop_no_run(con, cam, student.held_fields(fields, sure, r["gates"]) or {}) if reads else {}
+            # A full read of the same cam minutes ago (two passes close together) says more than this frame.
+            near = (datetime.fromisoformat(r["ts"]) - timedelta(minutes=45)).isoformat()
+            if out and not con.execute("select 1 from readings where cam=? and ts>=?", (cam.id, near)).fetchone():
+                out = _hold_unlikely(con, cam, r["ts"], out)
+                rid = store.insert_reading(con, r["id"], cam.id, r["ts"], f"student-{s.version}", f"student-{s.version}", out,
+                                           f"{store.HELD_NOTE}: the student sees through it (snow cover and snow guns only)", {})
+                student.log_pred(con, s, rid, r["id"], cam.id, r["ts"], fields, sure, embs)
+                seen.append(cam.id)
         except Exception as e:  # a bad frame must not cost the pass
             print(f"{r['cam']:22s} student error {type(e).__name__}: {str(e)[:120]}")
     con.commit()
     print(f"frames held back for fog: {len(todo)} looked at by the student, {n} in fog")
+    if api_off:
+        print(f"held frames read for snow cover and snow guns: {len(seen)} ({', '.join(seen) or 'none'})")
 
 
 def fuse_all(reg, con, window_min: int = 45) -> list[fusion.ResortState]:

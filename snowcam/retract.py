@@ -19,7 +19,7 @@ import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from . import verify
+from . import store, verify
 from .fusion import COVER, MIN_CONF, fuse
 
 PATH = Path(__file__).with_name("retractions.json")
@@ -60,7 +60,7 @@ def _readings(reg, con, rid: str, at: datetime, blocks: dict, window_min: int = 
                          (cam.id, since, upto)).fetchone()
         if not rd and con.execute("select 1 from skips where cam=? and reason in ('same','calm') and ts>=? and ts<=?",
                                   (cam.id, since, upto)).fetchone():
-            rd = con.execute("select fields from readings where cam=? and ts>=? and ts<=? order by ts desc limit 1",
+            rd = con.execute(f"select fields from readings where cam=? and ts>=? and ts<=? and {store.NOT_HELD} order by ts desc limit 1",
                              (cam.id, carry, upto)).fetchone()
         if rd:
             f = json.loads(rd["fields"])

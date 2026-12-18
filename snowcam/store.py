@@ -157,10 +157,16 @@ def recent_edges(con, cam_id: str, n: int = 5) -> list[float | None]:
     return [r["e"] for r in rows]
 
 
+# A read from a frame the visibility gate held (student.held_fields, 12-18) has only snow cover and snow guns: it stands for its own pass,
+# but is never carried over a skipped frame, and never the reason to skip one.
+HELD_NOTE = "held frame"
+NOT_HELD = f"coalesce(notes, '') not like '{HELD_NOTE}%'"
+
+
 def last_read_frame(con, cam_id: str):
     return con.execute(
         "select f.* , r.fields, r.ts as read_ts from readings r join frames f on f.id=r.frame_id "
-        "where r.cam=? order by r.ts desc limit 1", (cam_id,)  # skipped frames add no reading
+        f"where r.cam=? and {NOT_HELD} order by r.ts desc limit 1", (cam_id,)  # skipped frames add no reading
     ).fetchone()
 
 
@@ -176,7 +182,7 @@ def current_reading(con, cam_id: str, since: str, carry_since: str):
                      (cam_id, since)).fetchone()
     if not rd and con.execute("select 1 from skips where cam=? and reason in ('same','calm') and ts>=?",
                               (cam_id, since)).fetchone():
-        rd = con.execute("select ts, fields from readings where cam=? and ts>=? order by ts desc limit 1",
+        rd = con.execute(f"select ts, fields from readings where cam=? and ts>=? and {NOT_HELD} order by ts desc limit 1",
                          (cam_id, carry_since)).fetchone()
     return rd
 
