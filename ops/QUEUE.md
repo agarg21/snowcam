@@ -175,6 +175,12 @@ off on 11-24+, 15% off in the 11-27 storm week. Replay through record(): line + 
 after 2-3 days; a per-cam isotonic value reader only on the 7 cams that track.
 
 ## S1 Unpublished resorts (health #1)
+12-18 01Z (0232fb3) held-frame question below answered. 897 daylight frames held by visibility alone (artifacts 12-15..12-17): student clear/hazy with edge ratio 0.20+ on 153 at 46 cams.
+107 of them labelled blind, at most 4 a cam (snowcam-lab labels/held-eye-2026-12-18.json; 01712ab), sure student calls: cover 91 right / 1 wrong (Taos ridge, trees only), guns 82 / 1. Now stored, API-off only,
+those two fields only (about 4 a pass); a held read stands for its own pass, is never carried and never causes a skip. Replay on 5412 published passes: cover none -> good 38, -> thin 2; guns none -> on 7, -> off 4,
+off -> on 3 (Stratton, guns blowing: right), on -> off 1 (Breckenridge 12-16 19Z: one cam "on" outvoted by two "off"). 13 "No read" passes filled.
+NEXT: (a) first daylight pass 12-18 (after 13Z): the line "held frames read for snow cover and snow guns: N"; (b) guns: one cam plainly "on" loses a 1-2 vote, though guns on one run are still guns on. Count such passes
+since 12-04 and eyeball them before changing the vote; (c) unsure "poor" frames (193) stay held: not judged. Frames of 12-15 leave the artifacts on 12-18.
 12-17 21Z (14532c2) "frozen" cams that were live. The stale gate compared a coarse hash only, so overcast slopes and snow stakes looked frozen while clocks, chairs and skiers moved.
 456 daylight stale holds 12-14..12-17 with both images kept: 178 byte-identical to the frame before (same edge value), 278 different; 63 of those looked at (one per cam + the closest pairs), all live.
 Now stale = same hash AND same edge value (within 0.1%). Replay since 12-10: 1533 of 2525 daylight stale holds released (about 190 a day; 1368 had no other fault), 64 "No read" passes at published resorts
