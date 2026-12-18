@@ -175,6 +175,12 @@ off on 11-24+, 15% off in the 11-27 storm week. Replay through record(): line + 
 after 2-3 days; a per-cam isotonic value reader only on the 7 cams that track.
 
 ## S1 Unpublished resorts (health #1)
+12-18 05Z (9ba05a9) item (b) below done: snow guns vote. Since 12-04 a cam said "on" in 996 passes at published resorts; in 505 the vote said "off" (hunter-mid, Stowe village, Killington, Boyne, Seven Springs...).
+232 frames labelled blind, at most 4 a cam (snowcam-lab labels/guns-eye-2026-12-18.json; 368e34d). Outvoted "on", right / wrong / can't tell: 0.90+ 90/4/12, 0.80-0.90 23/7/14, under 0.80 14/7/11. Haiku "on" at 0.90+ vs Sonnet 69 of 69.
+Now 0.90+ decides "on"; a weaker outvoted "on" leaves the field blank. 8 cams where Haiku never saw guns and could not tell on 90%+ of 40+ reads give no student guns (Timberline lodge: chimney steam; Sierra 1-ffkh: iced lens).
+Replay since 12-04, resorts that publish the field: off -> on 218, off -> none 192, on -> none/off 7, of 11131 passes. 276 stored values retracted since 12-11. "Off" reads beside them: 38 of 42 clear calls right.
+NEXT: (a) first daylight pass 12-18 (after 13Z): "no snow guns from 8 cams" line, and look at the frames of 5-10 resorts newly "on"; (b) okemo-sugarhouse said "on" from a wet lens in rain (12-16, 3 of 3 wrong,
+one at 0.925): if it repeats on a dry day, block that field there; (c) item (a) of the 01Z note (held frames) is still due in the same pass.
 12-18 01Z (0232fb3) held-frame question below answered. 897 daylight frames held by visibility alone (artifacts 12-15..12-17): student clear/hazy with edge ratio 0.20+ on 153 at 46 cams.
 107 of them labelled blind, at most 4 a cam (snowcam-lab labels/held-eye-2026-12-18.json; 01712ab), sure student calls: cover 91 right / 1 wrong (Taos ridge, trees only), guns 82 / 1. Now stored, API-off only,
 those two fields only (about 4 a pass); a held read stands for its own pass, is never carried and never causes a skip. Replay on 5412 published passes: cover none -> good 38, -> thin 2; guns none -> on 7, -> off 4,
