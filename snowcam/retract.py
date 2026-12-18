@@ -203,6 +203,30 @@ def replay_crowds(reg, con, since: str) -> dict:
     return out
 
 
+def replay_guns(reg, con, since: str) -> dict:
+    """Same form as replay(): passes whose stored snow guns value stood against a cam that saw them running (fusion.GUNS_SURE), or
+    leaned on "on" from a cam where the readers could never tell (student.no_guns_cams), where today's rules (12-18) answer otherwise."""
+    from . import student, weather
+    no_guns, blocks = student.no_guns_cams(con), verify.cam_blocks(con)
+    out: dict[str, dict[str, list]] = {}
+    for r in con.execute("select resort, ts, fused from resort_state where ts>=? order by ts", (since,)).fetchall():
+        was = json.loads(r["fused"] or "{}").get("snowmaking") if r["resort"] in reg.resorts else None
+        if was is None:
+            continue
+        at = datetime.fromisoformat(r["ts"]).astimezone(timezone.utc)
+        then = _readings(reg, con, r["resort"], at, blocks, with_cam=True)
+        votes = [_val(f, "snowmaking", None) for _, role, f in then if role in VOTED["snowmaking"][0]]
+        # No cam saw guns, or the replay did not rebuild this pass: say nothing about it.
+        if "on" not in votes or was not in votes or votes.count(was) < len(votes) - votes.count(None) - votes.count(was):
+            continue
+        warm = weather.too_warm(con, r["resort"], at)
+        now = [(role, {k: v for k, v in f.items() if k != "snowmaking" or not (cam in no_guns or warm and v.get("value") == "on")})
+               for cam, role, f in then]
+        if fuse(r["resort"], now, []).fused.get("snowmaking") != was:
+            out.setdefault(r["resort"], {})[at.isoformat(timespec="seconds")] = ["snowmaking"]
+    return out
+
+
 def merge(a: dict, b: dict) -> dict:
     out = {rid: dict(reads) for rid, reads in a.items()}
     for rid, reads in b.items():

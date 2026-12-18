@@ -416,9 +416,27 @@ def no_run_cams(con) -> set[str]:
     return {cam for cam in out if not checks.get(cam) or sum(checks[cam]) / len(checks[cam]) >= NO_RUN_SONNET}
 
 
-def drop_no_run(cam_id: str, fields: dict, no_run: set[str], no_base: set[str] = frozenset()) -> dict:
-    """A student read's fields without snow cover when the cam shows no ski run, and without crowds when it shows no base."""
-    return {k: v for k, v in fields.items() if not (k == "snow_cover" and cam_id in no_run or k == "base_busyness" and cam_id in no_base)}
+def drop_no_run(cam_id: str, fields: dict, no_run: set[str], no_base: set[str] = frozenset(), no_guns: set[str] = frozenset()) -> dict:
+    """A student read's fields without snow cover when the cam shows no ski run, without crowds when it shows no base, and
+    without snow guns when the readers could never tell."""
+    out = {"snow_cover": no_run, "base_busyness": no_base, "snowmaking": no_guns}
+    return {k: v for k, v in fields.items() if cam_id not in out.get(k, ())}
+
+
+# And for snow guns (12-18): on a few cams Haiku nearly always answered "unknown" and never once "on" (Timberline's lodge, whose
+# chimney steam the student called guns; a Sierra cam with an iced lens). One sure "on" now decides the field, so these give none.
+NO_GUNS_MIN = 40
+NO_GUNS_HAIKU = 0.90
+
+
+def no_guns_cams(con) -> set[str]:
+    """Cams on which Haiku never saw snow guns and said it could not tell on at least NO_GUNS_HAIKU of its reads."""
+    reads: dict[str, list] = {}
+    for cam, v in con.execute("select cam, json_extract(fields, '$.snowmaking.value') from readings where model like 'claude-haiku%' "
+                              "and json_extract(fields, '$.snowmaking') is not null"):
+        reads.setdefault(cam, []).append(v)
+    return {c for c, xs in reads.items() if len(xs) >= NO_GUNS_MIN and "on" not in xs
+            and sum(x in (None, "unknown") for x in xs) / len(xs) >= NO_GUNS_HAIKU}
 
 
 # The same for crowds (12-17): on 11 "base" cams Sonnet's checks answer "can't tell" (a golf course, a lake, mini golf, a town

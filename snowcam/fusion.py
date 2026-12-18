@@ -19,6 +19,10 @@ BUSY3 = {"empty": "quiet", "light": "quiet", "normal": "normal", "busy": "busy",
 FUSED_FIELDS = ["fresh_snow", "stake_new_snow", "snow_cover", "visibility", "snowmaking",
                 "lifts_moving", "base_busyness", "lift_line", "precip_now"]
 SLOPE_ROLES = ("summit", "trail", "base")
+# Guns running on one slope are guns running, so cams that see none elsewhere do not outvote a cam that plainly does. Blind
+# eyeball 12-18, 182 frames 12-04..12-17 whose "on" lost the vote: at 0.90+ 90 right / 4 wrong, under it 37 / 14 (rest can't be
+# told). Haiku at 0.90+ against Sonnet's checks: 69 of 69. So a sure "on" decides; a weaker one only blanks "off".
+GUNS_SURE = 0.90
 
 
 @dataclass
@@ -101,6 +105,13 @@ def fuse(resort_name: str, readings: list[tuple[str, dict]], no_read_reasons: li
                                                            if isinstance(f.get("base_busyness"), dict)):
         fused["base_busyness"] = None
         conf.pop("base_busyness", None)
+    if fused["snowmaking"] != "on":
+        on = [f["snowmaking"]["conf"] for r in SLOPE_ROLES for f in by_role.get(r, []) if _val(f, "snowmaking") == "on"]
+        if on:
+            fused["snowmaking"] = "on" if max(on) >= GUNS_SURE else None
+            conf.pop("snowmaking", None)
+            if fused["snowmaking"]:
+                conf["snowmaking"] = max(on)
     stake = [f.get("stake_inches", {}).get("value") for f in by_role.get("stake", [])
              if isinstance(f.get("stake_inches"), dict) and f["stake_inches"].get("conf", 0) >= MIN_CONF]
     fused["stake_inches"] = next((s for s in stake if s is not None), None)

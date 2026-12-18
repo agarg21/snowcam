@@ -151,6 +151,35 @@ def test_replay_crowds_retracts_unsure_busy_and_no_base_cams():
         "ra": {"2026-12-14T15:20:00+00:00": ["base_busyness"]}, "rb": {"2026-12-14T15:20:00+00:00": ["base_busyness"]}}
 
 
+def test_replay_guns_retracts_outvoted_on_and_cams_that_cannot_tell():
+    from snowcam import student, weather
+    from snowcam.config import Cam, Registry
+    con = _no_run_db()
+    weather.ensure(con)
+    cams = [Cam(id=i, name=i, feed="still", role="trail", resort_id=r, resort_name=r, lat=0, lon=0, tz="UTC", url="x")
+            for i, r in (("a", "r"), ("b", "r"), ("c", "r"), ("lodge", "q"))]
+    add = lambda c, ts, m, v, p: con.execute(
+        "insert into readings(frame_id, cam, ts, model, prompt_version, fields) values (0,?,?,?,?,?)",
+        (c, ts, m, m, json.dumps({"snowmaking": f(v, p)})))
+    for i in range(40):
+        add("lodge", f"2026-12-02T00:{i:02d}:00+00:00", "claude-haiku-x", "unknown", 0.3)
+        add("a", f"2026-12-02T00:{i:02d}:00+00:00", "claude-haiku-x", "unknown" if i else "on", 0.3)  # saw them once
+    assert student.no_guns_cams(con) == {"lodge"}
+    assert student.drop_no_run("lodge", {"snowmaking": f("on")}, set(), set(), {"lodge"}) == {}
+    for t, on in (("15", 0.95), ("17", 0.75), ("19", None)):
+        ts = f"2026-12-14T{t}:18:00+00:00"
+        add("a", ts, "student-v5", "on" if on else "off", on or 0.9)
+        add("b", ts, "student-v5", "off", 0.99)
+        add("c", ts, "student-v5", "off", 0.99)
+        con.execute("insert into resort_state(resort, ts, fused) values ('r',?,?)",
+                    (f"2026-12-14T{t}:20:00+00:00", json.dumps({"snowmaking": "off"})))
+    add("lodge", "2026-12-14T15:18:00+00:00", "student-v5", "on", 0.95)
+    con.execute("insert into resort_state(resort, ts, fused) values ('q','2026-12-14T15:20:00+00:00',?)", (json.dumps({"snowmaking": "on"}),))
+    got = retract.replay_guns(Registry(cams=cams, resorts={"r": {}, "q": {}}), con, "2026-12-10")
+    assert got == {"r": {"2026-12-14T15:20:00+00:00": ["snowmaking"], "2026-12-14T17:20:00+00:00": ["snowmaking"]},
+                   "q": {"2026-12-14T15:20:00+00:00": ["snowmaking"]}}
+
+
 def test_covered_lens_is_not_fog():
     from datetime import timedelta
     from snowcam import student

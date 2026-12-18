@@ -1058,6 +1058,18 @@ def test_tied_vote_is_deterministic_not_set_order():
     assert fusion.fuse("Vail", two_one, []).fused["snow_cover"] == "thin"
 
 
+def test_sure_snow_guns_are_not_outvoted():
+    f = lambda v, c: {"snowmaking": {"value": v, "conf": c}}
+    off = [("trail", f("off", 0.99)), ("summit", f("off", 0.99))]
+    sure = fusion.fuse("Boyne", off + [("base", f("on", 0.92))], [])
+    assert sure.fused["snowmaking"] == "on" and sure.fused["conf"]["snowmaking"] == 0.92 and "snowmaking on" in sure.line
+    unsure = fusion.fuse("Boyne", off + [("base", f("on", 0.8))], [])
+    assert unsure.fused["snowmaking"] is None and "snowmaking" not in unsure.fused["conf"]
+    assert fusion.fuse("Boyne", off + [("base", f("on", 0.0))], []).fused["snowmaking"] == "off"  # held for warmth
+    assert fusion.fuse("Boyne", off + [("stake", f("on", 0.95))], []).fused["snowmaking"] == "off"
+    assert fusion.fuse("Boyne", [("trail", f("on", 0.7))], []).fused["snowmaking"] == "on"  # nobody against it
+
+
 def test_base_solo_keeps_haiku_fields_and_carries_the_rest():
     from snowcam import student
     haiku = {"fresh_snow": {"value": "none", "conf": 0.8}, "snow_cover": {"value": "bare", "conf": 0.9},
