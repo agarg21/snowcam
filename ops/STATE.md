@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-18T09:09Z (started)
-updated: 2026-12-18T05:26Z (pages still without cam reads: FEED_TOKEN expired 12-15, not renewed; the second feed address works, pages side has not read it yet (SC1); reads OK; API off since 12-04, billing 400; 7-day recurring $0.00)
+run: none
+updated: 2026-12-18T09:30Z (pages still without cam reads: FEED_TOKEN expired 12-15, not renewed; the second feed address works, pages side has not read it yet (SC1); reads OK; API off since 12-04, billing 400; 7-day recurring $0.00)
 
 ## Now
 - 113 resorts monitored (+7 S6 resorts 12-06, unpublished); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -14,18 +14,18 @@ updated: 2026-12-18T05:26Z (pages still without cam reads: FEED_TOKEN expired 12
 - 12-04: API-off mode (4f5d3e2, 9323977): student v5 reads alone, checks/stakes/profiles pause, publish states hold (QUEUE S0e).
 - 12-16 13Z (daa3af2): each pass also writes the feed to this repo's `feed` branch with the built-in token (raw.githubusercontent.com/agarg21/snowcam/feed/conditions.json).
   Collect 49805668706: 82 published, 38 with fields; only the snowcam-feed push is red. Pages read it once Family Tripwise acts on data request SC1 (d78e0f4).
-- 12-16 17Z..12-17 13Z: every student field audited blind and its weak spot fixed (falling snow, new snow vs forecast, cover on cams with no run, "clear" above the cloud);
-  plain "No read" lines; health splits `feed_push` from real failures. Details: ops/runs/2026-12.md and QUEUE S1.
-- 12-17 17Z (3e24857, c96c029): "busy" needs 0.90; 13 cams with no base area in view give no crowds (Stowe shows none). A covered lens no longer blanks "clear" (seen live at Mount Snow).
+- 12-16 17Z..12-17 17Z: every student field audited blind and its weak spot fixed. Details: ops/runs/2026-12.md and QUEUE S1.
 - 12-17 21Z (14532c2): "frozen" now needs an exact repeat, not just the same coarse hash: 60% of daylight stale holds were live cams (about 190 frames a day back).
   Collect 50161560363: stale 24 -> 11 cams; feed 21:31Z 82 published, 78 with fields; only the snowcam-feed push red.
 - 12-18 01Z (0232fb3): while the API is off, frames only the visibility gate held give snow cover and snow guns when the student sees the slope plainly (blind: 91 of 92 and 82 of 83 right).
   Replay 12-15..12-17: 40 more cover values and 11 more guns values on published passes, 13 "No read" passes filled. Collect 50200827196 ran it at night (no daylight frame): first live reads due after 13Z 12-18.
 - 12-18 05Z (9ba05a9): one cam plainly seeing snow guns (0.90+) is no longer outvoted by cams elsewhere; a weaker "on" blanks "none seen". Blind: 90 right / 4 wrong at 0.90+, 37 / 14 under.
   Replay since 12-04 at publishing resorts: 218 "none seen" become "on", 192 go blank. Collect 50231542495 (night): 82 published, only the snowcam-feed push red; first daylight use due after 13Z.
+- 12-18 09Z (3eb2411): frames held for "fog" that plainly show smooth snow now give snow cover and guns (Buck Hill "No read" since 12-12). Blind test: cover 68 of 68, guns 59 of 60.
+  Replay 12-15..12-17: +45 cover values, 30 "No read" passes filled. Collect 50265626520 (night): 82 published, only the snowcam-feed push red; first daylight use due after 13Z.
 
 ## Owner
-- FEED_TOKEN EXPIRED 2026-12-15 13:06Z: collect 49548995636 feed push refused; last feed 12:22Z; pages hide cam reads ~18:22Z. Owner notified 09:15Z, 13:23Z, 17:30Z, 21:15Z, 12-16 01:20Z, 09:25Z, 13:40Z, 18:00Z, 21:25Z, 12-17 (6 times), 12-18 01:40Z, 05:26Z. Once renewed the next pass republishes (check generated_at). LAB_TOKEN: 2027-11-24.
+- FEED_TOKEN EXPIRED 2026-12-15 13:06Z: collect 49548995636 feed push refused; last feed 12:22Z; pages hide cam reads ~18:22Z. Owner notified 09:15Z, 13:23Z, 17:30Z, 21:15Z, 12-16 01:20Z, 09:25Z, 13:40Z, 18:00Z, 21:25Z, 12-17 (6 times), 12-18 01:40Z, 05:26Z, 09:30Z. Once renewed the next pass republishes (check generated_at). LAB_TOKEN: 2027-11-24.
 - SC1 may never be picked up: family-tripwise AGENTS.md tells that operator to write to ops/data-requests.md, not to read it, and SC1 is not in its QUEUE/STATE.
   Owner asked 12-17 to renew the token or tell that operator to do SC1.
 - S4: the pages side now reads new snow, base depth and open/closed itself (D63). Still move status reads into snowcam? (QUEUE S4)

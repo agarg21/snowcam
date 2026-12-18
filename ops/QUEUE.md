@@ -175,6 +175,12 @@ off on 11-24+, 15% off in the 11-27 storm week. Replay through record(): line + 
 after 2-3 days; a per-cam isotonic value reader only on the 7 cams that track.
 
 ## S1 Unpublished resorts (health #1)
+12-18 09Z (3eb2411) Buck Hill was not "low cloud or wet lens" (12-14 and 12-17 notes): its only cam shows a groomed slope; the reference is bare ground, so smooth snow scored 0.15-0.25 and the student
+called it "poor". 678 daylight frames held by visibility alone 12-15..12-17 (113 cams, published); 174 labelled blind: student cover 93 right / 1 wrong of clear calls, 62 not judgeable. Cover 0.95+ and strong edges in
+10%+ of the view separates them (4 of the 62 pass); tested on 80 new frames: cover 68 / 0, guns 59 / 1 (snowcam-lab labels/held-eye-2026-12-18b.json; 205095a). Replay: cover none -> good 41, -> thin 4, two flips;
+30 "No read" passes filled (Buck Hill 12, Mt Brighton 4, Smugglers 3). A held cam in fog still blanks "clear". Run end to end on saved frames; not yet seen live.
+NEXT: (a) first daylight pass (after 14Z): buck-hill in "held frames read for snow cover and snow guns"; (b) the cure is fresh snowy references: 12-08 made cleared profiles harmless while the API is off, so test
+on saved frames whether a snowy reference lifts the ratio at the steady cases (Buck Hill, Breckenridge, Stratton) before lifting the hold.
 12-18 05Z (9ba05a9) item (b) below done: snow guns vote. Since 12-04 a cam said "on" in 996 passes at published resorts; in 505 the vote said "off" (hunter-mid, Stowe village, Killington, Boyne, Seven Springs...).
 232 frames labelled blind, at most 4 a cam (snowcam-lab labels/guns-eye-2026-12-18.json; 368e34d). Outvoted "on", right / wrong / can't tell: 0.90+ 90/4/12, 0.80-0.90 23/7/14, under 0.80 14/7/11. Haiku "on" at 0.90+ vs Sonnet 69 of 69.
 Now 0.90+ decides "on"; a weaker outvoted "on" leaves the field blank. 8 cams where Haiku never saw guns and could not tell on 90%+ of 40+ reads give no student guns (Timberline lodge: chimney steam; Sierra 1-ffkh: iced lens).
