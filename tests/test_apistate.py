@@ -85,6 +85,36 @@ def test_describe_new_skips_low_sun_frame_without_crashing(tmp_path, monkeypatch
     assert called == []  # 4 deg is under the 10 deg floor where the December sun climbs past 12 deg
 
 
+def test_describe_new_runs_before_the_read_and_stops_at_a_billing_error(tmp_path, monkeypatch):
+    """12-19: profiled after the read, every cam with a reset reference went dark for a pass."""
+    from datetime import datetime, timezone
+    from pathlib import Path
+    from snowcam.config import Registry
+    steps = (Path(__file__).parents[1] / ".github/workflows/collect.yml").read_text()
+    order = [steps.index(f"python -m snowcam.cli {c}") for c in ("reference-missing", "describe-new", "read --since")]
+    assert order == sorted(order)
+    con = sqlite3.connect(tmp_path / "t.db"); con.row_factory = sqlite3.Row
+    con.executescript(store.SCHEMA); verify.ensure(con)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "x"); monkeypatch.delenv("SNOWCAM_API", raising=False)
+    p = tmp_path / "f.jpg"; Image.new("RGB", (64, 48), "white").save(p)
+    cams = [Cam(id=f"new-{i}", name="N", feed="x", role="trail", resort_id="r", resort_name="R", lat=39.0, lon=-106.0,
+                tz="America/Denver", url="http://x") for i in range(3)]
+    for c in cams:
+        con.execute("insert into frames(cam, ts, path, gate_status, gates) values (?,?,?,?,?)",
+                    (c.id, datetime.now(timezone.utc).isoformat(), str(p), "pass", json.dumps({"metrics": {"sun_elevation": 30.0}})))
+    calls = []
+    def broke(req):
+        calls.append(1)
+        raise RuntimeError("Error code: 400 - Your credit balance is too low to access the Anthropic API")
+    monkeypatch.setattr("snowcam.describe.call", broke)
+    cli.describe_new(Registry(cams=cams, resorts={}), con)
+    assert len(calls) == 1 and apistate.off(con)[0]  # one failed call, then the student reads this pass
+    apistate.mark_on(con)
+    monkeypatch.setattr("snowcam.describe.call", lambda req: {"describe": "A run.", "usable": True})  # a reply without a role
+    cli.describe_new(Registry(cams=cams, resorts={}), con)
+    assert con.execute("select count(*) from cam_profiles").fetchone()[0] == 3
+
+
 def test_cleared_profile_cams_read_before_stay_student_readable(tmp_path):
     """12-08: a moved-view reset clears the profile; while the API is off the student keeps reading a cam it or
     Haiku read before, but never a stake or a cam only Sonnet read. 12-11: a hand-added view cam never read or profiled

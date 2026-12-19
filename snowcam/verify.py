@@ -640,8 +640,8 @@ def late_fields(con, resort: str, fields: list | set, blocks: dict | None = None
 # scored exactly like the initial checks, on reads whose first read gave a confident value for a
 # short field. Only fields under FIELD_MIN checks are targeted, and targeting stops at FIELD_MIN
 # whatever the result, so this is a fixed sample, not checking until a field passes. Recurring
-# spend: at most LATE_PER_DAY batched Sonnet checks (~$0.004 each, ~$0.12/day).
-LATE_PER_DAY = 30
+# spend: at most LATE_PER_DAY batched Sonnet checks (~$0.004 each; 12-19: 30 -> 10 a day, ~$0.04, S0d step 4).
+LATE_PER_DAY = 10
 LATE_PER_PASS = 4
 
 
@@ -695,9 +695,15 @@ def late_used_today(con) -> int:
 
 
 def spot_ok(con, resort: str, fields: list[str]) -> tuple[bool, str]:
-    """Keep publishing? Last 50 spot checks per published field, after tie-breaks."""
+    """Keep publishing? Last 50 spot checks per published field, after tie-breaks.
+
+    For a resort that came back, only checks since it was taken off (owner 11-26: judged only on those, at the same bar).
+    12-19: the old ones still counted here, so the misses that took a resort off took it off again days after it had
+    earned its way back (replay: Jackson Hole, Schweitzer; Vail would have been next)."""
+    since = window_start(con, resort)
     rows = con.execute("select v.cam, v.tiebreak, r.fields first from verifications v left join readings r on r.id=v.reading_id "
-                       "where v.resort=? and v.phase='spot' order by v.id desc limit ?", (resort, DROP_WINDOW)).fetchall()
+                       "where v.resort=? and v.phase='spot' and (? is null or v.ts > ?) order by v.id desc limit ?",
+                       (resort, since, since, DROP_WINDOW)).fetchall()
     blocks = cam_blocks(con)
     per: dict[str, list] = {}
     for r in rows:

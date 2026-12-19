@@ -27,7 +27,7 @@ FETCH_EVERY_H = 3
 SNOWY_CM = 0.5  # 24 h snowfall at or above this, past or forecast, makes a resort "snowy"
 STORM_PER_RESORT = 2  # storm checks per snowy resort per pass
 STORM_PER_PASS = 10
-STORM_PER_DAY = 40  # 12-03: 461 collected; a trickle keeps the snow-day yardstick
+STORM_PER_DAY = 20  # 12-03: 461 collected; a trickle keeps the snow-day yardstick (12-19: 40 -> 20, S0d step 4)
 
 SCHEMA = """
 create table if not exists weather_points (resort text primary key, grid_url text, fetched text);

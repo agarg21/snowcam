@@ -179,6 +179,13 @@ def test_verify_compare_and_publish_gate(tmp_path):
     con.execute("insert into verifications(reading_id, resort, ts, phase, tiebreak) values (?,?,?,?,?)",
                 (999, "okemo", "2026-11-18T15:00:00", "spot", json.dumps({"compare": {}, "false_fresh": True})))
     assert verify.spot_ok(con, "okemo", ["snow_cover"])[0] is False
+    # 12-19: back on the pages, only spot checks since it was taken off count, at the same bar
+    verify.mark_unpublished(con, "okemo", "2026-11-20T00:00:00")
+    assert verify.spot_ok(con, "okemo", ["snow_cover"])[0] is True
+    for i in range(20):
+        con.execute("insert into verifications(reading_id, resort, ts, phase, tiebreak) values (?,?,?,?,?)",
+                    (2000 + i, "okemo", "2026-11-25T15:00:00", "spot", json.dumps({"compare": {"snow_cover": i > 3}, "false_fresh": False})))
+    assert verify.spot_ok(con, "okemo", ["snow_cover"]) == (False, "snow_cover agreement 80% over the last 20 checks")
 
 
 def test_cover_and_busyness_use_public_grades_in_check_and_feed(tmp_path):
@@ -667,6 +674,13 @@ def test_reference_refresh_counts_only_frames_since_the_reset(tmp_path, monkeypa
     (ref.parent / "metrics.json").write_text(json.dumps({"edges": 50.0}))
     cli.reference_refresh(reg, con)
     assert done and done[0][0] == cam     # a reference without set_at keeps the whole window
+    # 12-19: a reference the matcher loses again is not replaced within a week
+    for days, want in ((6, 0), (8, 1)):
+        done.clear()
+        con.execute("update frames set gates=replace(gates, '\"fail\"', '\"degraded\"') where cam=?", (cam,))
+        (ref.parent / "metrics.json").write_text(json.dumps({"edges": 50.0, "set_at": (cli.now_utc() - timedelta(days=days)).isoformat()}))
+        cli.reference_refresh(reg, con)
+        assert len(done) == want
 
 
 def test_set_reference_records_when(tmp_path, monkeypatch):

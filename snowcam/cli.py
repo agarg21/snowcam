@@ -649,7 +649,11 @@ def auto_reference(reg, con) -> None:
 
 
 def describe_new(reg, con) -> None:
-    """One-time profile for cams without a description, from this run's clear daylight frame."""
+    """One-time profile for cams without a description, from this run's clear daylight frame.
+
+    Runs before the read step (12-19): a cam whose reference was just reset has no profile, and Haiku reads only cams that
+    have one, so with the profile written after the read every reset cost the cam a pass, and the first passes with the API
+    back would have left about 75 cams dark (lab/api_return_replay.py)."""
     from . import describe, apistate
     off, why = apistate.off(con)
     if off:
@@ -670,10 +674,13 @@ def describe_new(reg, con) -> None:
         try:
             prof = describe.call(describe.build_request(cam.resort_name, Image.open(row["path"]).convert("RGB")))
         except Exception as e:
+            if apistate.is_billing_error(e):  # out of credits: one failed call settles it, and the read step goes to the student
+                apistate.mark_off(con, f"{type(e).__name__}: {e}")
+                return
             print(f"{cam.id:30s} PROFILE ERROR {type(e).__name__}: {str(e)[:150]}")
             continue
         describe.save(con, cam.id, prof, describe.PROFILE_MODEL)
-        print(f"{cam.id:30s} {prof.get('role'):7s} usable={prof.get('usable')} {prof.get('name')}: {prof.get('describe', '')[:90]}")
+        print(f"{cam.id:30s} {prof.get('role') or '?':7s} usable={prof.get('usable')} {prof.get('name')}: {prof.get('describe', '')[:90]}")
 
 
 def verify_run(reg, con) -> None:
@@ -881,6 +888,10 @@ MOVED_UNMATCHED_CAP = 0.25
 # the cleared profile needs describe-new (Sonnet, ~$0.005 a cam), which API-off mode pauses.
 UNMATCHED = "could not match"
 UNMATCHED_PER_PASS = 6
+# 12-19: at most once a week per cam. On flat or low light a fresh reference loses the matcher within a day as well (the frames
+# are still read: "could not match" never holds one), so a replay of 12-16..12-18 with the API on reset 106 times at 82 cams, about
+# 35 a day without end, each with a new Sonnet profile (~$0.20 a day). A cam that really turned is the moved rule's job.
+UNMATCHED_EVERY_D = 7
 # 12-08: both rules count only frames gated against the current reference. Before, the 30 h window kept
 # frames judged against the reference just replaced, so a cam the matcher loses again within hours (Taos
 # base, reset 17:19Z, "could not match" again by 19:18Z) qualified for another reset at once: every pass,
@@ -935,6 +946,9 @@ def reference_refresh(reg, con) -> None:
             con.execute("delete from cam_profiles where cam=?", (cam.id,))  # re-describe the new view
             con.commit()
             print(f"{cam.id:22s} new view: reference reset and profile cleared ({sum(moved)}/{len(day)} daylight frames moved)")
+            continue
+        set_at = _ref_set_at(cam.id)
+        if set_at and set_at > (now - timedelta(days=UNMATCHED_EVERY_D)).isoformat():
             continue
         clear = [d for d in day if (ch := d[1]).get("visibility", {}).get("status") == "pass"
                  and all(v.get("status") != "fail" for v in ch.values())]
