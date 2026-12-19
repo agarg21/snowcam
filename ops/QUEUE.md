@@ -175,6 +175,12 @@ off on 11-24+, 15% off in the 11-27 storm week. Replay through record(): line + 
 after 2-3 days; a per-cam isotonic value reader only on the 7 cams that track.
 
 ## S1 Unpublished resorts (health #1)
+12-19 01Z (2eb68d2) item (c) of the 12-18 17Z note CLOSED, cause corrected: masking the top and bottom 6% does nothing (1 of 11,590 daylight frames changes; ORB already skips the outer 31 px). The wrong
+passes came from bigger logos and weather panels burned into a corner: they repeat pixel for pixel while scenery does not, so matches in such a corner are now left out (lab/moved_overlay_replay.py).
+Replay 12-16..12-18: 61 of 11,590 verdicts change, 14 cams touched: Cannon summit 34 of 34 pass -> can't tell (really re-aimed), Mt Bachelor Cloudchaser (gaftc) 10 -> can't tell, 7 -> moved (other views), 10 more
+at 6 steady cams -> can't tell; no steady cam called moved. Cannon resets its reference when the API is back (that reset waits while it is off).
+NEXT: (a) when the API is back: Cannon summit's reset and new profile in the log (its 75% on new snow and guns was judged with the old view's profile); (b) Cloudchaser sweeps between about 4 views: `pans: true` only once
+checks of its other views hold (playbook 5d); (c) Donner mkJE still frozen? yt-scan in 12-19 daylight; weekly frozen-cam re-check is due 12-20 ~17Z (S6).
 12-18 17Z (381307f) item (b) below done, and a bigger cause found. 8,870 daylight frames 12-16..12-18 matched again (lab/moved_gate_replay.py): the gate failed 196. The shift was measured at the top left corner, so a 4 degree
 roll or 10% zoom about the middle held a steady view all day (Alta, Mt Bachelor, Mt Hood stakes, Sandia tram); now at the centre: 83 pass. 25 "zoomed" ones were collapsed fits or under 20 features: now "can't tell".
 88 stay moved (Bear Valley, Dodge Ridge, Schweitzer sweeping; Snowbird 5780 really re-aimed); no passing frame became moved. Eyeballed every changed cam: same view, except Jay Peak and Canaan 6911 (re-aimed, both show slopes)
