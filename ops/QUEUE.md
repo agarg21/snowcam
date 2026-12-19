@@ -186,6 +186,13 @@ off on 11-24+, 15% off in the 11-27 storm week. Replay through record(): line + 
 after 2-3 days; a per-cam isotonic value reader only on the 7 cams that track.
 
 ## S1 Unpublished resorts (health #1)
+12-19 09Z (4a72ee3) first check against an outside source: the resorts' own daily reports (family-tripwise tools/page-generation/resort-status.json history, 11-27..12-18, reads within 3 h).
+Snow cover agrees: "thin" on 0 of 28 resort-days with 60%+ of the trails open and 0 of 73 at 25-60%. New snow: 17 "new" or mixed against a reported 0; part is stale reports (below), part was ours.
+After 72 h with no snow forecast the resorts reported 0 on 22 of 22 days, yet the student said "new snow" at 0.90+ in 64 published passes since 12-04. 29 such frames viewed beside the same cam a day earlier (not blind):
+wrong 14, gun-made 5, real or likely 4, can't tell 6. With a 35% or lower chance of precipitation in the last 24 h: 17 of 18 clear calls wrong (lost: Crested Butte bar). Now held at any confidence. 51 passes since 12-04, 28 of them "Looks good".
+The 35% line was picked on these same frames. NEXT: (a) after two weeks, or the next dry spell, view the new "held" lines at 0.90+ as a fresh test; (b) the same outside check for snow guns and "no new snow" on days a resort reports 3 in.+
+(on 5 of 12 days at 2 in.+ the cams mostly read "none": Powder Mountain 12-06 and 12-16, Grand Targhee 12-06, Diamond Peak 12-04, and Sipapu 12-18, whose report is wrong).
+Reports that do not move, so not truth: Holiday Valley, Mt Ashland (always 0), Brian Head (19), Sipapu (24): data request SC2.
 12-19 01Z (2eb68d2) item (c) of the 12-18 17Z note CLOSED, cause corrected: masking the top and bottom 6% does nothing (1 of 11,590 daylight frames changes; ORB already skips the outer 31 px). The wrong
 passes came from bigger logos and weather panels burned into a corner: they repeat pixel for pixel while scenery does not, so matches in such a corner are now left out (lab/moved_overlay_replay.py).
 Replay 12-16..12-18: 61 of 11,590 verdicts change, 14 cams touched: Cannon summit 34 of 34 pass -> can't tell (really re-aimed), Mt Bachelor Cloudchaser (gaftc) 10 -> can't tell, 7 -> moved (other views), 10 more
