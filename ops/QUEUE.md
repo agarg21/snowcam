@@ -186,6 +186,10 @@ off on 11-24+, 15% off in the 11-27 storm week. Replay through record(): line + 
 after 2-3 days; a per-cam isotonic value reader only on the 7 cams that track.
 
 ## S1 Unpublished resorts (health #1)
+12-19 17Z (2522d9f) Donner CLOSED: its webcams page moved to a third new stream ID (lvnuU2RQT5Y, same view, live). `follow: true` cams now look the new ID up themselves after 3 frozen daylight frames, at most every 12 h (table yt_follow);
+live in collect 50515664590: moved, gate pass against the old reference, read "good cover". yt-scan also counted night frames as fresh, so it had listed none of the frozen cams in December days; fixed.
+Weekly frozen-cam re-check (due 12-20) done with it: Grand Targhee and 2 Solitude cams still on their pages, frozen on the resort's side (since 12-09, 11-26); Solitude's 2 new page IDs are a promo clip and a 404: not added.
+Sierra-at-Tahoe qTZY frozen since 11-27, page lists no IDs in its HTML. Item (a) of the 13Z note CLOSED: the 12Z analysis was stored at the 14:19Z pass (not at 13:20Z), early enough. NEXT: (b)-(d) of the 13Z note; next frozen re-check 12-27.
 12-19 13Z (0b87ad5) item (b) of the 09Z note, "no new snow" half done, with a better yardstick: NOAA's National Gridded Snowfall Analysis (NOHRSC 24 h totals at 00Z and 12Z, .tif, robots allow it; free; lower 48).
 Against resort reports that move (11-30..12-18): 1 in.+ there -> reported new snow on 19 of 22 mornings; under 0.05 -> reported none on 57 of 60. The NWS forecast was much lower at times (Targhee 12-01: 1.2-1.9 in. forecast, 9.3 NOAA, 6 reported).
 Published passes 12-04..12-18, 14-23Z, with 2 in.+ on the ground by NOAA: cams "new" 539, "none" 368, blank 452. Alta 12-13 said "no new snow" with 8 in. The eye agreed with the cams on many of those frames (23 of 30 clear calls at 1 in.+
