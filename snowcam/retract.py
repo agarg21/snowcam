@@ -23,6 +23,7 @@ from . import store, verify
 from .fusion import COVER, MIN_CONF, fuse
 
 PATH = Path(__file__).with_name("retractions.json")
+API_OFF_SINCE = "2026-12-04T12:20"  # from this pass on every stored value is the student's
 FIX_AT = "2026-12-03T09:30:00+00:00"  # 2dc512b pushed 09:12Z; passes after it never pick a tie
 # Fields fused by plain majority vote (ranked fields take the highest value, never a tie).
 VOTED = {"snow_cover": (["trail", "summit", "base"], COVER), "visibility": (["summit", "trail"], None),
@@ -102,7 +103,7 @@ def replay_unlikely(con, since: str) -> dict:
     for r in con.execute("select resort, ts, fused from resort_state where ts>=? order by ts", (since,)).fetchall():
         at = datetime.fromisoformat(r["ts"]).astimezone(timezone.utc)
         fused = json.loads(r["fused"] or "{}")
-        bad = weather.unlikely(con, r["resort"], at, fused, fused.get("conf"))
+        bad = weather.unlikely(con, r["resort"], at, fused, fused.get("conf"), student=r["ts"] >= API_OFF_SINCE)
         if bad:
             out.setdefault(r["resort"], {})[at.isoformat(timespec="seconds")] = sorted(PUBLIC_NAME.get(k, k) for k in bad)
     return out

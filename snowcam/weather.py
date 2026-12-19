@@ -348,6 +348,11 @@ def snow_lean(con, resort_id: str, ts: str, pred: dict | None, sure: bool) -> di
 # report had new snow on 19 of 22 (5 resorts whose reports move, 11-30..12-18); where it has none, the report had none on 57 of 60. On such days "no new snow" still was the page's
 # line for hours (Alta 12-13, 8 in.: 6 passes), and the eye agreed from the same frames: groomed runs and wind hide it, so a still can't
 # show that none fell.
+# 12-19 21Z, the student's "no new snow" where the analysis has some snow but under 1 in. (lab/no_new_snow_conf.py, student v3 out of
+# sample, 11-28..12-04; Sonnet said "new" on, of the frames where it could tell):
+#   under 0.95 sure: 59 of 133 under 0.25 in., 32 of 57 under 0.5, 20 of 66 under 1; no snow there: 118 of 838
+#   0.95 sure or more: 4 of 132, 11 of 35, 2 of 58; no snow there: 10 of 1,460
+# Haiku's "no new snow" on the same days: 17 of 211, so its reads keep the 1 in. line only.
 # One cam's "new snow" outranks every other cam in fusion, so one wrong read is the whole page's line.
 NEW_SNOW = ("dusting", "light", "heavy")
 NEW_SNOW_SURE = 0.90
@@ -355,6 +360,8 @@ NEW_SNOW_POP = 35.0
 DRY_SNOW_MM = 1.0
 BIG_SNOW_MM = 60.0
 OBS_SNOW_IN = 1.0
+OBS_TRACE_IN = 0.05
+NO_NEW_SNOW_SURE = 0.95
 
 
 def snow_past(con, resort_id: str, at: datetime, hours: int) -> tuple[float, float | None] | None:
@@ -377,12 +384,16 @@ def pop_past(con, resort_id: str, at: datetime, hours: int) -> float | None:
     return top if n >= 0.9 * hours else None
 
 
-def new_snow_doubt(con, resort_id: str, at: datetime, value, conf) -> str | None:
-    """Why the forecast makes this "new snow" / "no new snow" read too doubtful to publish, or None."""
+def new_snow_doubt(con, resort_id: str, at: datetime, value, conf, student: bool = False) -> str | None:
+    """Why the forecast or the snow that fell makes this "new snow" / "no new snow" read (the student's, or a first reader's)
+    too doubtful to publish, or None."""
     if value != "none" and value not in NEW_SNOW:
         return None
-    if value == "none" and (fell := observed(con, resort_id, at)) and fell[0] >= OBS_SNOW_IN:
-        return f"{OBS_SNOW_IN:g} in. or more of new snow in NOAA's 24 h analysis"
+    if value == "none" and (fell := observed(con, resort_id, at)):
+        if fell[0] >= OBS_SNOW_IN:
+            return f"{OBS_SNOW_IN:g} in. or more of new snow in NOAA's 24 h analysis"
+        if student and fell[0] >= OBS_TRACE_IN and (conf or 0) < NO_NEW_SNOW_SURE:
+            return f"conf under {NO_NEW_SNOW_SURE:g} with {OBS_TRACE_IN:g} in. or more of new snow in NOAA's 24 h analysis"
     day = snow_past(con, resort_id, at, 24)
     if day is None:
         return None
@@ -401,7 +412,7 @@ def new_snow_doubt(con, resort_id: str, at: datetime, value, conf) -> str | None
     return None
 
 
-def unlikely(con, resort_id: str, at: datetime, values: dict, confs: dict | None = None) -> dict[str, str]:
+def unlikely(con, resort_id: str, at: datetime, values: dict, confs: dict | None = None, student: bool = False) -> dict[str, str]:
     """Which of `values` (field -> value) the forecast rules out, with the reason: "guns on" / "snowing" when too
     warm, "snowing" when too dry, "new snow" / "no new snow" against the snow forecast (new_snow_doubt)."""
     hit = [k for k, v in WARM_FALSE.items() if values.get(k) == v]
@@ -410,18 +421,18 @@ def unlikely(con, resort_id: str, at: datetime, values: dict, confs: dict | None
         out = {k: f"forecast above {TOO_WARM_C:g} C" for k in hit}
     if "precip_now" in hit and "precip_now" not in out and too_dry(con, resort_id, at):
         out["precip_now"] = f"chance of precipitation at most {DRY_POP:g}%"
-    if why := new_snow_doubt(con, resort_id, at, values.get("fresh_snow"), (confs or {}).get("fresh_snow")):
+    if why := new_snow_doubt(con, resort_id, at, values.get("fresh_snow"), (confs or {}).get("fresh_snow"), student):
         out["fresh_snow"] = why
     return out
 
 
-def hold_unlikely(con, resort_id: str, ts: str, fields: dict) -> tuple[dict, dict[str, str]]:
+def hold_unlikely(con, resort_id: str, ts: str, fields: dict, student: bool = False) -> tuple[dict, dict[str, str]]:
     """A read's fields with the values the forecast rules out held as unsure (conf 0, `held` keeps the old one), and
     why. Held, never flipped: a held value is neither published nor scored, like a stale-clock read."""
     sure = {k: fields[k] for k in (*WARM_FALSE, "fresh_snow") if isinstance(fields.get(k), dict)
             and (fields[k].get("conf") or 0) > 0}  # an unsure read has nothing to hold
     why = unlikely(con, resort_id, datetime.fromisoformat(ts), {k: v.get("value") for k, v in sure.items()},
-                   {k: v.get("conf") for k, v in sure.items()})
+                   {k: v.get("conf") for k, v in sure.items()}, student)
     return {k: ({**v, "conf": 0.0, "held": v.get("conf")} if k in why else v) for k, v in fields.items()}, why
 
 

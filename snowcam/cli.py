@@ -243,9 +243,9 @@ def _local_frames(rows) -> tuple[list, int]:
 _SOLO_STATE: dict = {}
 
 
-def _hold_unlikely(con, cam, ts: str, fields: dict) -> dict:
+def _hold_unlikely(con, cam, ts: str, fields: dict, student: bool = False) -> dict:
     from . import weather
-    out, why = weather.hold_unlikely(con, cam.resort_id, ts, fields)
+    out, why = weather.hold_unlikely(con, cam.resort_id, ts, fields, student)
     for k, w in why.items():
         print(f"{cam.id:22s} held: {k}={out[k]['value']}({out[k]['held']}), {w}")
     return out
@@ -317,7 +317,7 @@ def _student_reads(con, cam, row) -> bool:
         return False
     if not calm:
         _SOLO_STATE["dry"] = _SOLO_STATE.get("dry", 0) + 1
-    out = _hold_unlikely(con, cam, row["ts"], out)
+    out = _hold_unlikely(con, cam, row["ts"], out, student=True)
     rid = store.insert_reading(con, row["id"], cam.id, row["ts"], f"student-{s.version}", f"student-{s.version}",
                                out, note, {})
     student.log_pred(con, s, rid, row["id"], cam.id, row["ts"], fields, sure, embs)
@@ -353,7 +353,7 @@ def _student_fallback(con, cam, row, why: str) -> bool:
     out = _drop_no_run(con, cam, student.fallback_fields(fields, sure) or {})
     if not out:
         return False
-    out = _hold_unlikely(con, cam, row["ts"], out)
+    out = _hold_unlikely(con, cam, row["ts"], out, student=True)
     from . import weather
     lean = weather.snow_lean(con, cam.resort_id, row["ts"], fields.get("precip_now"), bool(sure.get("precip_now")))
     if lean:
@@ -575,7 +575,7 @@ def fog_held(reg, con, since_hours: float) -> None:
             # A full read of the same cam minutes ago (two passes close together) says more than this frame.
             near = (datetime.fromisoformat(r["ts"]) - timedelta(minutes=45)).isoformat()
             if out and not con.execute("select 1 from readings where cam=? and ts>=?", (cam.id, near)).fetchone():
-                out = _hold_unlikely(con, cam, r["ts"], out)
+                out = _hold_unlikely(con, cam, r["ts"], out, student=True)
                 rid = store.insert_reading(con, r["id"], cam.id, r["ts"], f"student-{s.version}", f"student-{s.version}", out,
                                            f"{store.HELD_NOTE}: the student sees through it (snow cover and snow guns only)", {})
                 student.log_pred(con, s, rid, r["id"], cam.id, r["ts"], fields, sure, embs)
@@ -1100,7 +1100,7 @@ def main(argv=None) -> None:
             data = json.loads(retract.PATH.read_text())
             data.update(warm="guns on / snowing stored with the forecast above 5 C, or snowing with a chance of precipitation "
                              "of at most 10% (held at the read since 12-16); not snowing while a cam leaned snowing in a wet "
-                             "hour (blank since 12-16); new snow / no new snow against the snow forecast (held since 12-17)",
+                             "hour (blank since 12-16); new snow / no new snow against the snow forecast (held since 12-17), and \"no new snow\" against the snow that fell (12-19)",
                         no_run="snow cover that leaned on a cam with no ski run in view (not read there since 12-17)",
                         clear="visibility clear while an upper cam was in fog, read or held back by the gate (blank since 12-17)",
                         crowds="base busyness from an unsure \"busy\" read or a cam with no base area in view (not read since 12-17)",

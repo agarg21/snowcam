@@ -322,13 +322,17 @@ def test_no_new_snow_is_held_when_snow_fell():
     weather.ensure(con)
     at = datetime(2026, 12, 13, 18, 18, tzinfo=timezone.utc)
 
-    def held(inches, value="none", valid="2026-12-13T12:00:00+00:00"):
+    def held(inches, value="none", valid="2026-12-13T12:00:00+00:00", conf=0.99, student=False):
         con.execute("delete from snow_obs")
         con.execute("insert into snow_obs values ('alta',?,?,?)", (valid, inches, valid))
-        got, why = weather.hold_unlikely(con, "alta", at.isoformat(), {"fresh_snow": {"value": value, "conf": 0.99}})
+        got, why = weather.hold_unlikely(con, "alta", at.isoformat(), {"fresh_snow": {"value": value, "conf": conf}}, student)
         return got["fresh_snow"]["conf"] == 0.0 and "NOAA" in why["fresh_snow"]
 
     assert held(8.0) and held(1.0)
     assert not held(0.9) and not held(8.0, "light")
     assert not held(8.0, valid="2026-12-13T00:00:00+00:00")  # more than 15 h old
     assert not held(8.0, valid="2026-12-14T00:00:00+00:00")  # ended after the read
+    # a little snow (12-19): only the student's, and only when it is under 0.95 sure
+    assert held(0.05, conf=0.94, student=True) and held(0.9, conf=0.94, student=True)
+    assert not held(0.04, conf=0.94, student=True) and not held(0.9, conf=0.95, student=True)
+    assert not held(0.9, conf=0.7) and not held(0.9, "light", conf=0.94, student=True)
