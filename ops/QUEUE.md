@@ -186,6 +186,13 @@ off on 11-24+, 15% off in the 11-27 storm week. Replay through record(): line + 
 after 2-3 days; a per-cam isotonic value reader only on the 7 cams that track.
 
 ## S1 Unpublished resorts (health #1)
+12-19 13Z (0b87ad5) item (b) of the 09Z note, "no new snow" half done, with a better yardstick: NOAA's National Gridded Snowfall Analysis (NOHRSC 24 h totals at 00Z and 12Z, .tif, robots allow it; free; lower 48).
+Against resort reports that move (11-30..12-18): 1 in.+ there -> reported new snow on 19 of 22 mornings; under 0.05 -> reported none on 57 of 60. The NWS forecast was much lower at times (Targhee 12-01: 1.2-1.9 in. forecast, 9.3 NOAA, 6 reported).
+Published passes 12-04..12-18, 14-23Z, with 2 in.+ on the ground by NOAA: cams "new" 539, "none" 368, blank 452. Alta 12-13 said "no new snow" with 8 in. The eye agreed with the cams on many of those frames (23 of 30 clear calls at 1 in.+
+"none"): groomed runs and wind hide it, so a still can't show that none fell. "None" is now held at 1 in.+: 757 of 10,622 passes since 12-04, 125 resort-days at 46 resorts; 578 values since 12-12 retracted.
+Not used the other way: with none there the eye still saw snow on 35 of 58 clear frames (older snow on trees, or local snow), so a NOAA zero does not rule out "new snow".
+NEXT: (a) when does the 12Z analysis come out (`fetched` of valid 12Z in snow_obs)? If after ~16Z, add the 6 h ones; (b) with the API back, "fresh_snow none" checks: Sonnet can agree on the same frame and both miss it; compare with snow_obs,
+not only with Sonnet; (c) storm picks, snowy() and the student's "calm" routing still use the forecast for the past 24 h: snow_obs is the better past; (d) snow guns have no outside number: that half of item (b) stays open.
 12-19 09Z (4a72ee3) first check against an outside source: the resorts' own daily reports (family-tripwise tools/page-generation/resort-status.json history, 11-27..12-18, reads within 3 h).
 Snow cover agrees: "thin" on 0 of 28 resort-days with 60%+ of the trails open and 0 of 73 at 25-60%. New snow: 17 "new" or mixed against a reported 0; part is stale reports (below), part was ours.
 After 72 h with no snow forecast the resorts reported 0 on 22 of 22 days, yet the student said "new snow" at 0.90+ in 64 published passes since 12-04. 29 such frames viewed beside the same cam a day earlier (not blind):
