@@ -53,6 +53,13 @@ MOVED_MIN_INLIERS = 12       # fewer agreeing features than this: can't tell (de
 # (scale near 0), or under 20 of them in a corner; at 12 of the 14 cams (not Jay Peak and one Canaan Valley cam, really re-aimed) such a frame was the reference's own view.
 MOVED_SCALES = (0.5, 2.0)    # a fitted zoom outside this is a collapsed fit: can't tell
 ZOOM_MIN_INLIERS = 20        # agreeing features needed to call a zoom change
+# 12-19: a logo or weather panel burned into a corner sits still however the cam turns, and its sharp letters win the match: Cannon's summit cam
+# and Mt Bachelor's Cloudchaser cam were re-aimed and still passed, matched on the logo alone. An overlay repeats pixel for pixel; scenery
+# does not (light, snow). So matches in a corner where that happens are left out, unless the whole scene repeats (a frozen or very steady cam).
+OVERLAY_SAME = 8.0           # mean grey difference of the 11x11 patches around a match, same spot: the same picture
+OVERLAY_MIN = 8              # such matches in one corner that make it an overlay
+OVERLAY_W, OVERLAY_H = 0.25, 0.30  # corner size, share of the frame
+OVERLAY_ELSEWHERE = 0.25     # more of them than this outside the corners: the scene itself repeats
 
 
 @dataclass
@@ -137,13 +144,41 @@ def daylight_floor(cam: Cam, when: datetime, want: float) -> float:
     return max(LOW_SUN_MIN, min(want, sun_peak(cam, when) - LOW_SUN_MARGIN))
 
 
+def _outside_overlays(a: np.ndarray, b: np.ndarray, src: np.ndarray, dst: np.ndarray) -> np.ndarray:
+    """Which matches to keep: all but those in a corner that holds a burned-in logo or panel."""
+    h, w = a.shape
+    keep = np.ones(len(src), bool)
+    if a.shape != b.shape:
+        return keep
+    same = np.zeros(len(src), bool)
+    for i in np.flatnonzero(np.abs(src - dst).max(axis=1) <= 1.5):
+        x, y = np.rint(src[i]).astype(int)
+        win = np.s_[max(0, y - 5):y + 6, max(0, x - 5):x + 6]
+        same[i] = np.abs(a[win].astype(np.float32) - b[win].astype(np.float32)).mean() < OVERLAY_SAME
+    if same.sum() < OVERLAY_MIN:
+        return keep
+
+    def corner(p: np.ndarray) -> np.ndarray:  # 0 = not in a corner, else 1-4
+        left, right = p[:, 0] < w * OVERLAY_W, p[:, 0] > w * (1 - OVERLAY_W)
+        top, low = p[:, 1] < h * OVERLAY_H, p[:, 1] > h * (1 - OVERLAY_H)
+        return np.select([left & top, right & top, left & low, right & low], [1, 2, 3, 4], 0)
+
+    cs, cd = corner(src), corner(dst)
+    if (same & (cs == 0)).sum() > OVERLAY_ELSEWHERE * same.sum():
+        return keep
+    for c in (1, 2, 3, 4):
+        if (same & (cs == c)).sum() >= OVERLAY_MIN:
+            keep &= (cs != c) & (cd != c)
+    return keep
+
+
 def _view_shift(im: Image.Image, ref: Image.Image) -> float | None:
     """How far the view has moved from the reference, as a fraction of frame width.
 
     Matches ORB features with a ratio test, then fits a similarity transform with RANSAC so
     that wrong matches (new snow, low sun, people) cannot drag the estimate. The shift is the
     one at the frame's centre. Returns None when too few features agree to tell or the fit
-    collapsed. A zoom change of more than 15% counts as moved.
+    collapsed. A zoom change of more than 15% counts as moved. Burned-in corner logos don't count.
     """
     a = cv2.cvtColor(_work(im), cv2.COLOR_BGR2GRAY)
     b = cv2.cvtColor(_work(ref), cv2.COLOR_BGR2GRAY)
@@ -158,6 +193,10 @@ def _view_shift(im: Image.Image, ref: Image.Image) -> float | None:
         return None
     src = np.float32([ka[m.queryIdx].pt for m in good])
     dst = np.float32([kb[m.trainIdx].pt for m in good])
+    keep = _outside_overlays(a, b, src, dst)
+    src, dst = src[keep], dst[keep]
+    if len(src) < MOVED_MIN_INLIERS:
+        return None
     M, inliers = cv2.estimateAffinePartial2D(src, dst, method=cv2.RANSAC, ransacReprojThreshold=4.0)
     if M is None or inliers is None or int(inliers.sum()) < MOVED_MIN_INLIERS:
         return None

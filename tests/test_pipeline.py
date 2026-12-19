@@ -1389,3 +1389,28 @@ def test_moved_gate_measures_at_the_centre_and_ignores_collapsed_fits(monkeypatc
     assert fit(0.001, 40) is None            # collapsed
     assert fit(0.75, 15) is None             # too few features for a zoom
     assert fit(0.75, 30) == 1.0
+
+
+def test_burned_in_corner_logo_does_not_hide_a_reaimed_cam():
+    # 12-19: Cannon's summit cam and Mt Bachelor's Cloudchaser cam turned away and still passed the moved gate, matched on their logo alone.
+    import cv2
+    import numpy as np
+    from PIL import Image
+    from snowcam import gates
+    rng = np.random.default_rng(3)
+    logo = np.kron((rng.random((9, 12)) > 0.5).astype("uint8") * 255, np.ones((8, 8), dtype="uint8"))
+
+    def view(seed, light=1.0, dx=0):
+        r = np.random.default_rng(seed)
+        g = np.full((360, 840), 120, np.uint8)
+        for _ in range(250):
+            x, y, s = int(r.integers(0, 840)), int(r.integers(0, 360)), int(r.integers(6, 30))
+            cv2.rectangle(g, (x, y), (x + s, y + s), int(r.integers(0, 255)), -1)
+        g = (g[:, 100 + dx:740 + dx] * light).astype(np.uint8)
+        g[270:342, 530:626] = logo
+        return Image.fromarray(g).convert("RGB")
+    ref = view(1)
+    assert gates._view_shift(view(1, light=0.7), ref) < 0.01               # same view, other light: still a match
+    assert gates._view_shift(view(1, light=0.7, dx=80), ref) > gates.MOVED_FRAC
+    assert gates._view_shift(view(2, light=0.7), ref) is None              # turned away: only the logo agrees, so "can't tell"
+    assert gates._view_shift(ref, ref) == 0.0                              # the whole scene repeats: nothing is left out
