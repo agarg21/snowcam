@@ -102,7 +102,7 @@ def fuse(resort_name: str, readings: list[tuple[str, dict]], no_read_reasons: li
         fused["precip_now"] = None
         conf.pop("precip_now", None)
     # "New snow" under NEW_SNOW_HELD held because none was forecast: right 10 of 26 times, so too much for another cam's "no new snow" to be
-    # the page's line (12-18: of 18 such passes labelled blind, new snow lay there in 6). A surer read held for warmth was never right: ignored.
+    # the page's line (12-18: of 18 such passes labelled blind, new snow lay there in 6). A surer read held for three dry days was right 1 of 21 times: ignored.
     if fused["fresh_snow"] == "none" and any(x.get("value") != "none" and 0 < (x.get("held") or 0) < NEW_SNOW_HELD
                                              for r in SLOPE_ROLES for f in by_role.get(r, []) if isinstance(x := f.get("fresh_snow"), dict)):
         fused["fresh_snow"] = None

@@ -219,12 +219,12 @@ def test_new_snow_is_held_against_the_snow_forecast():
     con = sqlite3.connect(":memory:")
     at = datetime(2026, 12, 16, 17, 18, tzinfo=timezone.utc)
 
-    def wx(mm_day, mm_before=0.0, temp=-3, hours=72):
+    def wx(mm_day, mm_before=0.0, temp=-3, hours=72, pop=80):
         weather.ensure(con)
         con.execute("delete from weather_hours")
         for k in range(hours):
-            con.execute("insert into weather_hours values ('alta',?,?,0,0,?,'')",
-                        ((at.replace(minute=0) - timedelta(hours=k)).isoformat(), (mm_day if k < 24 else mm_before) / 24, temp))
+            con.execute("insert into weather_hours values ('alta',?,?,0,?,?,'')",
+                        ((at.replace(minute=0) - timedelta(hours=k)).isoformat(), (mm_day if k < 24 else mm_before) / 24, pop, temp))
 
     def held(value, conf):
         f = {"fresh_snow": {"value": value, "conf": conf}, "snow_cover": {"value": "good", "conf": 0.9}}
@@ -241,6 +241,12 @@ def test_new_snow_is_held_against_the_snow_forecast():
     assert not held("light", 0.75)                                 # some snow forecast: the read stands
     wx(0, temp=8)
     assert held("light", 0.97)                                     # three dry days and a thaw: at any confidence
+    wx(0, pop=35)
+    assert held("light", 0.97) and not held("none", 0.75)          # three dry days, little chance of any: frost or gun-made snow
+    wx(0, pop=36)
+    assert not held("light", 0.97)                                 # rain or snow was likely: a sure read stands
+    wx(0, mm_before=20, pop=5)
+    assert not held("light", 0.97)                                 # snow two days ago
     wx(0, mm_before=20, temp=8)
     assert not held("light", 0.97)                                 # snow two days ago: sure reads stand
     wx(61)

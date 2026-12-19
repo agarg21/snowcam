@@ -252,10 +252,14 @@ def snow_lean(con, resort_id: str, ts: str, pred: dict | None, sure: bool) -> di
 #   "new snow" under conf 0.90, none forecast in 24 h:    eye 10 / 16   Sonnet 4 / 11, 6 / 10
 #   "new snow" under conf 0.90, some forecast:            eye 19 / 7    Sonnet 52 / 2, 43 / 0
 #   "new snow" at 0.90+, none forecast in 72 h and above 5 C in the last 24 h: eye 0 / 3
+#   "new snow" at 0.90+, none forecast in 72 h, chance of precipitation at most 35% in the last 24 h (12-19, 29 frames 12-04..12-18
+#     beside the same cam a day earlier):                 eye 1 / 17 (frost, grey night images, gun-made snow); above 35% it was 3 / 2
+#     The resorts' own reports: 0 in. new on every one of 22 days with no snow forecast in 72 h.
 #   "no new snow" with 60 mm or more forecast in 24 h:    eye 11 / 7    Sonnet 4 / 10 (student); at 40-60 mm 16 / 0
 # One cam's "new snow" outranks every other cam in fusion, so one wrong read is the whole page's line.
 NEW_SNOW = ("dusting", "light", "heavy")
 NEW_SNOW_SURE = 0.90
+NEW_SNOW_POP = 35.0
 DRY_SNOW_MM = 1.0
 BIG_SNOW_MM = 60.0
 
@@ -272,6 +276,14 @@ def snow_past(con, resort_id: str, at: datetime, hours: int) -> tuple[float, flo
     return sum(r[0] for r in rows), max((r[1] for r in rows if r[1] is not None), default=None)
 
 
+def pop_past(con, resort_id: str, at: datetime, hours: int) -> float | None:
+    """Highest chance of precipitation over the `hours` hours up to the hour of `at`; None when over a tenth are unknown."""
+    h0 = at.astimezone(timezone.utc).replace(minute=0, second=0, microsecond=0)
+    n, top = con.execute("select count(pop), max(pop) from weather_hours where resort=? and hour>? and hour<=?",
+                         (resort_id, (h0 - timedelta(hours=hours)).isoformat(), h0.isoformat())).fetchone()
+    return top if n >= 0.9 * hours else None
+
+
 def new_snow_doubt(con, resort_id: str, at: datetime, value, conf) -> str | None:
     """Why the forecast makes this "new snow" / "no new snow" read too doubtful to publish, or None."""
     if value != "none" and value not in NEW_SNOW:
@@ -286,8 +298,11 @@ def new_snow_doubt(con, resort_id: str, at: datetime, value, conf) -> str | None
     if (conf or 0) < NEW_SNOW_SURE:
         return f"conf under {NEW_SNOW_SURE:g} with no snow forecast in the last 24 h"
     three = snow_past(con, resort_id, at, 72)
-    if three and three[0] < DRY_SNOW_MM and day[1] is not None and day[1] > TOO_WARM_C:
-        return f"no snow forecast in 72 h and above {TOO_WARM_C:g} C in the last 24 h"
+    if three and three[0] < DRY_SNOW_MM:
+        if day[1] is not None and day[1] > TOO_WARM_C:
+            return f"no snow forecast in 72 h and above {TOO_WARM_C:g} C in the last 24 h"
+        if (pop := pop_past(con, resort_id, at, 24)) is not None and pop <= NEW_SNOW_POP:
+            return f"no snow forecast in 72 h and a chance of precipitation of at most {NEW_SNOW_POP:g}% in the last 24 h"
     return None
 
 
