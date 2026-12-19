@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-19T21:09Z
-updated: 2026-12-19T17:20Z (pages still without cam reads: FEED_TOKEN expired 12-15, not renewed; the second feed address works, pages side has not read it yet (SC1); reads OK; API off since 12-04, billing 400; 7-day recurring $0.00)
+run: none
+updated: 2026-12-19T21:25Z (pages still without cam reads: FEED_TOKEN expired 12-15, not renewed; the second feed address works, pages side has not read it yet (SC1); reads OK; API off since 12-04, billing 400; 7-day recurring $0.00)
 
 ## Now
 - 113 resorts monitored (+7 S6 resorts 12-06, unpublished); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 31 resort pages
@@ -21,9 +21,10 @@ updated: 2026-12-19T17:20Z (pages still without cam reads: FEED_TOKEN expired 12
 - 12-19 09Z (4a72ee3): "new snow" no longer stands after 72 h with none forecast and a 35% or lower chance of any (frost, gun-made snow). Collect 50469497562: live, 82 published.
 - 12-19 13Z (0b87ad5): NOAA's 24 h snowfall analysis (free) is fetched twice a day, held against "no new snow" (1 in. or more) and in the feed as `observed_snow` for 112 resorts (data request SC3). Collect 50492034128: live, 82 published.
 - 12-19 17Z (2522d9f): Donner back (stream ID changed a third time); its cam now finds the new ID itself (`follow: true`). Collect 50515664590: live, reads, 82 published.
+- 12-19 21Z (3e564dd): the student's "no new snow" under 0.95 sure is held when NOAA's analysis has any snow (0.05 in.+). Collect 50540440866: live, 4 such holds, 82 published.
 
 ## Owner
-- FEED_TOKEN EXPIRED 2026-12-15 13:06Z: collect 49548995636 feed push refused; last feed 12:22Z; pages hide cam reads ~18:22Z. Owner notified 09:15Z, 13:23Z, 17:30Z, 21:15Z, 12-16 01:20Z, 09:25Z, 13:40Z, 18:00Z, 21:25Z, 12-17 (6 times), 12-18 01:40Z, 05:26Z, 09:30Z, 14:05Z, 17:25Z, 21:25Z; 12-19 01Z, 05Z, 09Z, 13Z, 17Z in the run's reply only (nothing new). Once renewed the next pass republishes (check generated_at). LAB_TOKEN: 2027-11-24.
+- FEED_TOKEN EXPIRED 2026-12-15 13:06Z: collect 49548995636 feed push refused; last feed 12:22Z; pages hide cam reads ~18:22Z. Owner notified 09:15Z, 13:23Z, 17:30Z, 21:15Z, 12-16 01:20Z, 09:25Z, 13:40Z, 18:00Z, 21:25Z, 12-17 (6 times), 12-18 01:40Z, 05:26Z, 09:30Z, 14:05Z, 17:25Z, 21:25Z; 12-19 01Z, 05Z, 09Z, 13Z, 17Z, 21Z in the run's reply only (nothing new). Once renewed the next pass republishes (check generated_at). LAB_TOKEN: 2027-11-24.
 - SC1 may never be picked up: family-tripwise AGENTS.md tells that operator to write to ops/data-requests.md, not to read it, and SC1 is not in its QUEUE/STATE.
   Owner asked 12-17 to renew the token or tell that operator to do SC1.
 - 12-19: the live Sipapu page shows "24 in. past 24 h" from a misread or stale resort page (data request SC2); same problem as SC1 if that file is not read. SC3 (observed snow for the pages) waits on the same thing.

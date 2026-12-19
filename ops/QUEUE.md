@@ -186,6 +186,13 @@ off on 11-24+, 15% off in the 11-27 storm week. Replay through record(): line + 
 after 2-3 days; a per-cam isotonic value reader only on the 7 cams that track.
 
 ## S1 Unpublished resorts (health #1)
+12-19 21Z (3e564dd) item (c) of the 13Z note CLOSED, no change to routing: lab/observed_snowy.py with NOAA backfilled 11-26..12-19. Observed snow as the past in snowy() would move 777 resort-hours calm -> snowy and 283 the other
+way (of 21,873). On the checked dry-hour frames only observed snow flags, the student already equals or beats Haiku (cover 64/64 vs 42/64, visibility 68/69 vs 58/69, new snow 30/44 both), so it would only buy more Haiku reads.
+Found on the way (lab/no_new_snow_conf.py): the student's "no new snow" is weak where the analysis has a little snow (0.05 to 1 in.). Student v3 out of sample, Sonnet said "new": under 0.95 sure 111 of 256 (43%), surer 17 of 221 (8%);
+no snow there: 118 of 838 (14%) and 10 of 1,460 (1%). In both halves of 11-28..12-04. Haiku's 17 of 211: left alone. Now held for the student only. 412 of 11,156 published "no new snow" passes since 12-04 (119 resort-days, 55 resorts); 342 values since 12-12 retracted.
+Caveats: the 0.95 line was picked on these frames and v3's confidence scale; v5 is live and has had no checks. Resort reports at 0.25 to 1 in.: new snow on 4 of 7 mornings (too few to settle).
+NEXT: (a) with the API back, run lab/no_new_snow_conf.py on v5 reads (the version filter is v3) and move the line if needed; (b) and (d) of the 13Z note stay; (c) frozen-cam re-check 12-27; (d) student "no new snow" under 0.80 sure with no snow there was wrong
+on 100 of 357: look at whether its sure line for that field is too low.
 12-19 17Z (2522d9f) Donner CLOSED: its webcams page moved to a third new stream ID (lvnuU2RQT5Y, same view, live). `follow: true` cams now look the new ID up themselves after 3 frozen daylight frames, at most every 12 h (table yt_follow);
 live in collect 50515664590: moved, gate pass against the old reference, read "good cover". yt-scan also counted night frames as fresh, so it had listed none of the frozen cams in December days; fixed.
 Weekly frozen-cam re-check (due 12-20) done with it: Grand Targhee and 2 Solitude cams still on their pages, frozen on the resort's side (since 12-09, 11-26); Solitude's 2 new page IDs are a promo clip and a 404: not added.

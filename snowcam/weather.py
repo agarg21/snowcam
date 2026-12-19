@@ -351,7 +351,7 @@ def snow_lean(con, resort_id: str, ts: str, pred: dict | None, sure: bool) -> di
 # 12-19 21Z, the student's "no new snow" where the analysis has some snow but under 1 in. (lab/no_new_snow_conf.py, student v3 out of
 # sample, 11-28..12-04; Sonnet said "new" on, of the frames where it could tell):
 #   under 0.95 sure: 59 of 133 under 0.25 in., 32 of 57 under 0.5, 20 of 66 under 1; no snow there: 118 of 838
-#   0.95 sure or more: 4 of 132, 11 of 35, 2 of 58; no snow there: 10 of 1,460
+#   0.95 sure or more: 4 of 128, 11 of 35, 2 of 58; no snow there: 10 of 1,460
 # Haiku's "no new snow" on the same days: 17 of 211, so its reads keep the 1 in. line only.
 # One cam's "new snow" outranks every other cam in fusion, so one wrong read is the whole page's line.
 NEW_SNOW = ("dusting", "light", "heavy")
