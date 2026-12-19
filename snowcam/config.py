@@ -34,6 +34,8 @@ class Cam:
     # true for a cam that sweeps between views all day (12-15: Bear Valley): a shift from the one reference says
     # nothing, so the moved gate and the reference resets skip it. Set only where checks of its other views hold up.
     pans: bool = False
+    # true for a YouTube cam alone on its resort's page: when it freezes, the collector looks up its new ID there (12-19)
+    follow: bool = False
     usable: bool = True  # false once a profile says the view is not a ski view  # close-up box as fractions (x0, y0, x1, y1)
 
     @property
@@ -86,6 +88,7 @@ def load_registry(path: Path | str | None = None) -> Registry:
                     crop=tuple(c["crop"]) if c.get("crop") else None,
                     usable=bool(c.get("usable", True)),
                     pans=bool(c.get("pans", False)),
+                    follow=bool(c.get("follow", False)),
                     clock_tz=c.get("clock_tz"),
                     clock_check=bool(c.get("clock_check", True)),
                 )

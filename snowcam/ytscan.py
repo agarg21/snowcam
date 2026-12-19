@@ -5,7 +5,11 @@ page had moved to a new stream ID with the same view. Sierra-at-Tahoe and Solitu
 too. This scan fetches each affected resort's cam page once (robots.txt read with the collector's own agent,
 a 401/403 respected), lists the YouTube IDs it embeds, and reports which registered IDs are gone and which
 page IDs are not registered. It never edits the registry: the operator retires/adds cams from the report.
-No model calls."""
+
+12-19: Donner's stream got a new ID for the third time in three weeks, each one a dark resort until someone looked.
+A cam marked `follow: true` in registry.yaml (a page with one stream, same view each time) now follows it by itself:
+see follow(). Other cams stay with the report: a page with several streams can't say which replaced which, and new
+IDs are often promo clips (Solitude 12-19). No model calls."""
 from __future__ import annotations
 
 import json
@@ -31,9 +35,10 @@ def page_ids(html: str) -> list[str]:
     return list(dict.fromkeys(YT_ID.findall(html or "")))
 
 
-def stale_yt_cams(reg, con, now: datetime, hours: int = 48) -> list:
-    """Usable YouTube cams whose last STALE_LAST frames where the stale gate ran (night frames stop at the dark
-    gate) all failed it, within the window."""
+def stale_yt_cams(reg, con, now: datetime, hours: int = 48, last: int = STALE_LAST) -> list:
+    """Usable YouTube cams whose last STALE_LAST daylight frames all failed the stale gate, within the window. Frames
+    the dark gate held don't count: the stale gate records "pass" on them (until 12-19 they did count, so a short
+    winter day's frozen frames never reached STALE_LAST and Donner went unlisted for 4 days)."""
     since = (now - timedelta(hours=hours)).isoformat()
     out = []
     for cam in reg.cams:
@@ -42,12 +47,13 @@ def stale_yt_cams(reg, con, now: datetime, hours: int = 48) -> list:
         rows = con.execute("select gates from frames where cam=? and ts>=? order by ts desc", (cam.id, since))
         judged = []
         for (g,) in rows:
-            st = (json.loads(g).get("checks", {}).get("stale") if g else None)
-            if isinstance(st, dict):
+            checks = (json.loads(g).get("checks") or {}) if g else {}
+            st, dark = checks.get("stale"), checks.get("dark")
+            if isinstance(st, dict) and not (isinstance(dark, dict) and dark.get("status") == "fail"):
                 judged.append(st.get("status") == "fail")
-            if len(judged) == STALE_LAST:
+            if len(judged) == last:
                 break
-        if len(judged) == STALE_LAST and all(judged):
+        if len(judged) == last and all(judged):
             out.append(cam)
     return out
 
@@ -78,9 +84,11 @@ def compare(usable: dict[str, str], on_page: list[str], known: set[str] | None =
             "new": [y for y in on_page if y not in have]}
 
 
-def scan(reg, con, ua: str, only: list[str] | None = None, now: datetime | None = None) -> list[dict]:
+def scan(reg, con, ua: str, only: list[str] | None = None, now: datetime | None = None,
+         frozen: bool = True) -> list[dict]:
+    """One row per resort with a frozen YouTube cam (unless frozen=False) and per resort in `only`."""
     now = now or datetime.now(timezone.utc)
-    stale = stale_yt_cams(reg, con, now)
+    stale = stale_yt_cams(reg, con, now) if frozen else []
     resorts = sorted({c.resort_id for c in stale} | set(only or []))
     out = []
     for rid in resorts:
@@ -104,4 +112,47 @@ def scan(reg, con, ua: str, only: list[str] | None = None, now: datetime | None 
                 except requests.RequestException as e:
                     row["error"] = type(e).__name__
         out.append(row)
+    return out
+
+
+FOLLOW_LAST = 3  # frozen daylight frames before a follow cam's page is looked at
+FOLLOW_EVERY_H = 12  # and at most this often
+FOLLOW_SCHEMA = "create table if not exists yt_follow (cam text primary key, yt text, checked text, since text)"
+
+
+def apply_follow(reg, con) -> None:
+    """Point each `follow` cam at the stream its page showed last (the registry's own URL until a first move)."""
+    con.execute(FOLLOW_SCHEMA)
+    rows = dict(con.execute("select cam, yt from yt_follow where yt is not null").fetchall())
+    for cam in reg.cams:
+        if cam.follow and cam.id in rows:
+            cam.url = f"https://i.ytimg.com/vi/{rows[cam.id]}/maxresdefault_live.jpg"
+
+
+def follow(reg, con, ua: str, now: datetime | None = None) -> list[str]:
+    """For each `follow` cam that is frozen, read its page (at most every FOLLOW_EVERY_H hours) and move it to the new
+    stream when the old one is gone from the page and exactly one unregistered ID is there. The cam keeps its id, so
+    its reference stays and the moved gate judges whether the new stream shows the same view. Returns log lines."""
+    now = now or datetime.now(timezone.utc)
+    con.execute(FOLLOW_SCHEMA)
+    out = []
+    for cam in stale_yt_cams(reg, con, now, last=FOLLOW_LAST):
+        if not cam.follow:
+            continue
+        seen = con.execute("select checked from yt_follow where cam=?", (cam.id,)).fetchone()
+        if seen and datetime.fromisoformat(seen[0]) > now - timedelta(hours=FOLLOW_EVERY_H):
+            continue
+        row = next((r for r in scan(reg, con, ua, only=[cam.resort_id], now=now, frozen=False)), {})
+        con.execute("insert into yt_follow (cam, checked) values (?,?) on conflict(cam) do update set checked=excluded.checked",
+                    (cam.id, now.isoformat()))
+        new = row.get("new") or []
+        if cam.id in (row.get("gone") or []) and len(new) == 1:
+            old = yt_id(cam)
+            con.execute("update yt_follow set yt=?, since=? where cam=?", (new[0], now.isoformat(), cam.id))
+            out.append(f"{cam.id}: stream moved on the resort's page, {old} -> {new[0]}")
+        else:
+            why = row.get("error") or row.get("note") or f"gone from the page: {row.get('gone')}, new there: {new}"
+            out.append(f"{cam.id}: frozen, not moved ({why})")
+    con.commit()
+    apply_follow(reg, con)
     return out

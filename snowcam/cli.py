@@ -168,6 +168,12 @@ def collect_once(reg, con, only: list[str] | None = None, quiet: bool = False) -
     ua = reg.defaults.get("user_agent", "snowcam/0.1")
     offline = store.offline_hashes()
     results = []
+    from . import ytscan
+    try:
+        for line in ytscan.follow(reg, con, ua):
+            print(f"yt-follow {line}")
+    except Exception as e:  # a page that can't be read must not cost the pass
+        print(f"yt-follow failed: {type(e).__name__}: {str(e)[:120]}")
     cams = [c for c in reg.cams if c.usable and (not only or c.id in only or c.resort_id in only)]
     # Fetch in parallel (at most 8 at a time, one request per cam); gate and store in order.
     from concurrent.futures import ThreadPoolExecutor
@@ -1073,8 +1079,9 @@ def main(argv=None) -> None:
     con = store.connect()
     from . import describe
     describe.apply(reg, con)
+    from . import ytscan
+    ytscan.apply_follow(reg, con)
     if a.cmd == "yt-scan":
-        from . import ytscan
         for row in ytscan.scan(reg, con, reg.defaults.get("user_agent", "snowcam/0.1"), a.only):
             print(json.dumps(row))
         return
