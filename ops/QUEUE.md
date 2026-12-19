@@ -24,6 +24,17 @@ for growth. 11-30 owner session shipped calm pacing + stake 180 min + $150 month
 11-28: $8.32 = $3.34 recurring + $4.99 onboarding; 7-day recurring average $2.16/day and rising.
 
 ## S0e API-off mode (owner 12-04: out of API credits; ends by itself when topped up)
+12-19 05Z (9b79ca3) dry run of the API's return: lab/api_return_replay.py replays the 12-16T13Z..12-19T01Z passes through the real code with the API "on" (readers, checker, profiler stubbed, $0). No crash in any
+step, pages keep their reads (81 of 84 published with fields at midday 12-16, live 80 of 82), no spend spike. Found and fixed:
+(1) profiles were written after the read, so a cam with a cleared profile sat dark for a pass: now before it (12-16 14:19Z pass 53 -> 58 resorts with fields, 16:19Z 75 -> 79). A billing error there stops at the first call.
+(2) the stale-reference rule reset 106 times at 82 cams in 3 days, about 35 a day without end (low light loses a fresh reference too): now at most once a week per cam: 70 resets, 70 cams, falling 28 / 25 / 17 a day.
+(3) spot checks from before a resort was taken off took it off again after it came back (Jackson Hole, Schweitzer; Vail next): only checks since count, same bar.
+(4) S0d step 4 cuts: storm checks 40 -> 20 a day, late top-ups 30 -> 10.
+Projected cost a day: before $2.55 / 2.17 / 2.21, after $2.41 / 1.92 / 1.94 (Haiku reads 0.81, batched checks 0.45, stakes 0.37-0.45, spot 0.13, profiles 0.10-0.14 and falling). Inside $3.00, still about twice the $1 target.
+Priced at 12-02/03 averages; stub readers always agree with the checker, so it says nothing about quality.
+CLOSED idea: letting the student keep trail/summit frames where only its visibility is unsure (381 Haiku calls on 12-17, ~$0.18 a day). lab/visibility_calls.py on 11-27..12-04 checks: equal on frames where both
+answer, but the student also answers where Haiku says "can't tell" (calm, random: new snow 81% vs 94%, guns 86% vs 94%). Unsure visibility is the right signal to call Haiku.
+NEXT when credits return: confirm "profile" lines before the read, resets under 6 a pass and falling, and real cost vs the above; then the next lever is stakes (S0d step 3) and Haiku's ~1,600 reads.
 12-04 05Z (lab/apioff_replay.py, no model calls): 12-03 replayed as if the student v5 had been the only reader (1628 archived
 reads, stakes dropped). Published resorts with a conditions line at 14/16/18/20/22Z: real 56/74/73/77/73, API-off 61/75/76/79/74;
 public fields 905 -> 1013 over the 5 hours, same value on 859/884 shared. Lost: a few visibility values; no lifts/lift line ever published.
