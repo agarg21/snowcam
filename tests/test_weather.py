@@ -266,3 +266,69 @@ def test_unsure_new_snow_is_not_marked_held():
         con.execute("insert into weather_hours values ('alta',?,0,0,0,-3,'')", ((at.replace(minute=0) - timedelta(hours=k)).isoformat(),))
     f = {"fresh_snow": {"value": "light", "conf": 0.0}}
     assert weather.hold_unlikely(con, "alta", at.isoformat(), f) == (f, {})
+
+
+def _tif(cells, north=55.0):
+    """A snowfall analysis file like NOAA's: LZW, 32-bit inches, -99999 = no value."""
+    import io
+
+    import numpy as np
+    from PIL import Image, TiffImagePlugin
+    a = np.full(weather.OBS_SHAPE, 0.0, dtype="float32")
+    for (lat, lon), v in cells.items():
+        a[int((55.0 - lat) // 0.04), int((lon + 126.0) // 0.04)] = v
+    ifd = TiffImagePlugin.ImageFileDirectory_v2()
+    for tag, vals in ((33550, (0.04, 0.04, 0.0)), (33922, (0.0, 0.0, 0.0, -126.0, north, 0.0))):
+        ifd[tag] = vals
+        ifd.tagtype[tag] = 12
+    b = io.BytesIO()
+    Image.fromarray(a).save(b, "TIFF", compression="tiff_lzw", tiffinfo=ifd)
+    return b.getvalue()
+
+
+def test_observed_snow_fetch_and_block(monkeypatch):
+    import sqlite3
+    from types import SimpleNamespace
+
+    import pytest
+    con = sqlite3.connect(":memory:")
+    reg = SimpleNamespace(resorts={"alta": {"lat": 40.588, "lon": -111.638}, "taos": {"lat": 36.596, "lon": -105.454},
+                                   "alyeska": {"lat": 60.97, "lon": -149.1}, "nowhere": {}})
+    files = {"2026121300": _tif({(40.588, -111.638): 8.04, (36.596, -105.454): -99999})}
+    asked = []
+
+    def get(url):
+        asked.append(url)
+        return files.get(url.split("_")[-1][:10])
+
+    monkeypatch.setattr(weather, "_obs_get", get)
+    now = datetime(2026, 12, 13, 13, 20, tzinfo=timezone.utc)
+    assert "12-13 00Z analysis stored for 1 resorts, 1 with 1 in." in weather.refresh_observed(reg, con, now)
+    assert len(asked) == 2 and asked[0].endswith("202612/sfav2_CONUS_24h_2026121312.tif")  # newest first, not out yet
+    b = weather.observed_block(con, "alta", now)
+    assert b["snow_24h_in"] == 8.0 and b["period_end"] == "2026-12-13T00:00:00+00:00"
+    assert weather.observed_block(con, "taos", now) is None and weather.observed_block(con, "alyeska", now) is None
+    # the next pass asks for the newer one only, and does not fetch the stored one again for OBS_REFETCH_H
+    assert "fresh" in weather.refresh_observed(reg, con, now + timedelta(hours=1)) and len(asked) == 3
+    assert weather.observed_block(con, "alta", now + timedelta(hours=2)) is None  # 15 h after its end it is old
+    files["2026121312"] = _tif({}, north=50.0)  # not the grid we know
+    with pytest.raises(ValueError):
+        weather.refresh_observed(reg, con, now + timedelta(hours=2))
+
+
+def test_no_new_snow_is_held_when_snow_fell():
+    import sqlite3
+    con = sqlite3.connect(":memory:")
+    weather.ensure(con)
+    at = datetime(2026, 12, 13, 18, 18, tzinfo=timezone.utc)
+
+    def held(inches, value="none", valid="2026-12-13T12:00:00+00:00"):
+        con.execute("delete from snow_obs")
+        con.execute("insert into snow_obs values ('alta',?,?,?)", (valid, inches, valid))
+        got, why = weather.hold_unlikely(con, "alta", at.isoformat(), {"fresh_snow": {"value": value, "conf": 0.99}})
+        return got["fresh_snow"]["conf"] == 0.0 and "NOAA" in why["fresh_snow"]
+
+    assert held(8.0) and held(1.0)
+    assert not held(0.9) and not held(8.0, "light")
+    assert not held(8.0, valid="2026-12-13T00:00:00+00:00")  # more than 15 h old
+    assert not held(8.0, valid="2026-12-14T00:00:00+00:00")  # ended after the read

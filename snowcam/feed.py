@@ -114,6 +114,13 @@ def build(reg, con, window_min: int = 45, now: datetime | None = None) -> dict:
             fc = None
         if fc:
             entry["forecast"] = fc
+        try:  # snow that fell in the last 24 h, NOAA analysis (12-19); omitted when missing or old
+            from . import weather
+            fell = weather.observed_block(con, rid, now)
+        except Exception:
+            fell = None
+        if fell:
+            entry["observed_snow"] = fell
         fused = json.loads(st["fused"]) if st and st["fused"] else {}
         if publish and st:
             conf = fused.get("conf", {})

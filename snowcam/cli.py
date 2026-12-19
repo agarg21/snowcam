@@ -1134,6 +1134,10 @@ def main(argv=None) -> None:
     elif a.cmd == "weather":
         from . import weather
         weather.refresh(reg, con)
+        try:
+            print(weather.refresh_observed(reg, con))
+        except Exception as e:  # the forecast rules still stand without it
+            print(f"observed snow: not fetched ({type(e).__name__}: {str(e)[:100]})")
         print(weather.report(reg, con))
     elif a.cmd == "check-publish":
         check_publish(reg, con)

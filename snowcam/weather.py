@@ -1,6 +1,6 @@
 """Weather at each resort from the US National Weather Service (api.weather.gov; free, public domain).
 
-Used for three things (owner, 2026-11-28: "don't wait for a storm, use the weather forecast"):
+Used, with NOAA's observed-snow analysis (refresh_observed), for three things (owner, 2026-11-28: "don't wait for a storm, use the weather forecast"):
   * snowy(): did snow fall in the last 24 h, or is snow forecast in the next 24 h? On snowy resorts the
     first reader stays Haiku; elsewhere the student can read alone (snowcam/student.py).
   * storm checks: extra Sonnet checks on frames from snowy resorts (phase "storm" in verifications),
@@ -34,6 +34,7 @@ create table if not exists weather_points (resort text primary key, grid_url tex
 create table if not exists weather_hours (resort text, hour text, snow_mm real, qpf_mm real, pop real,
     temp_c real, fetched text, primary key (resort, hour));
 create table if not exists weather_fetch (resort text primary key, fetched text, ok integer, note text);
+create table if not exists snow_obs (resort text, valid text, inches real, fetched text, primary key (resort, valid));
 """
 
 
@@ -135,6 +136,93 @@ def summary(con, resort_id: str, now: datetime | None = None) -> dict | None:
             "precip_next24_mm": round(sum(r[2] or 0 for r in nxt), 1),
             "pop_next24_max": max((r[3] or 0 for r in nxt), default=0),
             "hours_past": len(past), "hours_next": len(nxt)}
+
+
+# Snow that fell, not forecast: NOAA's National Gridded Snowfall Analysis (NOHRSC; observers' reports, radar and model ratios on a
+# 0.04 degree grid, about 4 km; free, public domain). 24 h totals at 00Z and 12Z, in inches, rerun for 5 days as late reports come in.
+# robots.txt (read 12-19) closes *.nc and *.png but not the .tif files. Covers the lower 48 only: Alyeska gets none.
+OBS_URL = "https://www.nohrsc.noaa.gov/snowfall/data/{v:%Y%m}/sfav2_CONUS_24h_{v:%Y%m%d%H}.tif"
+OBS_WEST, OBS_NORTH, OBS_STEP, OBS_SHAPE = -126.0, 55.0, 0.04, (850, 1500)
+OBS_REFETCH_H = 6  # a stored analysis is fetched again this often, for its late reports
+OBS_MAX_AGE_H = 15  # the 12Z total serves a resort's whole day, until about 10 pm Eastern
+
+
+def _obs_grid(tif: bytes):
+    """The analysis as an array of inches; raises when the file is not the grid we know."""
+    import io
+
+    import numpy as np
+    from PIL import Image
+    im = Image.open(io.BytesIO(tif))
+    scale, tie = im.tag_v2.get(33550), im.tag_v2.get(33922)
+    a = np.array(im)
+    if (a.shape != OBS_SHAPE or not scale or not tie or abs(scale[0] - OBS_STEP) > 1e-6
+            or abs(tie[3] - OBS_WEST) > 1e-6 or abs(tie[4] - OBS_NORTH) > 1e-6):
+        raise ValueError(f"unexpected snowfall grid {a.shape} {scale} {tie}")
+    return a
+
+
+def obs_at(grid, lat: float, lon: float) -> float | None:
+    """Inches in the grid cell that holds this point; None off the grid or where the analysis has no value."""
+    row, col = int((OBS_NORTH - lat) // OBS_STEP), int((lon - OBS_WEST) // OBS_STEP)
+    if not (0 <= row < grid.shape[0] and 0 <= col < grid.shape[1]):
+        return None
+    v = float(grid[row, col])
+    return round(v, 2) if 0 <= v < 200 else None
+
+
+def _obs_get(url: str) -> bytes | None:
+    r = requests.get(url, headers={"User-Agent": UA}, timeout=30)
+    if r.status_code == 404:  # not made yet
+        return None
+    r.raise_for_status()
+    return r.content
+
+
+def refresh_observed(reg, con, now: datetime | None = None) -> str:
+    """Store the newest 24 h snowfall analysis at every resort's map point: the last 12-hourly one, or the one before
+    it while that is not out. At most one file is stored per call."""
+    ensure(con)
+    now = now or datetime.now(timezone.utc)
+    last = now.replace(hour=now.hour // 12 * 12, minute=0, second=0, microsecond=0)
+    for valid in (last, last - timedelta(hours=12)):
+        had = con.execute("select max(fetched) from snow_obs where valid=?", (valid.isoformat(),)).fetchone()[0]
+        if had and datetime.fromisoformat(had) > now - timedelta(hours=OBS_REFETCH_H):
+            return f"observed snow: {valid:%m-%d %HZ} analysis fresh"
+        tif = _obs_get(OBS_URL.format(v=valid))
+        if tif is None:
+            continue
+        grid = _obs_grid(tif)
+        rows = [(rid, valid.isoformat(), v, now.isoformat()) for rid, r in reg.resorts.items()
+                if r.get("lat") is not None and r.get("lon") is not None
+                and (v := obs_at(grid, float(r["lat"]), float(r["lon"]))) is not None]
+        con.executemany("insert or replace into snow_obs values (?,?,?,?)", rows)
+        con.commit()
+        return (f"observed snow: {valid:%m-%d %HZ} analysis stored for {len(rows)} resorts, "
+                f"{sum(r[2] >= OBS_SNOW_IN for r in rows)} with {OBS_SNOW_IN:g} in. or more in 24 h")
+    return "observed snow: no analysis out yet for the last 24 h"
+
+
+def observed(con, resort_id: str, at: datetime) -> tuple[float, datetime, str] | None:
+    """(inches, end of its 24 h, when fetched) of the latest analysis that ended before `at`, at most OBS_MAX_AGE_H hours
+    earlier; None without one."""
+    ensure(con)
+    at = at.astimezone(timezone.utc)
+    r = con.execute("select inches, valid, fetched from snow_obs where resort=? and valid<=? and valid>=? order by valid desc limit 1",
+                    (resort_id, at.isoformat(), (at - timedelta(hours=OBS_MAX_AGE_H)).isoformat())).fetchone()
+    return (r[0], datetime.fromisoformat(r[1]), r[2]) if r else None
+
+
+def observed_block(con, resort_id: str, now: datetime | None = None) -> dict | None:
+    """The feed's observed-snow block (12-19), or None without a recent analysis."""
+    o = observed(con, resort_id, now or datetime.now(timezone.utc))
+    if not o:
+        return None
+    return {"snow_24h_in": round(o[0], 1), "period_end": o[1].isoformat(timespec="seconds"),
+            "fetched_at": datetime.fromisoformat(o[2]).isoformat(timespec="seconds"),
+            "source": "NOAA National Gridded Snowfall Analysis", "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
+            "basis": "estimate from observers' reports and radar for a cell 2 to 3 miles across at the resort's map point, for the 24 "
+                     "hours up to period_end; not the resort's own report, and the summit can get more"}
 
 
 FEED_MAX_AGE_H = 12
@@ -256,12 +344,17 @@ def snow_lean(con, resort_id: str, ts: str, pred: dict | None, sure: bool) -> di
 #     beside the same cam a day earlier):                 eye 1 / 17 (frost, grey night images, gun-made snow); above 35% it was 3 / 2
 #     The resorts' own reports: 0 in. new on every one of 22 days with no snow forecast in 72 h.
 #   "no new snow" with 60 mm or more forecast in 24 h:    eye 11 / 7    Sonnet 4 / 10 (student); at 40-60 mm 16 / 0
+# 12-19, "no new snow" against the snow that fell (observed() above). Where the analysis has 1 in. or more the resort's own morning
+# report had new snow on 19 of 22 (5 resorts whose reports move, 11-30..12-18); where it has none, the report had none on 57 of 60. On such days "no new snow" still was the page's
+# line for hours (Alta 12-13, 8 in.: 6 passes), and the eye agreed from the same frames: groomed runs and wind hide it, so a still can't
+# show that none fell.
 # One cam's "new snow" outranks every other cam in fusion, so one wrong read is the whole page's line.
 NEW_SNOW = ("dusting", "light", "heavy")
 NEW_SNOW_SURE = 0.90
 NEW_SNOW_POP = 35.0
 DRY_SNOW_MM = 1.0
 BIG_SNOW_MM = 60.0
+OBS_SNOW_IN = 1.0
 
 
 def snow_past(con, resort_id: str, at: datetime, hours: int) -> tuple[float, float | None] | None:
@@ -288,6 +381,8 @@ def new_snow_doubt(con, resort_id: str, at: datetime, value, conf) -> str | None
     """Why the forecast makes this "new snow" / "no new snow" read too doubtful to publish, or None."""
     if value != "none" and value not in NEW_SNOW:
         return None
+    if value == "none" and (fell := observed(con, resort_id, at)) and fell[0] >= OBS_SNOW_IN:
+        return f"{OBS_SNOW_IN:g} in. or more of new snow in NOAA's 24 h analysis"
     day = snow_past(con, resort_id, at, 24)
     if day is None:
         return None
