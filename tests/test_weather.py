@@ -336,3 +336,15 @@ def test_no_new_snow_is_held_when_snow_fell():
     assert held(0.05, conf=0.94, student=True) and held(0.9, conf=0.94, student=True)
     assert not held(0.04, conf=0.94, student=True) and not held(0.9, conf=0.95, student=True)
     assert not held(0.9, conf=0.7) and not held(0.9, "light", conf=0.94, student=True)
+
+
+def test_students_weak_no_new_snow_is_held_anywhere():
+    import sqlite3
+    con = sqlite3.connect(":memory:")
+    weather.ensure(con)  # no forecast and no analysis at all
+
+    def why(conf, student=True, value="none"):
+        return weather.hold_unlikely(con, "alta", "2026-12-18T18:18:00+00:00", {"fresh_snow": {"value": value, "conf": conf}}, student)[1]
+
+    assert why(0.79) == {"fresh_snow": "conf under 0.8"}
+    assert not why(0.80) and not why(0.79, student=False) and not why(0.79, value="light")

@@ -353,6 +353,9 @@ def snow_lean(con, resort_id: str, ts: str, pred: dict | None, sure: bool) -> di
 #   under 0.95 sure: 59 of 133 under 0.25 in., 32 of 57 under 0.5, 20 of 66 under 1; no snow there: 118 of 838
 #   0.95 sure or more: 4 of 128, 11 of 35, 2 of 58; no snow there: 10 of 1,460
 # Haiku's "no new snow" on the same days: 17 of 211, so its reads keep the 1 in. line only.
+# 12-20, the student's "no new snow" under 0.80 sure, whatever the analysis says. No snow there: Sonnet said "new" on 74 of 256 (v3, out
+# of sample; 26% and 35% in the halves of 11-28..12-04), at 0.80 to 0.95 on 44 of 582, above on 10 of 1,460. Live v5, 12-08..12-18, one frame per cam,
+# labelled blind beside surer ones: new snow on 5 of 18 clear calls under 0.80, 2 of 20 at 0.95 or more (both light dustings).
 # One cam's "new snow" outranks every other cam in fusion, so one wrong read is the whole page's line.
 NEW_SNOW = ("dusting", "light", "heavy")
 NEW_SNOW_SURE = 0.90
@@ -362,6 +365,7 @@ BIG_SNOW_MM = 60.0
 OBS_SNOW_IN = 1.0
 OBS_TRACE_IN = 0.05
 NO_NEW_SNOW_SURE = 0.95
+NO_NEW_SNOW_MIN = 0.80
 
 
 def snow_past(con, resort_id: str, at: datetime, hours: int) -> tuple[float, float | None] | None:
@@ -389,6 +393,8 @@ def new_snow_doubt(con, resort_id: str, at: datetime, value, conf, student: bool
     too doubtful to publish, or None."""
     if value != "none" and value not in NEW_SNOW:
         return None
+    if value == "none" and student and (conf or 0) < NO_NEW_SNOW_MIN:
+        return f"conf under {NO_NEW_SNOW_MIN:g}"
     if value == "none" and (fell := observed(con, resort_id, at)):
         if fell[0] >= OBS_SNOW_IN:
             return f"{OBS_SNOW_IN:g} in. or more of new snow in NOAA's 24 h analysis"
