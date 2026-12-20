@@ -29,6 +29,8 @@ RECURRING_BUDGET = 3.00  # owner 11-29: recurring spend at most $100/month (7-da
 DAY_CAP = 10.0          # owner 11-29: any day above this, stop adding spend and tell the owner
 ONBOARD_DAYS = 14       # checks of resorts added in the last 14 days count as one-time onboarding
 FEED_PUSH_STEP = "Publish the text feed"  # the step name in collect.yml
+FEED_STALE_H = 4.5      # the longest gap between passes is 4 h (03Z to 07Z); the pages hide a read after 6 h
+BACKUP_STALE_H = 24     # the copy in snowcam-feed, which pages ask only when this repo's copy fails or is old
 DUP_MIN_PASSES = 8      # two cams of a resort with near-identical lit frames in this many passes ...
 DUP_SHARE = 0.9         # ... and in this share of their shared passes are one stream read twice
 DUP_HASH = 2            # perceptual-hash distance counted as "the same frame"
@@ -58,8 +60,10 @@ FIX = {
     "dup": "Playbook 5b: two cams of this resort return the same frames (one stream registered twice, e.g. an "
            "ipcamlive stream path and its alias). Mark the less stable URL `usable: false`; it is read and paid twice.",
     "runs_failed": "Playbook 6: open the failed run's log; a failure in two runs in a row is a code fix, not a re-run.",
-    "feed_push": "Playbook 8: FEED_TOKEN expired or was refused; only the owner can renew it. The reads, the database and "
-                 "this repo's feed branch are unaffected. Don't re-run.",
+    "feed_stale": "Playbook 8b: the resort pages lose their cam reads 6 h after the last feed. Open the latest collect run: did it "
+                  "run, and did \"Publish the feed copy in this repo\" pass?",
+    "feed_backup": "Playbook 8: FEED_TOKEN expired or was refused; only the owner can renew it. The pages read this repo's "
+                   "feed branch first, so nothing is missing on them. Don't re-run.",
     "api_off": "Nothing to fix: ends by itself when the API has credits again (AGENTS.md API-off mode).",
     "runs_missing": "Playbook 6: GitHub delayed or dropped scheduled runs. Nothing to fix unless it repeats 3 days.",
     "spend": "Playbook 7: more model calls than usual. Check for a new resort, a skip rule that stopped "
@@ -267,20 +271,15 @@ def dup_findings(reg, con, now: datetime) -> list[Finding]:
 
 def run_findings(runs: list[dict] | None, now: datetime) -> list[Finding]:
     """runs: `gh run list --json conclusion,createdAt,databaseId,event,url` for collect.yml, plus `failed_steps`
-    (names of the steps that failed) on the failed ones. A run whose only failure is the push to snowcam-feed is
-    reported apart: while that token is dead every run is red, and a real failure must still stand out."""
+    (names of the steps that failed) on the failed ones. A run whose only failure is the push to snowcam-feed does not
+    count: that is the backup copy (feed_findings). Since 12-20 that step no longer turns a run red."""
     if runs is None:
         return []
     # Passes come from the cron and from a timed dispatch (GitHub's cron is often late), so count both.
     day = [r for r in runs if now - _parse(r["createdAt"].replace("Z", "+00:00")) <= timedelta(hours=24)]
     out: list[Finding] = []
     failed = [r for r in day if r.get("conclusion") in ("failure", "timed_out", "startup_failure")]
-    push = [r for r in failed if r.get("failed_steps") == [FEED_PUSH_STEP]]
-    failed = [r for r in failed if r not in push]
-    if push:
-        out.append(Finding("feed_push", "feed_push",
-                           f"{len(push)} of {len(day)} runs in 24 h did everything except the push to snowcam-feed "
-                           f"(latest: {push[0].get('url', push[0].get('databaseId'))}).", FIX["feed_push"]))
+    failed = [r for r in failed if r.get("failed_steps") != [FEED_PUSH_STEP]]
     if failed:
         links = " ".join(r.get("url", str(r.get("databaseId"))) for r in failed[:3])
         steps = ", ".join(dict.fromkeys(s for r in failed for s in r.get("failed_steps") or []))
@@ -291,6 +290,22 @@ def run_findings(runs: list[dict] | None, now: datetime) -> list[Finding]:
         out.append(Finding("runs_missing", "runs_missing",
                            f"Only {len(day)} runs started in 24 h (about {RUNS_EXPECTED} expected).",
                            FIX["runs_missing"]))
+    return out
+
+
+def feed_findings(feeds: dict | None, now: datetime) -> list[Finding]:
+    """feeds: `generated_at` of the two published copies, {"main": this repo's feed branch, "backup": snowcam-feed}; None
+    where a copy could not be read. What was published counts, not whether a step was green."""
+    if feeds is None:
+        return []
+    out = []
+    for name, kind, where, most in (("main", "feed_stale", "The feed the resort pages read (this repo's feed branch)", FEED_STALE_H),
+                                    ("backup", "feed_backup", "The backup copy of the feed (snowcam-feed)", BACKUP_STALE_H)):
+        at = feeds.get(name)
+        if not at:
+            out.append(Finding(kind, kind, f"{where} could not be read.", FIX[kind]))
+        elif (age := (now - _parse(at)).total_seconds() / 3600) > most:
+            out.append(Finding(kind, kind, f"{where} was last written {at[:16]}Z, {age:.0f} h ago.", FIX[kind]))
     return out
 
 
@@ -367,9 +382,10 @@ def spend_findings(con, now: datetime) -> tuple[list[Finding], str]:
     return found, line
 
 
-def check(reg, con, runs: list[dict] | None, now: datetime | None = None) -> tuple[list[Finding], str]:
+def check(reg, con, runs: list[dict] | None, now: datetime | None = None, feeds: dict | None = None) -> tuple[list[Finding], str]:
     now = now or datetime.now(timezone.utc)
-    findings = resort_findings(reg, con, now) + cam_findings(reg, con, now) + dup_findings(reg, con, now) + run_findings(runs, now)
+    findings = resort_findings(reg, con, now) + cam_findings(reg, con, now) + dup_findings(reg, con, now) + run_findings(runs, now) \
+        + feed_findings(feeds, now)
     sp, spend_line = spend_findings(con, now)
     return findings + sp, spend_line
 
@@ -378,7 +394,7 @@ def render(findings: list[Finding], spend_line: str, now: datetime, previous: se
     previous = previous or set()
     lines = [f"Health check {now.strftime('%Y-%m-%d %H:%MZ')}: {len(findings)} finding(s). No model calls were made.", "",
              spend_line, ""]
-    order = ["runs_failed", "feed_push", "no_read", "unpublished", "recheck", "stalled", "stuck", "cam", "dup", "spend", "runs_missing"]
+    order = ["feed_stale", "runs_failed", "feed_backup", "no_read", "unpublished", "recheck", "stalled", "stuck", "cam", "dup", "spend", "runs_missing"]
     for kind in order:
         group = [f for f in findings if f.kind == kind]
         if not group:

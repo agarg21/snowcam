@@ -25,9 +25,8 @@ Tripwise's operator builds and maintains the **pages**. A scheduled task runs th
 5. **Verify** before pushing: `python -m pytest -q`; for pipeline changes, dispatch `collect`
    (`gh api -X POST repos/agarg21/snowcam/actions/workflows/collect.yml/dispatches -f ref=main`)
    or wait for the next pass, and read its log. Never report a result you did not see succeed.
-   The same file is on this repo's `feed` branch since 12-16 (no expiring token): `git show origin/feed:conditions.json`.
-   Read the public feed with `git clone -q --depth 1 https://github.com/agarg21/snowcam-feed /tmp/feed` and
-   /tmp/feed/conditions.json (raw.githubusercontent.com and the API can be refused in operator sessions).
+   The feed the pages read is this repo's `feed` branch (no expiring token): `git fetch origin feed && git show
+   origin/feed:conditions.json`. agarg21/snowcam-feed is the backup copy, which needs FEED_TOKEN.
 6. **Record**: update `ops/QUEUE.md` and `ops/STATE.md` (≤6 KB), append at most 6 lines to
    `ops/runs/YYYY-MM.md`, answer any data request you acted on, set `run: none`, commit, push
    (fast-forward only).

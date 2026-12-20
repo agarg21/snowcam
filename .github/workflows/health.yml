@@ -45,10 +45,13 @@ jobs:
             jq --argjson id "$id" --argjson s "$steps" \
               'map(if .databaseId == $id then . + {failed_steps: $s} else . end)' runs.json > runs.tmp && mv runs.tmp runs.json
           done
+          # Is the feed the pages read fresh? Looks at what was published, not at a step's colour (12-20).
+          at() { curl -fsS --retry 3 --max-time 60 "https://raw.githubusercontent.com/$1/conditions.json" | jq -c .generated_at || echo null; }
+          jq -n --argjson m "$(at "$GITHUB_REPOSITORY/feed")" --argjson b "$(at agarg21/snowcam-feed/main)" '{main: $m, backup: $b}' | tee feeds.json
           gh label create health -R "$GITHUB_REPOSITORY" -c B60205 -d "Daily snowcam health check" 2>/dev/null || true
           num=$(gh issue list -R "$GITHUB_REPOSITORY" -l health -s open --json number -q '.[0].number')
           [ -n "$num" ] && gh issue view "$num" -R "$GITHUB_REPOSITORY" --json body -q .body > previous.md || true
-          python -m snowcam.cli health --runs runs.json --previous previous.md --out health.md
+          python -m snowcam.cli health --runs runs.json --feeds feeds.json --previous previous.md --out health.md
           if grep -q '^All clear\.' health.md; then
             [ -n "$num" ] && gh issue close "$num" -R "$GITHUB_REPOSITORY" -c "$(cat health.md)" || true
           elif [ -n "$num" ]; then

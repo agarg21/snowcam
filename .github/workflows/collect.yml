@@ -201,13 +201,16 @@ jobs:
 
       # Text-only feed for the Family Tripwise resort pages (owner D47/D48). Needs the FEED_TOKEN
       # secret: a fine-grained token with Contents read/write on agarg21/snowcam-feed only.
+      # 12-20: the pages ask the copy above first and this one only as a backup, so a refused push here is a warning
+      # (the daily health check reports an old backup). The copy above still turns the pass red when it fails.
       - name: Publish the text feed
         if: always() && steps.feed.outcome == 'success'
         env:
           GH_TOKEN: ${{ secrets.FEED_TOKEN }}
         run: |
           if [ -z "$GH_TOKEN" ]; then echo "FEED_TOKEN not set; feed not published"; exit 0; fi
-          bash .github/scripts/publish-feed.sh "$RUNNER_TEMP/conditions.json" agarg21/snowcam-feed main
+          bash .github/scripts/publish-feed.sh "$RUNNER_TEMP/conditions.json" agarg21/snowcam-feed main \
+            || echo "::warning::backup feed not published (FEED_TOKEN expired or refused; playbook 8); the pages read this repo's feed branch"
 
       # 12-15: whether the owner renewed the token couldn't be seen until it failed. Logs the date only.
       - name: When do the feed and lab tokens expire

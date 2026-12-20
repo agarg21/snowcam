@@ -1066,6 +1066,7 @@ def main(argv=None) -> None:
     cp.add_argument("--days", type=int, default=7)
     hc = sub.add_parser("health", help="daily health check, no model calls")
     hc.add_argument("--runs", help="gh run list JSON for collect.yml")
+    hc.add_argument("--feeds", help='generated_at of the published feed copies: {"main": ..., "backup": ...}')
     hc.add_argument("--previous", help="file with the open health issue's body, to mark new findings")
     hc.add_argument("--out", default=str(ROOT / "data" / "health.md"))
     ys = sub.add_parser("yt-scan", help="frozen YouTube cams vs the IDs on the resort's own cam page (no model calls)")
@@ -1174,7 +1175,8 @@ def main(argv=None) -> None:
         runs = json.loads(Path(a.runs).read_text()) if a.runs and Path(a.runs).exists() else None
         prev = health.previous_keys(Path(a.previous).read_text()) if a.previous and Path(a.previous).exists() else set()
         now = now_utc()
-        findings, spend_line = health.check(reg, con, runs, now)
+        feeds = json.loads(Path(a.feeds).read_text()) if a.feeds and Path(a.feeds).exists() else None
+        findings, spend_line = health.check(reg, con, runs, now, feeds)
         Path(a.out).write_text(health.render(findings, spend_line, now, prev))
         print(Path(a.out).read_text())
     elif a.cmd == "student-shadow":

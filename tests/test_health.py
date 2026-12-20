@@ -230,17 +230,37 @@ def _runs(steps_by_hour):
             for h, steps in steps_by_hour.items()]
 
 
-def test_dead_feed_token_does_not_hide_a_real_failure():
+def test_dead_feed_token_is_no_failure_and_hides_none():
     push = [health.FEED_PUSH_STEP]
-    only_push = health.run_findings(_runs({h: push for h in range(1, 13)}), NOW)
-    assert [f.key for f in only_push] == ["feed_push"] and "12 of 12" in only_push[0].line
+    assert health.run_findings(_runs({h: push for h in range(1, 13)}), NOW) == []
     mixed = {f.key: f.line for f in health.run_findings(
         _runs({**{h: push for h in range(1, 13)}, 3: ["Collect, gate, read, fuse"] + push}), NOW)}
-    assert set(mixed) == {"feed_push", "runs_failed"}
+    assert set(mixed) == {"runs_failed"}
     assert mixed["runs_failed"].startswith("1 of 12") and "Collect, gate, read, fuse" in mixed["runs_failed"]
     # unknown steps (lookup failed) stay a plain failure
     unknown = [dict(r, failed_steps=None) for r in _runs({h: push for h in range(1, 13)})]
     assert [f.key for f in health.run_findings(unknown, NOW)] == ["runs_failed"]
+
+
+def test_feed_age_is_checked_on_what_was_published():
+    keys = lambda main, backup: [f.key for f in health.feed_findings({"main": main, "backup": backup}, NOW)]
+    assert keys(_t(1), _t(1)) == [] and health.feed_findings(None, NOW) == []
+    assert keys(_t(4), _t(100)) == ["feed_backup"]  # dead token: pages fine
+    assert keys(_t(5), _t(5)) == ["feed_stale"]
+    assert keys(None, None) == ["feed_stale", "feed_backup"]
+    con, reg = _con(), _reg()
+    found, spend = health.check(reg, con, None, NOW, {"main": _t(30), "backup": _t(1)})
+    assert "last written" in health.render(found, spend, NOW) and "`feed_stale`" in health.render(found, spend, NOW)
+
+
+def test_only_the_backup_push_may_fail_quietly():
+    import yaml
+    from pathlib import Path
+    wf = yaml.safe_load((Path(__file__).parents[1] / ".github/workflows/collect.yml").read_text())
+    steps = {s.get("name"): s for s in wf["jobs"]["collect"]["steps"]}
+    assert "||" in steps[health.FEED_PUSH_STEP]["run"].split("agarg21/snowcam-feed main")[1]
+    main = steps["Publish the feed copy in this repo"]
+    assert "||" not in main["run"] and not main.get("continue-on-error")
 
 
 def test_feed_push_step_name_matches_the_workflow():
