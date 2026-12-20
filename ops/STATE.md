@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-20T17:10Z
-updated: 2026-12-20T13:35Z (old database days now move to the `cold` branch; API off since 12-04, billing 400; 7-day recurring $0.00)
+run: none
+updated: 2026-12-20T17:50Z (student "thin cover" needs 0.90 sure; API off since 12-04, billing 400; 7-day recurring $0.00)
 
 ## Now
 - 113 resorts monitored (+7 S6 resorts 12-06, unpublished); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 85 ski pages (12-20).
@@ -15,7 +15,6 @@ updated: 2026-12-20T13:35Z (old database days now move to the `cold` branch; API
   snowcam-feed is the backup (stopped 12-15 12:22Z, FEED_TOKEN). 12-20 (9a3942d): a refused backup push is a warning, not a red pass; health checks the age of both copies.
 - 12-16 17Z..12-18 17Z: every student field audited blind and its weak spot fixed; held, moved and frozen frames sorted out (0232fb3, 9ba05a9, 3eb2411, e0dbca5, 2fdbcf0, 381307f). Details: ops/runs/2026-12.md, QUEUE S1.
 - 12-18 21Z INCIDENT, fixed (afc88a0, 700df34): a failed data-branch fetch saved an empty database; such a pass now fails before saving (playbook 6b).
-- 12-19 05Z (9b79ca3): API return rehearsed on saved passes: no crash, about $1.9 a day after the first day ($2.4); three return bugs fixed, checks trimmed (QUEUE S0e). Collect 50452612460: live, 82 published.
 - 12-19 09Z (4a72ee3): "new snow" no longer stands after 72 h with none forecast and a 35% or lower chance of any (frost, gun-made snow). Collect 50469497562: live, 82 published.
 - 12-19 13Z (0b87ad5): NOAA's 24 h snowfall analysis (free) is fetched twice a day, held against "no new snow" (1 in. or more) and in the feed as `observed_snow` for 112 resorts (data request SC3). Collect 50492034128: live, 82 published.
 - 12-19 17Z (2522d9f): Donner back (stream ID changed a third time); its cam now finds the new ID itself (`follow: true`). Collect 50515664590: live, reads, 82 published.
@@ -24,6 +23,7 @@ updated: 2026-12-20T13:35Z (old database days now move to the `cold` branch; API
 - 12-20 05Z (b647cd0): `last_read` in the feed for dark hours, 81 of 82 published resorts (QUEUE S10).
 - 12-20 09Z (1bd7968): "new snow" is held when NOAA's analysis and the forecast both have none for the last 24 h (old snow on trees). Collect 50606354344: green; first holds seen live 12-20 12:17Z.
 - 12-20 13Z (7fc7b40): rows older than 21 days go to this repo's `cold` branch, one file a day; packed database 33.4 -> 29.6 MB, no row lost (QUEUE S8). Collects 50630126615, 50631009219: green, 82 published.
+- 12-20 17Z (7ad4926): the student's "thin cover" under 0.90 sure is left blank (wrong on 43% of checks; QUEUE S1). Collect 50656385261: green, 82 published, 2 such leans live; old-code reads carry until ~20:30Z.
 
 ## Owner
 - FEED_TOKEN expired 2026-12-15: no longer urgent, it only writes the backup copy of the feed. Renew when convenient. LAB_TOKEN: 2027-11-24.
