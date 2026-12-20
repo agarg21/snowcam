@@ -356,6 +356,10 @@ def snow_lean(con, resort_id: str, ts: str, pred: dict | None, sure: bool) -> di
 # 12-20, the student's "no new snow" under 0.80 sure, whatever the analysis says. No snow there: Sonnet said "new" on 74 of 256 (v3, out
 # of sample; 26% and 35% in the halves of 11-28..12-04), at 0.80 to 0.95 on 44 of 582, above on 10 of 1,460. Live v5, 12-08..12-18, one frame per cam,
 # labelled blind beside surer ones: new snow on 5 of 18 clear calls under 0.80, 2 of 20 at 0.95 or more (both light dustings).
+# 12-20 09Z, "new snow" at any confidence where the analysis has none and none was forecast in the last 24 h (lab/old_snow.py): snow of two
+# days ago still sits on the trees (Killington 12-18: 9 in. reported the day before, 0 that day, "new" all day). Resorts' own reports 11-30..12-19:
+# 0 in. on 42 of 44 such days, and on all 5 where our cams said "new". Beside the same cam a day earlier, blind: 1 of 11 clear calls had new snow (4 of 6
+# where the analysis had 1 in. or more).
 # One cam's "new snow" outranks every other cam in fusion, so one wrong read is the whole page's line.
 NEW_SNOW = ("dusting", "light", "heavy")
 NEW_SNOW_SURE = 0.90
@@ -416,6 +420,8 @@ def new_snow_doubt(con, resort_id: str, at: datetime, value, conf, student: bool
         return None
     if (conf or 0) < NEW_SNOW_SURE:
         return f"conf under {NEW_SNOW_SURE:g} with no snow forecast in the last 24 h"
+    if (fell := observed(con, resort_id, at)) and fell[0] < OBS_TRACE_IN:
+        return f"under {OBS_TRACE_IN:g} in. in NOAA's 24 h analysis and no snow forecast in the last 24 h"
     three = snow_past(con, resort_id, at, 72)
     if three and three[0] < DRY_SNOW_MM:
         if day[1] is not None and day[1] > TOO_WARM_C:

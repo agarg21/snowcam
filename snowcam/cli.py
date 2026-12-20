@@ -1101,7 +1101,7 @@ def main(argv=None) -> None:
             data = json.loads(retract.PATH.read_text())
             data.update(warm="guns on / snowing stored with the forecast above 5 C, or snowing with a chance of precipitation "
                              "of at most 10% (held at the read since 12-16); not snowing while a cam leaned snowing in a wet "
-                             "hour (blank since 12-16); new snow / no new snow against the snow forecast (held since 12-17), and \"no new snow\" against the snow that fell (12-19)",
+                             "hour (blank since 12-16); new snow / no new snow against the snow forecast (held since 12-17), and both against the snow that fell (12-19, 12-20)",
                         no_run="snow cover that leaned on a cam with no ski run in view (not read there since 12-17)",
                         clear="visibility clear while an upper cam was in fog, read or held back by the gate (blank since 12-17)",
                         crowds="base busyness from an unsure \"busy\" read or a cam with no base area in view (not read since 12-17)",

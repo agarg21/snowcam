@@ -348,3 +348,25 @@ def test_students_weak_no_new_snow_is_held_anywhere():
 
     assert why(0.79) == {"fresh_snow": "conf under 0.8"}
     assert not why(0.80) and not why(0.79, student=False) and not why(0.79, value="light")
+
+
+def test_new_snow_is_held_when_noaa_and_the_forecast_had_none():
+    import sqlite3
+    con = sqlite3.connect(":memory:")
+    weather.ensure(con)
+    at = datetime(2026, 12, 18, 18, 18, tzinfo=timezone.utc)
+
+    def why(inches, last24=0.0, value="light", before=5.0):
+        con.execute("delete from snow_obs"); con.execute("delete from weather_hours")
+        for k in range(80):  # snow 24 to 72 h ago, so the dry-spell rule does not apply
+            h = (at.replace(minute=0) - timedelta(hours=k)).isoformat()
+            con.execute("insert into weather_hours values ('killington',?,?,0,60,-5,'')", (h, last24 / 24 if k < 24 else before))
+        if inches is not None:
+            con.execute("insert into snow_obs values ('killington','2026-12-18T12:00:00+00:00',?,'')", (inches,))
+        return weather.hold_unlikely(con, "killington", at.isoformat(), {"fresh_snow": {"value": value, "conf": 0.99}}, True)[1]
+
+    assert "NOAA" in why(0.0)["fresh_snow"] and why(0.04)
+    assert not why(0.05)             # NOAA has a trace
+    assert not why(0.0, last24=5.0)  # snow was forecast (Killington 12-19: 1 in. reported, NOAA 0.04)
+    assert not why(None)             # no analysis (Alyeska)
+    assert not why(0.0, value="none")
