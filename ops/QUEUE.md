@@ -7,7 +7,8 @@ backup (snowcam-feed) is a warning; health reports `feed_stale` (pages' copy ove
 ## S10 Cam reads after dark (12-20)
 12-20 05Z (b647cd0): the feed carries `last_read` (cover, guns, new snow of the day's last reads, each with its time) when a published resort has no live field. First in the 05:15Z feed: 81 of 82
 published (Targhee frozen), cover 76, guns 68, new snow 45. Rule picked on 12-05..12-19 (lab/last_daylight.py): the last value matches the next morning on 870/917 cover, 729/789 guns, 482/529 new snow; votes over the day do no better.
-Data request SC4: wired by the pages side 12-20 (1e23a081). NEXT: (a) in a daylight pass, check it is absent beside live fields and fills foggy resorts; (b) read 5 live pages at night (now possible); (c) no carry of falling snow, visibility or crowds: they change by the hour.
+Data request SC4: wired by the pages side 12-20 (1e23a081). 12-20 13Z CLOSED: (a) daylight passes 13:20Z..13:30Z: 41 resorts with live fields, 40 with `last_read`, none with both, 1 with neither (Targhee, frozen cams);
+(b) live pages at 13:17Z (still dark in the West): Alta, Heavenly and Breckenridge show "Last daylight look at the cams ... Not live"; (c) no carry of falling snow, visibility or crowds: they change by the hour.
 
 ## S0 Recurring spend under $100/month (owner 11-29)
 11-30 13Z: 7-day window math: if days stay at $3.35, the average passes $3.00 on 12-02 (not 12-04) as 11-23/24 drop out.
@@ -190,11 +191,11 @@ after 2-3 days; a per-cam isotonic value reader only on the 7 cams that track.
 12-20 09Z (1bd7968) SC4 question CLOSED: old snow read as new. "New snow" at any confidence is held when NOAA's 24 h analysis has under 0.05 in. and none was forecast in the last 24 h (this revisits the 12-19 13Z "not used the other way": NOAA's zero
 alone is not enough, Killington 12-19 reported 1 in. at NOAA 0.04 with 5 mm forecast; both at zero is). Resort reports 11-30..12-19: 0 in. on 42 of 44 such days, and on all 5 where the cams said "new". Blind frame pairs a day apart: 1 of 11 clear calls had
 new snow in the held group, 4 of 6 where NOAA had 1 in.+ (17 of 34 could not be told; one labeller). Cost since 12-04: 326 of 2,568 published "new snow" passes at 44 resorts (233 blank, 93 become "none"); 110 values since 12-13 retracted.
-Caveat: those 44 days are five resorts (Killington 16, Diamond Peak 15, Powder Mountain 8, Targhee 3, Brian Head 2); the 2 misses are both Brian Head, whose reports of 12-05..12-08 look stuck (SC2). NEXT: (a) first daylight pass: "held: fresh_snow" lines with "under 0.05 in. in NOAA's"; (b) in two weeks rerun lab/old_snow.py on new reports only.
+Caveat: those 44 days are five resorts (Killington 16, Diamond Peak 15, Powder Mountain 8, Targhee 3, Brian Head 2); the 2 misses are both Brian Head, whose reports of 12-05..12-08 look stuck (SC2). NEXT: (a) DONE 12-20 12:17Z: 6 such holds; (b) in two weeks rerun lab/old_snow.py on new reports only.
 12-20 01Z (cb1eda2) item (d) of the 12-19 21Z note CLOSED: yes, too low. With no snow in NOAA's analysis the student's "no new snow" under 0.80 sure was wrong on 74 of 256 Sonnet checks (v3 out of sample; 26% and 35% in the two halves);
 0.80 to 0.95: 44 of 582; above: 10 of 1,460. Live v5 (its line was 0.70), one frame per cam 12-08..12-18 labelled blind in one mix: 5 of 18 clear calls wrong under 0.80, 2 of 20 at 0.95+ (22 and 4 frames could not be told; small sample, one labeller).
 Held now for the student at any analysis; Haiku unchanged. Cost: 70 of 4,700 published "no new snow" passes since 12-12 had no surer cam (lab/no_new_snow_floor.py), retracted.
-NEXT: (a) first daylight pass: look for "held: fresh_snow=none(0.7..), conf under 0.8" in the log; (b) with the API back, run lab/no_new_snow_conf.py on v5; (c) frozen-cam re-check 12-27; (d) one more morning of the NOAA 12Z
+NEXT: (a) first daylight pass: DONE 12-20 12:17Z and 13:17Z: both new holds seen live (Windham, Killington, Bear Creek, Snowshoe old snow; about 5 a pass under 0.8); (b) with the API back, run lab/no_new_snow_conf.py on v5; (c) frozen-cam re-check 12-27; (d) one more morning of the NOAA 12Z
 period's first arrival (12-19: in the feed 14:23Z; SC3 answer); (e) after 12-21 the push-only exclusion in health.run_findings is dead code, remove it.
 12-19 21Z (3e564dd) item (c) of the 13Z note CLOSED, no change to routing: lab/observed_snowy.py with NOAA backfilled 11-26..12-19. Observed snow as the past in snowy() would move 777 resort-hours calm -> snowy and 283 the other
 way (of 21,873). On the checked dry-hour frames only observed snow flags, the student already equals or beats Haiku (cover 64/64 vs 42/64, visibility 68/69 vs 58/69, new snow 30/44 both), so it would only buy more Haiku reads.
@@ -531,6 +532,10 @@ Raw snowcam.db grows ~7 MB/day (frames.gates JSON 31 of 105 MB). Packed 14.9 MB,
 keeps status, sun_elevation/edges/edge_ratio and non-pass checks with values. Collect 48512048057: 97048 slimmed, raw 150 MB, packed 21.6 MB.
 Next lever if needed: readings.raw (36 MB table) and resort_state (18 MB).
 12-20: packed 33.1 MB, raw 227 MB, +1.2 MB/day since 12-10: 60 MB about 01-11, GitHub's 100 MB in mid February. Biggest: frames 84, readings 46, resort_state 30, student_preds 22 MB. Do the next cut (readings.raw, old resort_state reasons) by 01-05, in a night run.
+12-20 13Z (7fc7b40) CLOSED: rows older than 21 days move to the `cold` branch, one file per UTC day, deleted from the live database only after the file is pushed and read back (snowcam/cold.py, .github/scripts/cold-days.sh,
+playbook "`cold` lines"). Live: collects 50630126615 and 50631009219 moved 11-16..11-28 (56,256 rows); packed 33.4 -> 29.6 MB. After the first, live + cold held every row of the 12:17Z database; feed, health and checks were identical before and after in a dry run.
+It stays well under 100 MB this season: about 0.8 MB a day now leaves as about 1.2 MB comes in (estimate 45-60 MB packed in mid April, mostly readings). NEXT: look at the packed size on 01-15. Lab work older than 21 days needs `python -m snowcam.cold merge`
+(the v3 checks of 11-27..12-04 that lab/no_new_snow_conf.py uses go cold 12-18..12-26).
 
 ## S7 Weekly (Mondays): retrain from archived embeddings; prune dead cams; cost review
 11-30: prune done (d247c84) and health now flags dead/duplicate cams daily. Cost review 11-29 recurring $3.35:
