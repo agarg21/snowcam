@@ -7,7 +7,7 @@ backup (snowcam-feed) is a warning; health reports `feed_stale` (pages' copy ove
 ## S10 Cam reads after dark (12-20)
 12-20 05Z (b647cd0): the feed carries `last_read` (cover, guns, new snow of the day's last reads, each with its time) when a published resort has no live field. First in the 05:15Z feed: 81 of 82
 published (Targhee frozen), cover 76, guns 68, new snow 45. Rule picked on 12-05..12-19 (lab/last_daylight.py): the last value matches the next morning on 870/917 cover, 729/789 guns, 482/529 new snow; votes over the day do no better.
-Data request SC4 written; pages side decides. NEXT: (a) in a daylight pass, check it is absent beside live fields and fills foggy resorts; (b) once the pages show it, read 5 live pages at night; (c) no carry of falling snow, visibility or crowds: they change by the hour.
+Data request SC4: wired by the pages side 12-20 (1e23a081). NEXT: (a) in a daylight pass, check it is absent beside live fields and fills foggy resorts; (b) read 5 live pages at night (now possible); (c) no carry of falling snow, visibility or crowds: they change by the hour.
 
 ## S0 Recurring spend under $100/month (owner 11-29)
 11-30 13Z: 7-day window math: if days stay at $3.35, the average passes $3.00 on 12-02 (not 12-04) as 11-23/24 drop out.
@@ -187,6 +187,10 @@ off on 11-24+, 15% off in the 11-27 storm week. Replay through record(): line + 
 after 2-3 days; a per-cam isotonic value reader only on the 7 cams that track.
 
 ## S1 Unpublished resorts (health #1)
+12-20 09Z (1bd7968) SC4 question CLOSED: old snow read as new. "New snow" at any confidence is held when NOAA's 24 h analysis has under 0.05 in. and none was forecast in the last 24 h (this revisits the 12-19 13Z "not used the other way": NOAA's zero
+alone is not enough, Killington 12-19 reported 1 in. at NOAA 0.04 with 5 mm forecast; both at zero is). Resort reports 11-30..12-19: 0 in. on 42 of 44 such days, and on all 5 where the cams said "new". Blind frame pairs a day apart: 1 of 11 clear calls had
+new snow in the held group, 4 of 6 where NOAA had 1 in.+ (17 of 34 could not be told; one labeller). Cost since 12-04: 326 of 2,568 published "new snow" passes at 44 resorts (233 blank, 93 become "none"); 110 values since 12-13 retracted.
+Caveat: those 44 days are five resorts (Killington 16, Diamond Peak 15, Powder Mountain 8, Targhee 3, Brian Head 2); the 2 misses are both Brian Head, whose reports of 12-05..12-08 look stuck (SC2). NEXT: (a) first daylight pass: "held: fresh_snow" lines with "under 0.05 in. in NOAA's"; (b) in two weeks rerun lab/old_snow.py on new reports only.
 12-20 01Z (cb1eda2) item (d) of the 12-19 21Z note CLOSED: yes, too low. With no snow in NOAA's analysis the student's "no new snow" under 0.80 sure was wrong on 74 of 256 Sonnet checks (v3 out of sample; 26% and 35% in the two halves);
 0.80 to 0.95: 44 of 582; above: 10 of 1,460. Live v5 (its line was 0.70), one frame per cam 12-08..12-18 labelled blind in one mix: 5 of 18 clear calls wrong under 0.80, 2 of 20 at 0.95+ (22 and 4 frames could not be told; small sample, one labeller).
 Held now for the student at any analysis; Haiku unchanged. Cost: 70 of 4,700 published "no new snow" passes since 12-12 had no surer cam (lab/no_new_snow_floor.py), retracted.

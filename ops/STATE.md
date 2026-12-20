@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-20T09:10Z
-updated: 2026-12-20T05:40Z (pages read this repo's feed branch; feed now carries last_read after dark, SC4 open with the pages side; API off since 12-04, billing 400; 7-day recurring $0.00)
+run: none
+updated: 2026-12-20T09:35Z (pages read this repo's feed branch; SC4 wired by the pages side and its question answered; API off since 12-04, billing 400; 7-day recurring $0.00)
 
 ## Now
 - 113 resorts monitored (+7 S6 resorts 12-06, unpublished); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 85 ski pages (12-20).
@@ -23,6 +23,7 @@ updated: 2026-12-20T05:40Z (pages read this repo's feed branch; feed now carries
 - 12-19 21Z (3e564dd): the student's "no new snow" under 0.95 sure is held when NOAA's analysis has any snow (0.05 in.+). Collect 50540440866: live, 4 such holds, 82 published.
 - 12-20 01Z (cb1eda2): the student's "no new snow" under 0.80 sure is held everywhere. Collect 50564689446: green, 82 published (night: no such read yet).
 - 12-20 05Z (b647cd0): `last_read` in the feed for dark hours, 81 of 82 published resorts (QUEUE S10).
+- 12-20 09Z (1bd7968): "new snow" is held when NOAA's analysis and the forecast both have none for the last 24 h (old snow on trees). Collect 50606354344: green, 82 published (night: first real hold still to be seen).
 
 ## Owner
 - FEED_TOKEN expired 2026-12-15: no longer urgent, it only writes the backup copy of the feed. Renew when convenient. LAB_TOKEN: 2027-11-24.
