@@ -53,7 +53,11 @@ def load_backbone(spec: str):
 # Sonnet checks on 43 of 45 clear calls. Below it the field stays unsure (no value), never flipped to "none".
 # Crowds (12-17): "busy" is the page's headline and outranks every other base cam. Blind eyeball, API-off days, clear calls only
 # (right / wrong): below 0.90 3 / 13 (the rest were an ordinary base), at 0.90+ 11 / 1. Below it: see BUSY_LEAN.
-CLASS_FLOOR = {("precip_now", "snow"): 0.90, ("base_busyness", "busy"): 0.90}
+# Snow cover (12-20): "thin" is the page's headline too. v3 out of sample against Sonnet: at 0.70-0.90 "thin" was wrong on 76 of 177 checks
+# ("good" at the same confidence on 34 of 362), at 0.90+ on 19 of 973. Live v5, blind eyeball, clear calls: 9 of 30 wrong under 0.90, 2 of 13
+# at 0.90-0.95, 0 of 15 above; "good" at 0.70-0.90 0 of 20. Below it: see COVER_LEAN.
+CLASS_FLOOR = {("precip_now", "snow"): 0.90, ("base_busyness", "busy"): 0.90, ("snow_cover", "thin"): 0.90}
+COVER_LEAN = 0.7  # an unsure "thin" from here up (v5's line for a sure cover) is stored as a lean (conf 0): it never says thin, but it keeps its vote against "good"
 BUSY_LEAN = 0.5  # an unsure "busy" from here up is stored as a lean (conf 0): another cam's "quiet" must not win against it
 
 SCHEMA = """
@@ -363,6 +367,9 @@ def fallback_fields(fields: dict, sure: dict) -> dict | None:
     b = (fields or {}).get("base_busyness") or {}
     if b.get("value") == "busy" and not sure.get("base_busyness") and (b.get("conf") or 0) >= BUSY_LEAN:
         out["base_busyness"] = {"value": "busy", "conf": 0.0, "lean": b["conf"]}
+    c = (fields or {}).get("snow_cover") or {}
+    if c.get("value") == "thin" and not sure.get("snow_cover") and (c.get("conf") or 0) >= COVER_LEAN:
+        out["snow_cover"] = {"value": "thin", "conf": 0.0, "lean": c["conf"]}
     # A gun's plume in front of the cam looks like fog (12-17: Boyne "fog" on 4 sunny frames with its guns on): say neither.
     if (out.get("visibility") or {}).get("value") == "fog" and (out.get("snowmaking") or {}).get("value") == "on":
         del out["visibility"]

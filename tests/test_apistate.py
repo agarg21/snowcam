@@ -288,3 +288,22 @@ def test_moved_only_frames_are_read_by_the_student_while_api_off(tmp_path, monke
     monkeypatch.setenv("SNOWCAM_API", "off")
     cli.read_pending(reg, con, False, 1, 0.5, None)
     assert read() == ["moved"]
+
+
+def test_unsure_thin_cover_is_a_lean_and_keeps_its_vote():
+    from snowcam import fusion, student
+    assert student.CLASS_FLOOR[("snow_cover", "thin")] == 0.90
+    read = lambda v, c, sure: student.fallback_fields({"snow_cover": {"value": v, "conf": c}}, {"snow_cover": sure})
+    lean = read("thin", 0.85, False)
+    assert lean["snow_cover"] == {"value": "thin", "conf": 0.0, "lean": 0.85}
+    assert read("thin", 0.65, False) is None and read("good", 0.65, False) is None
+    good, thin = (lambda c: read("good", c, True)), read("thin", 0.97, True)
+    assert thin["snow_cover"]["conf"] == 0.97
+    cover = lambda *r: fusion.fuse("X", [("trail", f) for f in r], []).fused["snow_cover"]
+    grade = lambda v: fusion.COVER.get(v)
+    assert cover(lean) is None                                        # never published as thin
+    assert cover(good(0.8), lean) is None                             # it would have won the vote: say nothing
+    assert grade(cover(good(0.99), lean)) == "good"                   # it would have lost it
+    assert grade(cover(good(0.8), good(0.8), lean)) == "good"
+    assert grade(cover(thin, lean)) == "thin"
+    assert "snow_cover" not in fusion.fuse("X", [("trail", lean)], []).fused["conf"]

@@ -107,6 +107,16 @@ def fuse(resort_name: str, readings: list[tuple[str, dict]], no_read_reasons: li
                                              for r in SLOPE_ROLES for f in by_role.get(r, []) if isinstance(x := f.get("fresh_snow"), dict)):
         fused["fresh_snow"] = None
         conf.pop("fresh_snow", None)
+    # An unsure "thin" (student.COVER_LEAN) is right more often than not (21 of 30, 12-20): where it would have won the vote, "good" is not the line.
+    if fused["snow_cover"] == "good":
+        reads = [f["snow_cover"] for r in SLOPE_ROLES for f in by_role.get(r, []) if isinstance(f.get("snow_cover"), dict)]
+        leans = [x["lean"] for x in reads if x.get("lean")]
+        votes = {g: [x["conf"] for x in reads if COVER.get(x.get("value")) == g and x.get("conf", 0) >= MIN_CONF] for g in ("good", "thin")}
+        votes["thin"] += leans
+        tally = lambda g: (len(votes[g]), round(sum(votes[g]), 6))
+        if leans and tally("thin") >= tally("good"):
+            fused["snow_cover"] = None
+            conf.pop("snow_cover", None)
     # An unsure "busy" (student.BUSY_LEAN): not enough to say busy, too much for another cam's "quiet" to be the page's line (12-17).
     if BUSY3.get(fused["base_busyness"]) == "quiet" and any((f.get("base_busyness") or {}).get("lean") for f in by_role.get("base", [])
                                                            if isinstance(f.get("base_busyness"), dict)):
