@@ -108,6 +108,15 @@ jobs:
           # S8: frames older than 3 days keep slim gates JSON (first pass of each UTC day, then vacuum)
           python -m snowcam.cli slim-gates || true
 
+      # S8 (12-20): rows older than 21 days go to the `cold` branch, one file a day, so the live database stops
+      # growing toward GitHub's 100 MB limit. A failure here changes nothing and never fails the pass.
+      - name: Move old days to the cold branch
+        continue-on-error: true
+        timeout-minutes: 4
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/cold-days.sh data/snowcam.db "${{ github.repository }}" cold
+
       # Student reader in shadow mode (2026-11-27): a free CPU model answers beside Haiku on this
       # pass's daytime frames; `student-report` scores both against the random Sonnet checks.
       # Publishes nothing and can never fail the pass.
