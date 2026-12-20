@@ -4,6 +4,11 @@
 Pages side wired the second address (8928763e, 12-19); 5 live pages checked 12-20 01:10Z: all fetch this repo's `feed` branch, Alta shows the 00:18Z read. 9a3942d: a refused push to the
 backup (snowcam-feed) is a warning; health reports `feed_stale` (pages' copy over 4.5 h old) and `feed_backup` (backup over 24 h old). Collect 50563477291 was the first green pass since 12-15.
 
+## S10 Cam reads after dark (12-20)
+12-20 05Z (b647cd0): the feed carries `last_read` (cover, guns, new snow of the day's last reads, each with its time) when a published resort has no live field. First in the 05:15Z feed: 81 of 82
+published (Targhee frozen), cover 76, guns 68, new snow 45. Rule picked on 12-05..12-19 (lab/last_daylight.py): the last value matches the next morning on 870/917 cover, 729/789 guns, 482/529 new snow; votes over the day do no better.
+Data request SC4 written; pages side decides. NEXT: (a) in a daylight pass, check it is absent beside live fields and fills foggy resorts; (b) once the pages show it, read 5 live pages at night; (c) no carry of falling snow, visibility or crowds: they change by the hour.
+
 ## S0 Recurring spend under $100/month (owner 11-29)
 11-30 13Z: 7-day window math: if days stay at $3.35, the average passes $3.00 on 12-02 (not 12-04) as 11-23/24 drop out.
 11-30: 11-29 was $7.07 ($3.35 recurring); 7-day recurring avg $2.32 but crosses $3.00 by ~12-04 if days
@@ -521,6 +526,8 @@ Raw snowcam.db grows ~7 MB/day (frames.gates JSON 31 of 105 MB). Packed 14.9 MB,
 12-10 09Z (aaf2dcf): done. `slim-gates` runs every pass (first pass of each UTC day slims frames older than 3 days, then vacuums):
 keeps status, sun_elevation/edges/edge_ratio and non-pass checks with values. Collect 48512048057: 97048 slimmed, raw 150 MB, packed 21.6 MB.
 Next lever if needed: readings.raw (36 MB table) and resort_state (18 MB).
+12-20: packed 33.1 MB, raw 227 MB, +1.2 MB/day since 12-10: 60 MB about 01-11, GitHub's 100 MB in mid February. Biggest: frames 84, readings 46, resort_state 30, student_preds 22 MB. Do the next cut (readings.raw, old resort_state reasons) by 01-05, in a night run.
+
 ## S7 Weekly (Mondays): retrain from archived embeddings; prune dead cams; cost review
 11-30: prune done (d247c84) and health now flags dead/duplicate cams daily. Cost review 11-29 recurring $3.35:
 Sonnet checks ~$1.18 (re-checks ~$0.67, storm ~$0.51), Haiku reads $1.13, Sonnet stake reads $0.78, spot $0.10.
