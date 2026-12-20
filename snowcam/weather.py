@@ -380,6 +380,13 @@ def snow_past(con, resort_id: str, at: datetime, hours: int) -> tuple[float, flo
     return sum(r[0] for r in rows), max((r[1] for r in rows if r[1] is not None), default=None)
 
 
+def snow_since(con, resort_id: str, start: datetime, end: datetime) -> float:
+    """mm of snow forecast for the hours from `start` to `end` (0 when none are stored)."""
+    ensure(con)
+    return con.execute("select coalesce(sum(snow_mm), 0) from weather_hours where resort=? and hour>=? and hour<=?",
+                       (resort_id, start.astimezone(timezone.utc).isoformat(), end.astimezone(timezone.utc).isoformat())).fetchone()[0]
+
+
 def pop_past(con, resort_id: str, at: datetime, hours: int) -> float | None:
     """Highest chance of precipitation over the `hours` hours up to the hour of `at`; None when over a tenth are unknown."""
     h0 = at.astimezone(timezone.utc).replace(minute=0, second=0, microsecond=0)

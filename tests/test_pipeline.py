@@ -1428,3 +1428,44 @@ def test_burned_in_corner_logo_does_not_hide_a_reaimed_cam():
     assert gates._view_shift(view(1, light=0.7, dx=80), ref) > gates.MOVED_FRAC
     assert gates._view_shift(view(2, light=0.7), ref) is None              # turned away: only the logo agrees, so "can't tell"
     assert gates._view_shift(ref, ref) == 0.0                              # the whole scene repeats: nothing is left out
+
+
+def test_feed_last_read_at_night(tmp_path):
+    # 12-20: at night every published resort is "No read"; the feed carries the last daylight values with their own times.
+    import sqlite3, json
+    from datetime import datetime, timezone
+    from snowcam import store, feed, verify, weather
+    from snowcam.config import load_registry
+    reg = load_registry()
+    con = sqlite3.connect(tmp_path / "t.db"); con.row_factory = sqlite3.Row
+    con.executescript(store.SCHEMA); verify.ensure(con); weather.ensure(con)
+    con.execute("insert into publish_state(resort, publish, fields) values ('okemo', 1, ?)",
+                (json.dumps(["snow_cover", "fresh_snow", "precip_now"]),))
+
+    def state(ts, **f):
+        con.execute("insert into resort_state(resort, ts, verdict, line, fused) values ('okemo',?,'OK','x',?)",
+                    (ts, json.dumps(f | {"conf": {k: 0.9 for k in f}} if f else {"reasons": ["dark"]})))
+    state("2026-12-05T21:00:00+00:00", snow_cover="thin", fresh_snow="light")    # the day before: never mixed in
+    state("2026-12-06T18:20:00+00:00", snow_cover="patchy", fresh_snow="none")
+    state("2026-12-06T21:20:00+00:00", snow_cover="good", snowmaking="on", precip_now="snow")
+    state("2026-12-07T00:20:00+00:00")
+    now = datetime(2026, 12, 7, 0, 30, tzinfo=timezone.utc)
+    build = lambda t=now: feed.build(reg, con, now=t)["resorts"]["okemo"]
+    e = build()
+    assert e["status"] == "No read" and e["fields"] == {}  # the live part is unchanged
+    assert e["last_read"] == {"read_at": "2026-12-06T21:20:00+00:00", "fields": {
+        "snow_cover": {"value": "good", "conf": 0.9, "read_at": "2026-12-06T21:20:00+00:00"},   # newest wins
+        "fresh_snow": {"value": "none", "conf": 0.9, "read_at": "2026-12-06T18:20:00+00:00"}}}  # snowmaking unchecked, falling snow not carried
+    # A retracted value is skipped, and an older one stands.
+    real = feed.last_read(con, "okemo", {"snow_cover"}, {"2026-12-06T21:20:00+00:00": ["snow_cover"]}, now)
+    assert real["fields"] == {"snow_cover": {"value": "thin", "conf": 0.9, "read_at": "2026-12-06T18:20:00+00:00"}}
+    # Snow forecast for the hours since: "no new snow" no longer stands. Cover keeps its time.
+    con.execute("insert into weather_hours values ('okemo','2026-12-06T22:00:00+00:00',12,1,90,-5,'')")
+    assert set(build()["last_read"]["fields"]) == {"snow_cover"}
+    con.execute("delete from weather_hours")
+    con.execute("insert into snow_obs values ('okemo','2026-12-07T00:00:00+00:00',2.0,'2026-12-07T00:20:00+00:00')")
+    assert set(build()["last_read"]["fields"]) == {"snow_cover"}
+    # Gone after LAST_MAX_H, and never sent beside a live read or for an unpublished resort.
+    assert "last_read" not in build(datetime(2026, 12, 7, 18, 0, tzinfo=timezone.utc))
+    con.execute("update publish_state set publish=0")
+    assert "last_read" not in build()

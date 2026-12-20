@@ -67,6 +67,41 @@ def ps_changed(con, rid):
     return r["changed"] if r else None
 
 
+# At night every published resort is "No read" (16 hours a day in December, including the evening, when trips are planned). These
+# fields change slowly: the last value of a day agrees with the next morning's reads on 95% of nights for cover, 92% for guns
+# and 91% for new snow (lab/last_daylight.py, 12-05..12-19); a vote over the day's last hours does no better.
+LAST_FIELDS = ["snow_cover", "fresh_snow", "snowmaking"]
+LAST_MAX_H = 20
+
+
+def last_read(con, rid: str, allowed: set | None, retracted: dict, now: datetime) -> dict | None:
+    """The last values a published resort's cams gave, each with its own time, for hours when no cam can be read. All from the
+    12 hours before the newest one, so one day's look. Checked fields only, never a retracted value; None when older than LAST_MAX_H."""
+    from . import weather
+    fields: dict[str, dict] = {}
+    newest = None
+    for r in con.execute("select ts, fused from resort_state where resort=? and ts>=? and ts<=? order by ts desc",
+                         (rid, (now - timedelta(hours=LAST_MAX_H)).isoformat(), now.isoformat())):
+        at = datetime.fromisoformat(r["ts"]).astimezone(timezone.utc)
+        if newest and at < newest - timedelta(hours=12):
+            break
+        fused = json.loads(r["fused"] or "{}")
+        for k in LAST_FIELDS:
+            v = fused.get(k)
+            if v is None or k in fields or (allowed is not None and k not in allowed) or PUBLIC_NAME.get(k, k) in retracted.get(_iso(r["ts"]), []):
+                continue
+            newest = newest or at
+            fields[k] = {"value": PUBLIC_VALUE.get(k, {}).get(v, v).replace("_", " "), "conf": (fused.get("conf") or {}).get(k),
+                         "read_at": _iso(r["ts"])}
+    # "No new snow" does not outlive snow that fell since: seen in NOAA's analysis, or forecast for the hours in between.
+    if (f := fields.get("fresh_snow")) and f["value"] == "none" and (
+            weather.new_snow_doubt(con, rid, now, "none", 1.0) or weather.snow_since(con, rid, datetime.fromisoformat(f["read_at"]), now) >= 10):
+        del fields["fresh_snow"]
+    if not fields:
+        return None
+    return {"read_at": max(f["read_at"] for f in fields.values()), "fields": fields}
+
+
 def build(reg, con, window_min: int = 45, now: datetime | None = None) -> dict:
     now = now or datetime.now(timezone.utc)
     since = (now - timedelta(minutes=window_min)).isoformat()
@@ -138,6 +173,14 @@ def build(reg, con, window_min: int = 45, now: datetime | None = None) -> dict:
                                                          "conf": conf.get(k)}
                                  for k in PUBLIC_FIELDS if (v := checked.get(k)) is not None} if used else {},
                          stake_inches=stake, stake_conf=conf.get("stake_inches") if stake is not None else None)
+            if not entry["fields"]:
+                try:  # an extra block: never worth a failed feed
+                    last = last_read(con, rid, allowed, out["retracted"].get(rid, {}), now)
+                except Exception as ex:
+                    last = None
+                    print(f"last_read failed for {rid}: {ex!r}")
+                if last:
+                    entry["last_read"] = last
             if ps and ps["publish"] and ps["summary"]:
                 sm = json.loads(ps["summary"])
                 # Agreement over the fields shown, not fields still being checked.
