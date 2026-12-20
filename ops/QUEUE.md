@@ -1,12 +1,8 @@
 # Snowcam queue (top to bottom; the health issue and data requests come first)
 
-## S9 Feed without an expiring token (12-16)
-12-16 13Z (daa3af2): the feed also goes to this repo's `feed` branch (built-in token, history kept; first commit a994a10). Asked the pages side to read whichever
-address is newer (family-tripwise data request SC1). Next: when its cam-read.js reads the second address, confirm a live resort page shows a read; then a dead
-FEED_TOKEN should warn instead of turning the pass red. Until then keep it red: the pages depend on it.
-
-12-17 01Z: pages side has not read SC1 (its AGENTS.md never tells it to read data-requests.md); owner asked to renew the token or pass SC1 on. Health no longer needs the red/green
-of `collect` to spot real failures (`feed_push` vs `runs_failed`), so a dead FEED_TOKEN can become a warning as soon as the pages read the second address.
+## S9 Feed without an expiring token: CLOSED 12-20
+Pages side wired the second address (8928763e, 12-19); 5 live pages checked 12-20 01:10Z: all fetch this repo's `feed` branch, Alta shows the 00:18Z read. 9a3942d: a refused push to the
+backup (snowcam-feed) is a warning; health reports `feed_stale` (pages' copy over 4.5 h old) and `feed_backup` (backup over 24 h old). Collect 50563477291 was the first green pass since 12-15.
 
 ## S0 Recurring spend under $100/month (owner 11-29)
 11-30 13Z: 7-day window math: if days stay at $3.35, the average passes $3.00 on 12-02 (not 12-04) as 11-23/24 drop out.
@@ -186,6 +182,11 @@ off on 11-24+, 15% off in the 11-27 storm week. Replay through record(): line + 
 after 2-3 days; a per-cam isotonic value reader only on the 7 cams that track.
 
 ## S1 Unpublished resorts (health #1)
+12-20 01Z (cb1eda2) item (d) of the 12-19 21Z note CLOSED: yes, too low. With no snow in NOAA's analysis the student's "no new snow" under 0.80 sure was wrong on 74 of 256 Sonnet checks (v3 out of sample; 26% and 35% in the two halves);
+0.80 to 0.95: 44 of 582; above: 10 of 1,460. Live v5 (its line was 0.70), one frame per cam 12-08..12-18 labelled blind in one mix: 5 of 18 clear calls wrong under 0.80, 2 of 20 at 0.95+ (22 and 4 frames could not be told; small sample, one labeller).
+Held now for the student at any analysis; Haiku unchanged. Cost: 70 of 4,700 published "no new snow" passes since 12-12 had no surer cam (lab/no_new_snow_floor.py), retracted.
+NEXT: (a) first daylight pass: look for "held: fresh_snow=none(0.7..), conf under 0.8" in the log; (b) with the API back, run lab/no_new_snow_conf.py on v5; (c) frozen-cam re-check 12-27; (d) one more morning of the NOAA 12Z
+period's first arrival (12-19: in the feed 14:23Z; SC3 answer); (e) after 12-21 the push-only exclusion in health.run_findings is dead code, remove it.
 12-19 21Z (3e564dd) item (c) of the 13Z note CLOSED, no change to routing: lab/observed_snowy.py with NOAA backfilled 11-26..12-19. Observed snow as the past in snowy() would move 777 resort-hours calm -> snowy and 283 the other
 way (of 21,873). On the checked dry-hour frames only observed snow flags, the student already equals or beats Haiku (cover 64/64 vs 42/64, visibility 68/69 vs 58/69, new snow 30/44 both), so it would only buy more Haiku reads.
 Found on the way (lab/no_new_snow_conf.py): the student's "no new snow" is weak where the analysis has a little snow (0.05 to 1 in.). Student v3 out of sample, Sonnet said "new": under 0.95 sure 111 of 256 (43%), surer 17 of 221 (8%);
