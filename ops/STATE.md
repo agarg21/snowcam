@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-20T17:10Z
 updated: 2026-12-20T13:35Z (old database days now move to the `cold` branch; API off since 12-04, billing 400; 7-day recurring $0.00)
 
 ## Now
