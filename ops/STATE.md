@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-20T05:10Z
 updated: 2026-12-20T01:36Z (PAGES SHOW CAM READS AGAIN since 12-19 evening: they read this repo's feed branch (SC1 done); API off since 12-04, billing 400; 7-day recurring $0.00)
 
 ## Now
