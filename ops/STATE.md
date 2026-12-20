@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-20T21:10Z
 updated: 2026-12-20T17:50Z (student "thin cover" needs 0.90 sure; API off since 12-04, billing 400; 7-day recurring $0.00)
 
 ## Now
