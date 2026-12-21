@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-21T21:10Z
 updated: 2026-12-21T17:35Z (4 forecast map points moved onto their mountains; API off since 12-04, billing 400; 7-day recurring $0.00)
 
 ## Now
