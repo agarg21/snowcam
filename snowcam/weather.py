@@ -26,6 +26,7 @@ import json
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 import requests
 
@@ -44,6 +45,7 @@ create table if not exists weather_points (resort text primary key, grid_url tex
 create table if not exists weather_hours (resort text, hour text, snow_mm real, qpf_mm real, pop real,
     temp_c real, fetched text, primary key (resort, hour));
 create table if not exists weather_fetch (resort text primary key, fetched text, ok integer, note text);
+create table if not exists weather_ski (resort text primary key, fetched text, elev_ft integer, hours json);
 create table if not exists snow_obs (resort text, valid text, inches real, fetched text, primary key (resort, valid));
 """
 
@@ -98,6 +100,79 @@ def _page_hours(xml: bytes) -> dict[str, tuple]:
             for h, a, b, c in zip(hours, t, q, p)}
 
 
+# 12-21: how cold and windy the ski day will be, from the same page (no extra request). Wind is in mph: the page's own wind chill
+# follows from its temperature and wind only in that unit.
+SKI_HOURS = range(9, 16)  # hours starting 9 am to 3 pm local, i.e. 9 am to 4 pm
+PRECIP_KINDS = {"rain": "rain", "rain showers": "rain", "drizzle": "rain", "thunderstorms": "rain", "snow": "snow", "snow showers": "snow",
+                "blowing snow": None, "freezing rain": "freezing rain", "freezing drizzle": "freezing rain", "ice pellets": "sleet",
+                "sleet": "sleet"}
+
+
+def _ski_hours(xml: bytes, tz: str) -> tuple[int | None, dict[str, list]]:
+    """(elevation in ft of the forecast cell, {hour iso: [temperature F, wind chill F, wind mph, gust mph, chance %, [kinds]]}) for the
+    ski hours of each day in the page. Raises when a series is missing or does not line up; a gust or wind chill NWS leaves blank is None."""
+    zone, root = ZoneInfo(tz), ET.fromstring(xml)
+    hours = [_utc_hour(t.text) for t in root.iter("start-valid-time")]
+    par = root.find(".//parameters")
+    pick = lambda tag, kind: _values(next(e for e in par.findall(tag) if e.get("type") == kind))
+    kinds = [sorted({k for v in w.findall("value") if (k := PRECIP_KINDS.get(v.get("weather-type") or ""))})
+             for w in par.find("weather").findall("weather-conditions")]
+    series = (pick("temperature", "hourly"), pick("temperature", "wind chill"), pick("wind-speed", "sustained"), pick("wind-speed", "gust"),
+              _values(par.find("probability-of-precipitation")), kinds)
+    if not hours or any(len(x) != len(hours) for x in series):
+        raise ValueError(f"ski hours do not line up: {len(hours)} hours, {[len(x) for x in series]}")
+    high = root.findtext(".//location/height")
+    return (int(float(high)) if high else None,
+            {h.isoformat(): list(v) for h, *v in zip(hours, *series) if h.astimezone(zone).hour in SKI_HOURS})
+
+
+def _store_ski(con, rid: str, elev: int | None, hours: dict, now: datetime) -> None:
+    """Hours already past keep the last forecast made for them, so today's numbers still cover the whole ski day."""
+    old = con.execute("select hours from weather_ski where resort=?", (rid,)).fetchone()
+    first, since = min(hours, default=""), (now - timedelta(hours=12)).isoformat()
+    kept = {h: v for h, v in json.loads(old[0]).items() if since <= h < first} if old else {}
+    con.execute("insert or replace into weather_ski values (?,?,?,?)", (rid, now.isoformat(), elev, json.dumps(kept | hours, separators=(",", ":"))))
+
+
+def ski_days(con, resort_id: str, tz: str, now: datetime) -> dict | None:
+    """The feed's day-by-day outlook: up to 7 ski days from today (from tomorrow once today's lifts are about to stop), each only when
+    all its hours are known. None when the latest fetch is older than FEED_MAX_AGE_H."""
+    ensure(con)
+    row = con.execute("select fetched, elev_ft, hours from weather_ski where resort=?", (resort_id,)).fetchone()
+    if not row or datetime.fromisoformat(row[0]) < now - timedelta(hours=FEED_MAX_AGE_H):
+        return None
+    zone, by = ZoneInfo(tz), {}
+    for h, v in json.loads(row[2]).items():
+        by.setdefault(datetime.fromisoformat(h).astimezone(zone).date(), []).append(v)
+    here = now.astimezone(zone)
+    first = here.date() + timedelta(days=here.hour >= SKI_HOURS[-1])
+    snow_until = datetime.fromisoformat(row[0]) + timedelta(hours=72)
+    days = []
+    for d in sorted(by):
+        v = by[d]
+        if d < first or len(v) != len(SKI_HOURS) or any(x[0] is None or x[2] is None for x in v):
+            continue
+        temps, pops = [x[0] for x in v], [x[4] for x in v if x[4] is not None]
+        # NWS gives no wind chill in mild or still air: the temperature stands for it
+        day = {"date": d.isoformat(), "temp_high_f": round(max(temps)), "temp_low_f": round(min(temps)),
+               "wind_chill_low_f": round(min(min(x[0], x[1]) if x[1] is not None else x[0] for x in v)),
+               "wind_max_mph": round(max(x[2] for x in v))}
+        if gusts := [x[3] for x in v if x[3] is not None]:
+            day["gust_max_mph"] = round(max(gusts))
+        if len(pops) == len(v):
+            day["precip_chance_pct"] = round(max(pops))
+        if kinds := sorted({k for x in v for k in x[5]}):
+            day["precip"] = kinds
+        lo = datetime(d.year, d.month, d.day, tzinfo=zone).astimezone(timezone.utc)
+        hi = (datetime(d.year, d.month, d.day, tzinfo=zone) + timedelta(days=1)).astimezone(timezone.utc)
+        snow = con.execute("select snow_mm from weather_hours where resort=? and hour>=? and hour<? and snow_mm is not null",
+                           (resort_id, lo.isoformat(), hi.isoformat())).fetchall()
+        if hi <= snow_until and len(snow) == round((hi - lo).total_seconds() / 3600):
+            day["snow_in"] = round(sum(r[0] for r in snow) / 25.4, 1)
+        days.append(day)
+    return {"elev_ft": row[1], "days": days[:7]} if days else None
+
+
 def _ndfd_snow(xml: bytes, n: int) -> list[dict[str, float]]:
     """Per point asked for, in order: {hour iso: snow mm}, each block spread over its hours; {} for a point without snowfall."""
     root = ET.fromstring(xml)
@@ -148,7 +223,7 @@ def refresh(reg, con, now: datetime | None = None) -> None:
     if why := _robots_block():
         print(f"weather: nothing fetched, {why}")
         return
-    snow, results = {}, {}
+    snow, results, ski = {}, {}, {}
     for i in range(0, len(resorts), ND_POINTS):
         part = resorts[i:i + ND_POINTS]
         try:
@@ -162,10 +237,15 @@ def refresh(reg, con, now: datetime | None = None) -> None:
     def one(item):  # network only; database writes stay on this thread's connection below
         rid, r = item
         try:
-            return rid, _page_hours(_get(PAGE_URL, {"lat": f"{float(r['lat']):.4f}", "lon": f"{float(r['lon']):.4f}",
-                                                    "FcstType": "digitalDWML"})), None
+            page = _get(PAGE_URL, {"lat": f"{float(r['lat']):.4f}", "lon": f"{float(r['lon']):.4f}", "FcstType": "digitalDWML"})
+            hours = _page_hours(page)
         except Exception as e:
             return rid, None, f"{type(e).__name__}: {str(e)[:100]}"
+        try:  # an extra for the pages: a fault here never costs the forecast itself
+            ski[rid] = _ski_hours(page, r["tz"])
+        except Exception as e:
+            ski[rid] = f"{type(e).__name__}: {str(e)[:100]}"
+        return rid, hours, None
 
     with ThreadPoolExecutor(4) as ex:
         results.update({rid: (data, err) for rid, data, err in ex.map(one, [x for x in resorts if x[0] not in results])})
@@ -184,11 +264,15 @@ def refresh(reg, con, now: datetime | None = None) -> None:
             rows.append((rid, h, mm, qpf, pop, temp, now.isoformat()))
         con.executemany("insert or replace into weather_hours values (?,?,?,?,?,?,?)", rows)
         con.execute("insert or replace into weather_fetch values (?,?,1,'')", (rid, now.isoformat()))
+        if isinstance(ski.get(rid), tuple):
+            _store_ski(con, rid, *ski[rid], now)
         ok += 1
     con.commit()
     bad = {rid: err for rid, (_, err) in results.items() if err}
     print(f"weather: {ok} forecasts fetched, {len(bad)} failed, {filled} snowy hours inside 72 h worked out from precipitation"
           + (f" {dict(list(bad.items())[:5])}" if bad else ""))
+    if no_ski := {rid: v for rid, v in ski.items() if isinstance(v, str)}:
+        print(f"weather: no ski-day outlook at {len(no_ski)} resorts {dict(list(no_ski.items())[:5])}")
 
 
 def summary(con, resort_id: str, now: datetime | None = None) -> dict | None:
@@ -297,6 +381,9 @@ def observed_block(con, resort_id: str, now: datetime | None = None) -> dict | N
 
 
 FEED_MAX_AGE_H = 12
+DAYS_BASIS = ("forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to "
+              "midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually "
+              "colder and windier")
 
 
 def forecast(con, resort_id: str, resort: dict, now: datetime | None = None) -> dict | None:
@@ -316,6 +403,7 @@ def forecast(con, resort_id: str, resort: dict, now: datetime | None = None) -> 
     inch = lambda mm: round(mm / 25.4, 1)
     nxt24 = [r for r in rows if r[0] < (h0 + timedelta(hours=24)).isoformat()]
     lat, lon = float(resort["lat"]), float(resort["lon"])
+    ski = ski_days(con, resort_id, resort["tz"], now) if resort.get("tz") else None
     return {"snow_next24_in": inch(sum(r[1] or 0 for r in nxt24)),
             "snow_next72_in": inch(sum(r[1] or 0 for r in rows)),
             "precip_chance_next24_pct": int(max((r[2] or 0 for r in nxt24), default=0)),
@@ -323,7 +411,8 @@ def forecast(con, resort_id: str, resort: dict, now: datetime | None = None) -> 
             "source": "US National Weather Service forecast",
             "source_url": f"https://forecast.weather.gov/MapClick.php?lat={lat:.4f}&lon={lon:.4f}",
             "basis": "forecast for the resort's map point; snow at the base and summit can differ; the last hours of the 72 can be "
-                     "worked out from the forecast precipitation and temperature"}
+                     "worked out from the forecast precipitation and temperature",
+            **({**ski, "days_basis": DAYS_BASIS} if ski else {})}
 
 
 def snowy(con, resort_id: str, now: datetime | None = None) -> bool | None:

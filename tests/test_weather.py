@@ -424,3 +424,65 @@ def test_new_snow_is_held_when_noaa_and_the_forecast_had_none():
     assert not why(0.0, last24=5.0)  # snow was forecast (Killington 12-19: 1 in. reported, NOAA 0.04)
     assert not why(None)             # no analysis (Alyeska)
     assert not why(0.0, value="none")
+
+
+def _ski_page(start, n, temp, chill, wind, gust, pop, kinds):
+    """_page with the series of the ski-day outlook: each of temp.. is a function of the hour's index."""
+    x = _page(start, [0.0] * n, [pop(k) for k in range(n)], [temp(k) for k in range(n)]).decode()
+    vals = lambda f: "".join("<value xsi:nil='true'/>" if f(k) is None else f"<value>{f(k)}</value>" for k in range(n))
+    cond = "".join("<weather-conditions>" + "".join(f"<value weather-type='{w}' coverage='likely'/>" for w in kinds(k)) + "</weather-conditions>"
+                   for k in range(n))
+    return x.replace("<parameters>", f"<location><height datum='mean sea level'>9800</height></location><parameters><temperature type='wind chill'>{vals(chill)}"
+                     f"</temperature><wind-speed type='sustained'>{vals(wind)}</wind-speed><wind-speed type='gust'>{vals(gust)}</wind-speed>"
+                     f"<weather>{cond}</weather>", 1).encode()
+
+
+class TzReg:
+    resorts = {"alta": {"name": "Alta", "lat": 40.59, "lon": -111.64, "tz": "America/Denver"}}
+
+
+def test_ski_days_cover_nine_to_four_local(tmp_path, monkeypatch):
+    import sqlite3
+    now = datetime(2026, 12, 21, 13, tzinfo=timezone.utc)  # 6 am in Denver; index k is local hour 6 + k
+    hour = lambda k: (6 + k) % 24
+    page = _ski_page(now, 120, temp=lambda k: 20 + hour(k), chill=lambda k: None if hour(k) == 9 else hour(k), wind=lambda k: hour(k),
+                     gust=lambda k: 40 if k == 6 else None, pop=lambda k: 90 if hour(k) == 20 else 30, kinds=lambda k: ["rain showers", "fog"] if k == 5 else [])
+    _serve(monkeypatch, page, _ndfd([(now - timedelta(hours=6), 78, 7.8)]))  # 0.1 in. an hour
+    con = sqlite3.connect(tmp_path / "s.db")
+    weather.refresh(TzReg(), con, now)
+    fc = weather.forecast(con, "alta", TzReg.resorts["alta"], now)
+    assert fc["elev_ft"] == 9800 and "days_basis" in fc
+    d = fc["days"]
+    assert [x["date"] for x in d] == ["2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-25"]
+    # 9 am to the hour starting 3 pm; the blank chill at 9 am (29 F) is not a zero; the 8 pm chance and the fog do not count
+    assert {k: d[1][k] for k in d[1] if k != "date"} == {"temp_high_f": 35, "temp_low_f": 29, "wind_chill_low_f": 10, "wind_max_mph": 15,
+                                                        "precip_chance_pct": 30, "snow_in": 2.4}
+    assert d[0]["precip"] == ["rain"] and d[0]["gust_max_mph"] == 40
+    assert "snow_in" not in d[0] and "snow_in" not in d[4]  # midnight to 5 am unknown; beyond 72 h
+
+
+def test_ski_days_today_survives_a_refetch_then_drops(tmp_path, monkeypatch):
+    import sqlite3
+    morning = datetime(2026, 12, 21, 13, tzinfo=timezone.utc)
+    page = lambda start, t: _ski_page(start, 100, lambda k: t, lambda k: t - 5, lambda k: 5, lambda k: None, lambda k: 0, lambda k: [])
+    nd = _ndfd([(morning, 90, 0)])
+    con = sqlite3.connect(tmp_path / "s.db")
+    _serve(monkeypatch, page(morning, 30), nd)
+    weather.refresh(TzReg(), con, morning)
+    noon = morning + timedelta(hours=6)
+    _serve(monkeypatch, page(noon, 20), nd)
+    weather.refresh(TzReg(), con, noon)
+    today = weather.ski_days(con, "alta", "America/Denver", noon)["days"][0]
+    assert today["date"] == "2026-12-21" and (today["temp_low_f"], today["temp_high_f"]) == (20, 30)
+    assert weather.ski_days(con, "alta", "America/Denver", morning + timedelta(hours=9))["days"][0]["date"] == "2026-12-22"  # 3 pm
+    assert weather.ski_days(con, "alta", "America/Denver", noon + timedelta(hours=13)) is None  # stale
+
+
+def test_a_page_without_wind_still_gives_the_forecast(tmp_path, monkeypatch, capsys):
+    import sqlite3
+    now = datetime(2026, 12, 21, 13, tzinfo=timezone.utc)
+    _serve(monkeypatch, _page(now, [0.0] * 90, [0] * 90, [14] * 90), _ndfd([(now, 72, 1)]))
+    con = sqlite3.connect(tmp_path / "s.db")
+    weather.refresh(TzReg(), con, now)
+    fc = weather.forecast(con, "alta", TzReg.resorts["alta"], now)
+    assert fc["snow_next72_in"] == 1.0 and "days" not in fc and "no ski-day outlook at 1" in capsys.readouterr().out
