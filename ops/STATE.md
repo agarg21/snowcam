@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-21T17:10Z
 updated: 2026-12-21T13:40Z (feed: day-by-day ski outlook for 7 days at 113 resorts; API off since 12-04, billing 400; 7-day recurring $0.00)
 
 ## Now
