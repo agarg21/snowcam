@@ -1290,6 +1290,28 @@ def test_snow_smoothed_view_is_read_but_fog_still_held():
     assert vis(snowy, {"edges": e / 0.18}).status == "fail"                             # far below: still held
 
 
+def test_stake_in_deep_snow_is_read_but_a_covered_lens_is_held():
+    """12-21: Stevens Pass's stake was held as fog since 11-26: snow smooths the frame, the ruler stays sharp."""
+    from datetime import datetime, timezone
+    import numpy as np
+    from PIL import Image, ImageFilter
+    from snowcam import gates
+    from snowcam.config import load_registry
+    cam = next(c for c in load_registry().cams if c.id == "stevens-pass-snowstake")
+    noon = datetime(2026, 12, 20, 20, tzinfo=timezone.utc)
+    deep = np.full((360, 640), 120, dtype="uint8")
+    deep[30:250:6, 320:345] = 20  # printed marks on one narrow ruler, smooth snow everywhere else
+    deep = Image.fromarray(deep).convert("RGB")
+
+    def vis(c, im, ratio=0.06):
+        return gates.run_gates(c, im, noon, gates.phash(im), [], [], None, {"edges": gates.metrics(im)["edges"] / ratio}).checks["visibility"]
+
+    assert vis(cam, deep).status == "degraded"
+    assert vis(cam, deep.filter(ImageFilter.GaussianBlur(12))).status == "fail"  # snow on the lens
+    view = next(c for c in load_registry().cams if c.id == "stevens-pass-jupiter")
+    assert vis(view, deep).status == "fail" and vis(view, deep, 0.28).status == "fail"  # a view cam's rule is unchanged
+
+
 def test_student_snowing_needs_more_confidence_than_other_values():
     """v5 calls fog "snowing" at 0.7-0.9; only that class has the higher floor, and the value is never flipped (12-16)."""
     import numpy as np

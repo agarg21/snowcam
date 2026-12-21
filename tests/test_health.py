@@ -230,15 +230,10 @@ def _runs(steps_by_hour):
             for h, steps in steps_by_hour.items()]
 
 
-def test_dead_feed_token_is_no_failure_and_hides_none():
-    push = [health.FEED_PUSH_STEP]
-    assert health.run_findings(_runs({h: push for h in range(1, 13)}), NOW) == []
-    mixed = {f.key: f.line for f in health.run_findings(
-        _runs({**{h: push for h in range(1, 13)}, 3: ["Collect, gate, read, fuse"] + push}), NOW)}
-    assert set(mixed) == {"runs_failed"}
-    assert mixed["runs_failed"].startswith("1 of 12") and "Collect, gate, read, fuse" in mixed["runs_failed"]
-    # unknown steps (lookup failed) stay a plain failure
-    unknown = [dict(r, failed_steps=None) for r in _runs({h: push for h in range(1, 13)})]
+def test_failed_runs_name_their_steps():
+    found = {f.key: f.line for f in health.run_findings(_runs({**{h: [] for h in range(1, 13)}, 3: ["Collect"]}), NOW)}
+    assert set(found) == {"runs_failed"} and found["runs_failed"].startswith("1 of 12") and "Collect" in found["runs_failed"]
+    unknown = [dict(r, failed_steps=None) for r in _runs({h: ["x"] for h in range(1, 13)})]  # the step lookup failed
     assert [f.key for f in health.run_findings(unknown, NOW)] == ["runs_failed"]
 
 
@@ -285,6 +280,18 @@ def test_api_off_collapses_paused_checks_and_stakes():
     off = {f.key for f in health.check(reg, con, runs=None, now=NOW)[0]}
     assert {"stalled:api-off", "cam:stakes-api-off", "cam:beta-stake2"} <= off
     assert not {"stalled:beta", "cam:beta-stake1"} & off
+
+
+def test_stake_with_a_cleared_profile_is_still_a_stake():
+    con, reg = _con(), _reg()
+    cam = next(c for c in reg.cams if c.id == "alpha-2")
+    cam.role, cam.describe = "trail", ""
+    assert not health._is_stake(con, cam)
+    con.execute("insert into readings(cam, ts, model, fields) values ('alpha-2', ?, 'claude-sonnet-5-5', ?)",
+                (_t(400), json.dumps({"stake_new_snow": {"value": "0", "conf": 1}})))
+    assert health._is_stake(con, cam)
+    cam.describe = "a groomed run"  # its new profile says view
+    assert not health._is_stake(con, cam)
 
 
 def test_dead_address_says_so():

@@ -45,6 +45,12 @@ REF_EDGE_DEGRADED = 0.60
 REF_EDGE_FLOOR = 0.22
 STRONG_EDGE = 100.0          # 97th percentile Sobel magnitude in a tile
 CLEAR_TILES = 0.40
+# 12-21: deep snow smooths a snow stake's frame down to a tenth of its bare-ground reference, so the gate held the stakes just when
+# they mattered (Stevens Pass since 11-26, with up to a foot and a half on the board; White Pass at 16 in.). A stake stands close to
+# the lens: its printed marks stay sharp in fog and snow. Of 70 held stake frames viewed, the 60 with a clear lens (5 cams, ruler in
+# view on 58) have strong edges in 5 or more of the 96 tiles; White Pass's snowed-over lens has none (10 frames, the only blocked
+# lens in the set). Such a frame is degraded: read, never a reference.
+STAKE_TILES = 0.04
 MOVED_FRAC = 0.06            # view shift (RANSAC fit) as a fraction of width
 MOVED_MIN_INLIERS = 12       # fewer agreeing features than this: can't tell (degraded)
 # 12-18: 8,870 daylight frames of 12-16..12-18 matched again (lab/moved_gate_replay.py). The shift was measured at the frame's top left corner,
@@ -259,8 +265,9 @@ def run_gates(
     if reference_metrics:
         ratio = m["edges"] / max(reference_metrics.get("edges", 1e-6), 1e-6)
         m["edge_ratio"] = ratio
-        tiles = strong_tiles(im) if REF_EDGE_FLOOR <= ratio < REF_EDGE_FAIL else 0.0
-        if tiles >= CLEAR_TILES:
+        stake = cam.role == "stake"
+        tiles = strong_tiles(im) if (0 if stake else REF_EDGE_FLOOR) <= ratio < REF_EDGE_FAIL else 0.0
+        if tiles >= (STAKE_TILES if stake else CLEAR_TILES):
             checks["visibility"] = Check("degraded", round(ratio, 2),
                                          f"smoother than the clear-day reference, but strong edges in {tiles:.0%} of the view")
         elif ratio < REF_EDGE_FAIL:

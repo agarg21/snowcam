@@ -202,6 +202,15 @@ def resort_findings(reg, con, now: datetime) -> list[Finding]:
     return out
 
 
+def _is_stake(con, cam) -> bool:
+    """A stake by its role, or by its last read: a cleared profile (describe.apply) leaves a stake cam with the view role it
+    was registered with until the API writes a new one (12-21: five stakes were listed as broken trail cams)."""
+    if cam.role == "stake" or cam.describe:
+        return cam.role == "stake"
+    last = con.execute("select fields from readings where cam=? order by ts desc limit 1", (cam.id,)).fetchone()
+    return bool(last and last[0] and "stake_new_snow" in json.loads(last[0]))
+
+
 def cam_findings(reg, con, now: datetime) -> list[Finding]:
     out: list[Finding] = []
     paused: list[str] = []
@@ -223,7 +232,7 @@ def cam_findings(reg, con, now: datetime) -> list[Finding]:
             reasons.update(failed or [f["gate_status"] or "no gate"])
         # A stake cam with frames that pass the gates is only waiting for its reader. One with none is still
         # listed: its gates would hold it when the API is back too.
-        if api_off and cam.role == "stake" and any(f["gate_status"] in ("pass", "degraded") for f in frames):
+        if api_off and _is_stake(con, cam) and any(f["gate_status"] in ("pass", "degraded") for f in frames):
             paused.append(cam.id)
             continue
         top = ", ".join(f"{k} {n}" for k, n in reasons.most_common(2))
@@ -271,15 +280,13 @@ def dup_findings(reg, con, now: datetime) -> list[Finding]:
 
 def run_findings(runs: list[dict] | None, now: datetime) -> list[Finding]:
     """runs: `gh run list --json conclusion,createdAt,databaseId,event,url` for collect.yml, plus `failed_steps`
-    (names of the steps that failed) on the failed ones. A run whose only failure is the push to snowcam-feed does not
-    count: that is the backup copy (feed_findings). Since 12-20 that step no longer turns a run red."""
+    (names of the steps that failed) on the failed ones."""
     if runs is None:
         return []
     # Passes come from the cron and from a timed dispatch (GitHub's cron is often late), so count both.
     day = [r for r in runs if now - _parse(r["createdAt"].replace("Z", "+00:00")) <= timedelta(hours=24)]
     out: list[Finding] = []
     failed = [r for r in day if r.get("conclusion") in ("failure", "timed_out", "startup_failure")]
-    failed = [r for r in failed if r.get("failed_steps") != [FEED_PUSH_STEP]]
     if failed:
         links = " ".join(r.get("url", str(r.get("databaseId"))) for r in failed[:3])
         steps = ", ".join(dict.fromkeys(s for r in failed for s in r.get("failed_steps") or []))

@@ -37,8 +37,8 @@ jobs:
         run: |
           gh run list -R "$GITHUB_REPOSITORY" -w collect.yml -L 60 \
             --json conclusion,createdAt,databaseId,event,url > runs.json
-          # Which step failed, for the failed runs of the last day: a dead feed token turns every run red, and
-          # a real failure must not hide behind it. If a lookup fails, the run counts as a plain failure.
+          # Which step failed, for the failed runs of the last day, so the issue names it. If a lookup fails, the run
+          # counts as a plain failure.
           for id in $(jq -r '[.[] | select(.conclusion == "failure")][:30][].databaseId' runs.json); do
             steps=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs" \
               --jq '[.jobs[].steps[] | select(.conclusion == "failure") | .name]') || continue
