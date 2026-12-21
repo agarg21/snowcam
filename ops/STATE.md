@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-21T13:10Z
 updated: 2026-12-21T10:35Z (forecasts no longer read api.weather.gov, whose robots.txt closes it; API off since 12-04, billing 400; 7-day recurring $0.00)
 
 ## Now
