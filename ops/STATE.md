@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-21T01:10Z
-updated: 2026-12-20T21:30Z (7 carried weak "thin" passes retracted; API off since 12-04, billing 400; 7-day recurring $0.00)
+run: none
+updated: 2026-12-21T01:30Z (stakes in deep snow no longer held as fog; API off since 12-04, billing 400; 7-day recurring $0.00)
 
 ## Now
 - 113 resorts monitored (+7 S6 resorts 12-06, unpublished); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 85 ski pages (12-20).
@@ -24,6 +24,7 @@ updated: 2026-12-20T21:30Z (7 carried weak "thin" passes retracted; API off sinc
 - 12-20 09Z (1bd7968): "new snow" is held when NOAA's analysis and the forecast both have none for the last 24 h (old snow on trees). Collect 50606354344: green; first holds seen live 12-20 12:17Z.
 - 12-20 13Z (7fc7b40): rows older than 21 days go to this repo's `cold` branch, one file a day; packed database 33.4 -> 29.6 MB, no row lost (QUEUE S8). Collects 50630126615, 50631009219: green, 82 published.
 - 12-20 17Z (7ad4926): the student's "thin cover" under 0.90 sure is left blank (wrong on 43% of checks; QUEUE S1). Collect 50656385261: green, 82 published, 2 such leans live. 21Z (9e2714c): the 7 carried old-code "thin" passes retracted, live in the 21:22Z feed.
+- 12-21 01Z (be5543f): a snow stake in deep snow is read, not held as fog (Stevens Pass, White Pass; matters once the API is back). Collect 50706193886: green, 82 published. Weekly S7 done.
 
 ## Owner
 - FEED_TOKEN expired 2026-12-15: no longer urgent, it only writes the backup copy of the feed. Renew when convenient. LAB_TOKEN: 2027-11-24.

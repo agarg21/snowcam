@@ -188,6 +188,11 @@ off on 11-24+, 15% off in the 11-27 storm week. Replay through record(): line + 
 after 2-3 days; a per-cam isotonic value reader only on the 7 cams that track.
 
 ## S1 Unpublished resorts (health #1)
+12-21 01Z (be5543f) snow stakes in deep snow were held as fog: snow smooths the frame to about a tenth of its bare-ground reference. Stevens Pass's stake had not been read since 11-25 (board about 14 to 16 in. deep on 11-26 and 12-19, by eye), White Pass's was held at 16 in.
+A stake cam now passes (as degraded) when 4% of its tiles hold strong edges: the ruler stays sharp near the lens. Replay on 1,115 stake frames (11-25..12-21 run artifacts): 60 held -> read, all with a clear lens, ruler in view on 58; the 10 of White Pass's snowed-over
+lens (12-20 on) stay held; nothing got stricter. Fogged view-cam frames under 0.15 (292) have 0-3% on 197, so a covered lens is held. Live in collect 50706193886. No page changes now: stakes wait for the API. Also: health lists the five stakes with cleared
+profiles (Sugarbush gWPi, Mt Bachelor ORl, Telluride powcam, Monarch 453840c0, Ski Cooper) as paused stakes, not broken cams; item (e) of the 12-20 01Z note DONE.
+NEXT: (a) with the API back, look at the first Stevens and White Pass stake reads (deep board, White Pass shows only the top marks); (b) White Pass's stake lens snowed over since 12-20 15Z: clears by itself.
 12-20 17Z (7ad4926) the student's "thin" cover under 0.90 sure no longer shows. Found from same-day flips in the feed 12-12..12-20 (new snow 2+ changes on 32 of 225 resort-days, cover 10 of 378, guns 31 of 339, crowds 43 of 180).
 Sonnet checks, v3 out of sample: "thin" at 0.70-0.90 wrong on 76 of 177 (one Snowbasin cam gave 33 of the misses under 0.90), at 0.90+ 19 of 973; "good" at 0.70-0.90 34 of 362. Live v5, 170 frames blind (snowcam-lab labels/thin-eye-2026-12-20.json; one labeller), clear calls wrong:
 9 of 30 under 0.90, 2 of 13 at 0.90-0.95, 0 of 15 above; "good" 0 of 20. 60 of the 90 weak "thin" were borderline or showed no run. It is now a lean: never published, but "good" is blank where it would have won. Replay since 12-04 (lab/thin_floor.py): 174 published passes thin -> blank, none -> good; 84 values since 12-12 retracted.
@@ -202,7 +207,7 @@ Caveat: those 44 days are five resorts (Killington 16, Diamond Peak 15, Powder M
 0.80 to 0.95: 44 of 582; above: 10 of 1,460. Live v5 (its line was 0.70), one frame per cam 12-08..12-18 labelled blind in one mix: 5 of 18 clear calls wrong under 0.80, 2 of 20 at 0.95+ (22 and 4 frames could not be told; small sample, one labeller).
 Held now for the student at any analysis; Haiku unchanged. Cost: 70 of 4,700 published "no new snow" passes since 12-12 had no surer cam (lab/no_new_snow_floor.py), retracted.
 NEXT: (a) first daylight pass: DONE 12-20 12:17Z and 13:17Z: both new holds seen live (Windham, Killington, Bear Creek, Snowshoe old snow; about 5 a pass under 0.8); (b) with the API back, run lab/no_new_snow_conf.py on v5; (c) frozen-cam re-check 12-27; (d) DONE 12-20: in the feed at 15:22Z (no pass ran at 14Z; not yet there at 13:30Z); was: one more morning of the NOAA 12Z
-period's first arrival (12-19: in the feed 14:23Z; SC3 answer); (e) after 12-21 the push-only exclusion in health.run_findings is dead code, remove it.
+period's first arrival (12-19: in the feed 14:23Z; SC3 answer); (e) DONE 12-21 (be5543f): the push-only exclusion in health.run_findings removed.
 12-19 21Z (3e564dd) item (c) of the 13Z note CLOSED, no change to routing: lab/observed_snowy.py with NOAA backfilled 11-26..12-19. Observed snow as the past in snowy() would move 777 resort-hours calm -> snowy and 283 the other
 way (of 21,873). On the checked dry-hour frames only observed snow flags, the student already equals or beats Haiku (cover 64/64 vs 42/64, visibility 68/69 vs 58/69, new snow 30/44 both), so it would only buy more Haiku reads.
 Found on the way (lab/no_new_snow_conf.py): the student's "no new snow" is weak where the analysis has a little snow (0.05 to 1 in.). Student v3 out of sample, Sonnet said "new": under 0.95 sure 111 of 256 (43%), surer 17 of 221 (8%);
@@ -544,6 +549,8 @@ It stays well under 100 MB this season: about 0.8 MB a day now leaves as about 1
 (the v3 checks of 11-27..12-04 that lab/no_new_snow_conf.py uses go cold 12-18..12-26).
 
 ## S7 Weekly (Mondays): retrain from archived embeddings; prune dead cams; cost review
+12-21 (Mon): no model calls since 12-03 (API off): no new labels to retrain on, $0 all week (7-day recurring $0.00). Prune: nothing to retire. Dead or frozen on the resort's side: Copper terrain park (404 since 12-09, its page still lists that ID on 12-17), Targhee x3,
+Solitude x2, Sierra qTZY; re-check 12-27. Stevens Pass skyline is real fog and storm (it clears between). NEXT: Monday 12-28.
 11-30: prune done (d247c84) and health now flags dead/duplicate cams daily. Cost review 11-29 recurring $3.35:
 Sonnet checks ~$1.18 (re-checks ~$0.67, storm ~$0.51), Haiku reads $1.13, Sonnet stake reads $0.78, spot $0.10.
 Retrain from embeddings not done this week (S5 gate 400 storm checks).
