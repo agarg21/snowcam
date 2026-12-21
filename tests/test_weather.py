@@ -62,6 +62,24 @@ def test_refresh_summary_and_snowy(tmp_path, monkeypatch):
     assert weather.snowy(con, "alta", now + timedelta(hours=30)) is False
 
 
+def test_a_moved_map_point_is_fetched_at_once(tmp_path, monkeypatch):
+    import copy
+    import sqlite3
+    now = datetime(2026, 11, 28, 12, tzinfo=timezone.utc)
+    calls = _serve(monkeypatch, _page(now, [0] * 80, [0] * 80, [14] * 80), _ndfd([(now, 72, 0)]))
+    con, reg = sqlite3.connect(tmp_path / "s.db"), Reg()
+    reg.resorts = copy.deepcopy(reg.resorts)
+    weather.refresh(reg, con, now)
+    n = len(calls)
+    weather.refresh(reg, con, now + timedelta(hours=1))
+    assert len(calls) == n
+    reg.resorts["alta"]["lat"] += 0.01
+    weather.refresh(reg, con, now + timedelta(hours=1))
+    assert len(calls) == n + 2
+    weather.refresh(reg, con, now + timedelta(hours=2))
+    assert len(calls) == n + 2
+
+
 def test_forecast_block_in_inches_and_never_stale(tmp_path, monkeypatch):
     import sqlite3
     now = datetime(2026, 11, 28, 12, tzinfo=timezone.utc)

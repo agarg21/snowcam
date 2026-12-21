@@ -210,13 +210,15 @@ def _robots_block() -> str | None:
 
 
 def refresh(reg, con, now: datetime | None = None) -> None:
-    """Fetch forecasts for resorts not fetched in the last FETCH_EVERY_H hours (4 at a time)."""
+    """Fetch forecasts for resorts not fetched in the last FETCH_EVERY_H hours, or whose map point moved since (4 at a time)."""
     ensure(con)
     now = now or datetime.now(timezone.utc)
     due_before = (now - timedelta(hours=FETCH_EVERY_H)).isoformat()
     last = dict(con.execute("select resort, fetched from weather_fetch where ok=1"))
+    point = lambda r: f"{float(r['lat']):.4f},{float(r['lon']):.4f}"
+    asked = dict(con.execute("select resort, grid_url from weather_points"))  # 12-21: the point of the last good fetch (before: an API address)
     resorts = [(rid, r) for rid, r in reg.resorts.items() if r.get("lat") is not None and r.get("lon") is not None
-               and (last.get(rid) or "") < due_before]
+               and ((last.get(rid) or "") < due_before or asked.get(rid) != point(r))]
     if not resorts:
         print("weather: all forecasts fresh")
         return
@@ -264,6 +266,7 @@ def refresh(reg, con, now: datetime | None = None) -> None:
             rows.append((rid, h, mm, qpf, pop, temp, now.isoformat()))
         con.executemany("insert or replace into weather_hours values (?,?,?,?,?,?,?)", rows)
         con.execute("insert or replace into weather_fetch values (?,?,1,'')", (rid, now.isoformat()))
+        con.execute("insert or replace into weather_points values (?,?,?)", (rid, point(reg.resorts[rid]), now.isoformat()))
         if isinstance(ski.get(rid), tuple):
             _store_ski(con, rid, *ski[rid], now)
         ok += 1
