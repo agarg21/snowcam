@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-21T13:10Z
-updated: 2026-12-21T10:35Z (forecasts no longer read api.weather.gov, whose robots.txt closes it; API off since 12-04, billing 400; 7-day recurring $0.00)
+run: none
+updated: 2026-12-21T13:40Z (feed: day-by-day ski outlook for 7 days at 113 resorts; API off since 12-04, billing 400; 7-day recurring $0.00)
 
 ## Now
 - 113 resorts monitored (+7 S6 resorts 12-06, unpublished); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 85 ski pages (12-20).
@@ -26,6 +26,7 @@ updated: 2026-12-21T10:35Z (forecasts no longer read api.weather.gov, whose robo
 - 12-21 01Z (be5543f): a snow stake in deep snow is read, not held as fog (Stevens Pass, White Pass; matters once the API is back). Collect 50706193886: green, 82 published. Weekly S7 done.
 - 12-21 05Z (c1bbde9): crowds audited on the 12-19/20 weekend: busy 19 of 20 right, normal 28 of 29, quiet 33 of 33. "Quiet" from a sweeping cam no longer counts (Wintergreen flipped by the hour); 83 values retracted. Collect 50733752843: green, 82 published.
 - 12-21 09Z (aaf84e7): forecasts come from two open NWS services; api.weather.gov's robots.txt says Disallow (data request SC5). 35 hosts audited, none closed. Collect 50779057788: green, 113 of 113 forecasts, 82 published. Crowds: a retrained head does not help; a people-counting candidate is frozen for a test on 12-26..12-28 (QUEUE S1).
+- 12-21 13Z (9539e17): `forecast.days` in the feed: temperature, wind chill, wind, rain or snow from 9 am to 4 pm for 7 days, from the page already read (QUEUE S12, data request SC6). Collect 50810581296: green, 113 of 113, 82 published.
 
 ## Owner
 - FEED_TOKEN expired 2026-12-15: no longer urgent, it only writes the backup copy of the feed. Renew when convenient. LAB_TOKEN: 2027-11-24.

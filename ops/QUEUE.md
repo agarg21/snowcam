@@ -4,6 +4,13 @@
 Pages side wired the second address (8928763e, 12-19); 5 live pages checked 12-20 01:10Z: all fetch this repo's `feed` branch, Alta shows the 00:18Z read. 9a3942d: a refused push to the
 backup (snowcam-feed) is a warning; health reports `feed_stale` (pages' copy over 4.5 h old) and `feed_backup` (backup over 24 h old). Collect 50563477291 was the first green pass since 12-15.
 
+## S12 Ski-day outlook (12-21): live in collect 50810581296 (13:28Z), 113 of 113 resorts
+9539e17: `forecast.days` (contract: resort-conditions-pages.md; data request SC6), up to 7 days, 9 am to 4 pm local: temperature, wind chill, wind, gusts, chance, rain or snow; snow per day for the first 3; `elev_ft`. Same page as before, no extra request, $0. A fault in these series never
+costs the forecast itself (log line "no ski-day outlook"). Against the NWS daily highs, 12 resorts x 7 days: 77 of 84 within 3 F, never above. Feed 325 -> 536 KB, 22 -> 39 KB gzipped.
+Checked on the way: (1) every resort's map point by the forecast cell's elevation against base and summit (operator's knowledge, not looked up): all on the mountain or within about 400 ft of the base, except Sandia Peak (cell 7,717 ft, about 1,000 under its base; unpublished: move the point before it publishes).
+(2) `snow_next24_in` in the feed of 12-16..12-20 against NOAA's analysis, 1,008 resort half-days: none forecast 0.05 in. fell on average, 1 to 3 in. 1.65 forecast / 2.04 fell, 6 in.+ 11.8 / 9.3; single storms miss by 5 to 20 in. (Timberline 27 / 6, Bridger Bowl 2 / 18).
+NEXT: (a) Sandia Peak's point (check base coordinates); (b) 12-28: daily temperature forecast one and three days out against the later hours; (c) watch that days stay at 7 when a refetch fails.
+
 ## S11 Weather source (data request SC5, 12-21): CLOSED, live in collect 50779057788 (10:20Z): 113 of 113 forecasts, 82 published
 api.weather.gov's robots.txt says "Disallow: /": it is no longer read (aaf84e7). Now forecast.weather.gov's XML page (hourly chance, precipitation, temperature; one request a resort) and NDFD's XML service (snowfall in 6 h blocks to about 60 h; 50 resorts a request; it answers
 for the first 100 points only). Neither has a robots.txt; both are asked before every refresh and a closed one stops the fetch. Against the API values 2 h older: temperature, chance and precipitation the same on 98% of 15,000 hours; snow in the next 24 h within 0.5 in. at 108 of 113
@@ -204,7 +211,7 @@ NEXT: 12-28 or 12-29: label about 150 midday base frames of 12-26..12-28 blind (
 A `pans: true` cam's "quiet" is now ignored, "normal" and "busy" stand (fusion.sweep_fields, any reader); 83 Wintergreen values since 12-14 retracted. (2) Northstar's village cam is an ice rink: no crowds from it (Northstar does not show crowds, so no page changes).
 Also tried, NOT built: an unsure "busy" (blank on the page) counted as busy within 2.5 h of a sure one on the same cam. 49 more frames blind: 13 busy, 5 between, 4 normal; without a sure one before it 7, 11, 8. About 3 in 4 clear calls right, under the 90% bar. So the page still shows
 no crowds on about 3 in 10 midday passes of a busy weekend. A better head (v6) trained on these 177 plus the 177 of 12-17 is the way to fill them.
-NEXT: (a) first daylight pass (12-21 13Z on): Wintergreen shows no "quiet"; (b) see the 12-21 09Z note above; (c) guns flips still open (12-27).
+NEXT: (a) DONE 12-21 13:21Z and 13:28Z: Wintergreen shows no "quiet" (its sweeping lift cam now also swaps good and thin cover by the view, which blanks cover; look at it with the 12-28 crowds work); (b) see the 12-21 09Z note above; (c) guns flips still open (12-27).
 Mt Shasta (no read since 12-19 23Z): its lens or the mountain is whited out (edges 1-2% of the clear-day reference all 12-20): real, nothing to fix.
 12-21 01Z (be5543f) snow stakes in deep snow were held as fog: snow smooths the frame to about a tenth of its bare-ground reference. Stevens Pass's stake had not been read since 11-25 (board about 14 to 16 in. deep on 11-26 and 12-19, by eye), White Pass's was held at 16 in.
 A stake cam now passes (as degraded) when 4% of its tiles hold strong edges: the ruler stays sharp near the lens. Replay on 1,115 stake frames (11-25..12-21 run artifacts): 60 held -> read, all with a clear lens, ruler in view on 58; the 10 of White Pass's snowed-over
