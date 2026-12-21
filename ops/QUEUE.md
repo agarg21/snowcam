@@ -563,6 +563,10 @@ collect frames one phash to 16:18Z (yt too). Still frozen resort-side: gate-held
 12-13 21Z weekly frozen-YouTube re-check (lab-scan-wide 49164304688 day + 49164306946 west, fresh render, tag -1213, robots allow, no model calls): Ski Sundown,
 Whaleback, Pebble Creek x2 still byte-identical 5 min apart (frozen resort-side); Showdown page still no still/stream; Holimont yt live (registered). Nothing to add; next re-check 12-20.
 
+12-21 21Z weekly frozen-YouTube re-check (lab-scan-wide 50899810034 day + 50899815249 west, tag -1221, robots allow, no model calls): Ski Sundown, Whaleback and Pebble Creek's jB87 still byte-identical 5 min apart;
+Showdown page still no still/stream. NEW: Pebble Creek's page now has a second YouTube stream (t_iuXYcZ9II, base area and lower runs, live) -> added (a47a3ef), publish false. Collect 50902463312: frame passes the gates, student read,
+forecast cell 7,457 ft (Wikipedia base 6,360, lift top 8,560: on the mountain), feed 114 resorts, 82 published. Profile and first-100 checks (one-time) wait for credits, with the 7 of 12-06. Next re-check 12-28.
+
 ## S8 Database growth
 Raw snowcam.db grows ~7 MB/day (frames.gates JSON 31 of 105 MB). Packed 14.9 MB, so ~2 MB/day: fine for weeks. When packed passes
 ~60 MB, slim gates JSON on frames older than 3 days to status + sun_elevation/edges (auto_reference and student-shadow need those).

@@ -1,10 +1,10 @@
 # Snowcam operator state
 
-run: 2026-12-21T21:10Z
-updated: 2026-12-21T17:35Z (4 forecast map points moved onto their mountains; API off since 12-04, billing 400; 7-day recurring $0.00)
+run: none
+updated: 2026-12-21T21:40Z (Pebble Creek ID added, 114 resorts; API off since 12-04, billing 400; 7-day recurring $0.00)
 
 ## Now
-- 113 resorts monitored (+7 S6 resorts 12-06, unpublished); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 85 ski pages (12-20).
+- 114 resorts monitored (+7 S6 resorts 12-06 and Pebble Creek 12-21, unpublished); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 85 ski pages (12-20).
 - First reader: Haiku 5.5. Student v3 (CLIP + DINOv2, CPU) in shadow. 11-29 report: random checks
   student >= Haiku on every field; storm checks (146) student behind on visibility 78% vs 88% and
   falling snow 8/11 vs 11/11. Not ready to switch.
@@ -28,6 +28,8 @@ updated: 2026-12-21T17:35Z (4 forecast map points moved onto their mountains; AP
 - 12-21 09Z (aaf84e7): forecasts come from two open NWS services; api.weather.gov's robots.txt says Disallow (data request SC5). 35 hosts audited, none closed. Collect 50779057788: green, 113 of 113 forecasts, 82 published. Crowds: a retrained head does not help; a people-counting candidate is frozen for a test on 12-26..12-28 (QUEUE S1).
 - 12-21 13Z (9539e17): `forecast.days` in the feed: temperature, wind chill, wind, rain or snow from 9 am to 4 pm for 7 days, from the page already read (QUEUE S12, data request SC6). Collect 50810581296: green, 113 of 113, 82 published.
 - 12-21 17Z (9d5ef8e): forecast points of Lookout Pass, Powderhorn, Sandia Peak, Mount Peter sat in valley cells (up to 961 ft under the base); moved, and a moved point is fetched at once. Collect 50855832682: green, 113 of 113, 82 published.
+
+- 12-21 21Z (a47a3ef): weekly frozen-cam re-check found a new live stream at Pebble Creek (ID); added unpublished. Collect 50902463312: green, read by the student, forecast cell on the mountain, 114 resorts, 82 published.
 
 ## Owner
 - FEED_TOKEN expired 2026-12-15: no longer urgent, it only writes the backup copy of the feed. Renew when convenient. LAB_TOKEN: 2027-11-24.
