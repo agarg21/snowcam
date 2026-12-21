@@ -3264,3 +3264,22 @@ resorts:
       stream: pajarito1
       role: trail
       describe: ''
+  # Added 2026-12-21 (S6 weekly re-check, lab-scan-wide 50899815249, tag -1221): a new live YouTube stream on the
+  # resort's own webcam page (two fetches 5 min apart differ; base area and lower runs). robots.txt allows. Its older
+  # stream jB87-7qoYu4 is still frozen and is not added. lat/lon from the Wikipedia article (base 6,360 ft, lift top
+  # 8,560 ft); the forecast cell is checked with lab/map_points.py after the first pass. Profile waits for the API.
+  pebble-creek:
+    name: "Pebble Creek"
+    state: ID
+    lat: 42.778
+    lon: -112.160
+    tz: America/Boise
+    cam_page: "https://pebblecreekskiarea.com/the-mountain/webcam/"
+    publish: false
+    cams:
+    - id: pebble-creek-yt-t-iuxycz9ii
+      name: yt:t_iuXYcZ9II
+      feed: still
+      url: https://i.ytimg.com/vi/t_iuXYcZ9II/maxresdefault_live.jpg
+      role: base
+      describe: ''
