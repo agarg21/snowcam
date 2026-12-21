@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-21T05:09Z (scheduled)
 updated: 2026-12-21T01:30Z (stakes in deep snow no longer held as fog; API off since 12-04, billing 400; 7-day recurring $0.00)
 
 ## Now
