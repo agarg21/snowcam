@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-21T09:11Z operator
 updated: 2026-12-21T05:30Z (a sweeping cam's "quiet" no longer counts as crowds; API off since 12-04, billing 400; 7-day recurring $0.00)
 
 ## Now
