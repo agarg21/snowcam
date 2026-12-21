@@ -177,9 +177,11 @@ def replay_clear(reg, con, since: str, window_min: int = 45) -> dict:
 
 def replay_crowds(reg, con, since: str) -> dict:
     """Same form as replay(): passes whose stored crowds leaned on a student "busy" under today's cut-off or on a cam with no
-    base area in view (student.no_base_cams), both dropped at the read since 12-17, where today's rules answer otherwise."""
+    base area in view (student.no_base_cams), both dropped at the read since 12-17, or on "quiet" from a sweeping cam
+    (fusion.sweep_fields, 12-21), where today's rules answer otherwise."""
     from . import student
-    from .fusion import BUSY3
+    from .fusion import BUSY3, sweep_fields
+    pans = {c.id for c in reg.cams if c.pans}
     no_base, floor = student.no_base_cams(con), student.CLASS_FLOOR[("base_busyness", "busy")]
     blocks = verify.cam_blocks(con)
     out: dict[str, dict[str, list]] = {}
@@ -198,7 +200,7 @@ def replay_crowds(reg, con, since: str) -> dict:
                 f = {k: v for k, v in f.items() if k != "base_busyness"}
             elif isinstance(b, dict) and b.get("value") == "busy" and (b.get("conf") or 0) < floor:
                 f = {**f, "base_busyness": {"value": "busy", "conf": 0.0, "lean": b["conf"]}}
-            now.append((role, f))
+            now.append((role, sweep_fields(f) if cam in pans else f))
         if BUSY3.get(fuse(r["resort"], now, []).fused.get("base_busyness")) != BUSY3.get(was):
             out.setdefault(r["resort"], {})[at.isoformat(timespec="seconds")] = ["base_busyness"]
     return out

@@ -42,6 +42,15 @@ def _val(reading: dict, field: str):
     return f["value"]
 
 
+def sweep_fields(fields: dict) -> dict:
+    """A sweeping cam's (`pans: true`) read without a "quiet" base: it only says the cam faced away from the people. Wintergreen's
+    lift cam on 12-20: "busy" at 2 pm (about 60 in line), "quiet" at 1 and 3 pm from the empty end of the run. Of its 9 "quiet" reads
+    that weekend 6 had no lift in view. "Normal" and "busy" stand: what a slice of the base shows, the whole base has."""
+    if BUSY3.get((fields.get("base_busyness") or {}).get("value")) != "quiet":
+        return fields
+    return {k: v for k, v in fields.items() if k != "base_busyness"}
+
+
 def fuse(resort_name: str, readings: list[tuple[str, dict]], no_read_reasons: list[str], fogged: int = 0) -> ResortState:
     """readings: list of (role, fields) for usable recent frames. fogged: summit/trail cams whose frame was held back
     for fog and the student agreed (student.fogged)."""

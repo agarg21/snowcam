@@ -450,8 +450,8 @@ def no_guns_cams(con) -> set[str]:
 # street, a forest, a deck over Lake Tahoe), while Haiku and the student said "quiet". Unknowns are never scored, so nothing showed it.
 NO_BASE_MIN = 10
 NO_BASE_SONNET = 0.80
-# Eyeballed: Stowe's village ice rink. The readers grade the skaters, which says nothing about the lifts.
-NO_BASE_CAMS = {"stowe-village"}
+# Eyeballed: the village ice rinks of Stowe and Northstar (12-21). The readers grade the skaters, which says nothing about the lifts.
+NO_BASE_CAMS = {"stowe-village", "northstar-village"}
 
 
 def no_base_cams(con) -> set[str]:

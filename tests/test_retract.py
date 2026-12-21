@@ -233,3 +233,24 @@ def test_replay_new_snow():
         con.execute("insert into resort_state(resort, ts, fused) values ('r',?,?)", (f"2026-12-14T{t}:20:00+00:00", json.dumps({"fresh_snow": "none"})))
     weather.ensure(con)
     assert retract.replay_new_snow(Registry(cams=cams, resorts={"r": {}}), con, "2026-12-10") == {"r": {"2026-12-14T15:20:00+00:00": ["fresh_snow"]}}
+
+
+def test_quiet_from_a_sweeping_cam_is_no_crowds():
+    from snowcam.config import Cam, Registry
+    from snowcam.fusion import sweep_fields
+    crowd = lambda v: {"base_busyness": f(v, 0.95), "snow_cover": f("good", 0.95)}
+    assert set(sweep_fields(crowd("light"))) == set(sweep_fields(crowd("empty"))) == {"snow_cover"}
+    assert sweep_fields(crowd("normal")) == crowd("normal") and sweep_fields(crowd("busy")) == crowd("busy")
+    assert sweep_fields({"snow_cover": f("good", 0.95)}) == {"snow_cover": f("good", 0.95)}
+    con = _no_run_db()
+    cams = [Cam(id=i, name=i, feed="still", role="base", resort_id=r, resort_name=r, lat=0, lon=0, tz="UTC", url="x", pans=p)
+            for i, r, p in (("sweep", "r", True), ("still", "q", False), ("sweep2", "s", True), ("still2", "s", False))]
+    for t, v in (("15", "light"), ("19", "busy")):
+        for c in cams:
+            con.execute("insert into readings(frame_id, cam, ts, model, prompt_version, fields) values (0,?,?,'student-v5','student-v5',?)",
+                        (c.id, f"2026-12-14T{t}:18:00+00:00", json.dumps(crowd(v))))
+        for r in "rqs":
+            con.execute("insert into resort_state(resort, ts, fused) values (?,?,?)", (r, f"2026-12-14T{t}:20:00+00:00", json.dumps({"base_busyness": v})))
+    # only the resort whose "quiet" had no fixed cam behind it
+    assert retract.replay_crowds(Registry(cams=cams, resorts={"r": {}, "q": {}, "s": {}}), con, "2026-12-10") == {
+        "r": {"2026-12-14T15:20:00+00:00": ["base_busyness"]}}

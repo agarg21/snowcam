@@ -604,6 +604,7 @@ def fuse_all(reg, con, window_min: int = 45) -> list[fusion.ResortState]:
             if rd:
                 f = json.loads(rd["fields"])
                 blocked = blocks.get(cam.id, set())
+                f = fusion.sweep_fields(f) if cam.pans else f
                 readings.append((cam.role, {k: v for k, v in f.items() if not verify.dropped(blocked, k, v)}))
             # A held frame can give snow cover and still be in fog up the hill (12-18), so such a cam stays a witness against "clear".
             if (cam.role in student.SOLO_ROLES and "visibility" not in blocks.get(cam.id, set()) and not (rd and "visibility" in f)
@@ -1104,7 +1105,7 @@ def main(argv=None) -> None:
                              "hour (blank since 12-16); new snow / no new snow against the snow forecast (held since 12-17), and both against the snow that fell (12-19, 12-20)",
                         no_run="snow cover that leaned on a cam with no ski run in view (not read there since 12-17)",
                         clear="visibility clear while an upper cam was in fog, read or held back by the gate (blank since 12-17)",
-                        crowds="base busyness from an unsure \"busy\" read or a cam with no base area in view (not read since 12-17)",
+                        crowds="base busyness from an unsure \"busy\" read or a cam with no base area in view (not read since 12-17), or quiet from a cam that sweeps between views (12-21)",
                         guns="snow guns off while a cam saw them running, or on from a cam that can never tell (12-18)",
                         new_snow="no new snow while another cam's new snow was held for want of forecast snow (blank since 12-18)",
                         retracted=retract.merge(data["retracted"], res))
