@@ -188,6 +188,13 @@ off on 11-24+, 15% off in the 11-27 storm week. Replay through record(): line + 
 after 2-3 days; a per-cam isotonic value reader only on the 7 cams that track.
 
 ## S1 Unpublished resorts (health #1)
+12-21 05Z (c1bbde9) crowds half of the 12-20 17Z note's item (b) CLOSED: first busy weekend, 12-19 and 12-20, 128 frames at resorts that show crowds, labelled blind (snowcam-lab labels/crowds-eye-2026-12-21.json; f3b4368; one labeller). Clear calls right:
+"busy" 19 of 20, "normal" 28 of 29, "quiet" 33 of 33 (borderline: 1, 7, 2; 1 with no base in view). Most hourly changes are real. Two faults: (1) Wintergreen's lift cam sweeps: "busy" (about 60 in line) and "quiet" (empty run) took turns by the hour on 12-20.
+A `pans: true` cam's "quiet" is now ignored, "normal" and "busy" stand (fusion.sweep_fields, any reader); 83 Wintergreen values since 12-14 retracted. (2) Northstar's village cam is an ice rink: no crowds from it (Northstar does not show crowds, so no page changes).
+Also tried, NOT built: an unsure "busy" (blank on the page) counted as busy within 2.5 h of a sure one on the same cam. 49 more frames blind: 13 busy, 5 between, 4 normal; without a sure one before it 7, 11, 8. About 3 in 4 clear calls right, under the 90% bar. So the page still shows
+no crowds on about 3 in 10 midday passes of a busy weekend. A better head (v6) trained on these 177 plus the 177 of 12-17 is the way to fill them.
+NEXT: (a) first daylight pass (12-21 13Z on): Wintergreen shows no "quiet"; (b) v6 crowds head on the 354 eye labels, tested on the 12-26..12-28 weekend (frames are kept 3 days: save them by 12-29); (c) guns flips still open (12-27).
+Mt Shasta (no read since 12-19 23Z): its lens or the mountain is whited out (edges 1-2% of the clear-day reference all 12-20): real, nothing to fix.
 12-21 01Z (be5543f) snow stakes in deep snow were held as fog: snow smooths the frame to about a tenth of its bare-ground reference. Stevens Pass's stake had not been read since 11-25 (board about 14 to 16 in. deep on 11-26 and 12-19, by eye), White Pass's was held at 16 in.
 A stake cam now passes (as degraded) when 4% of its tiles hold strong edges: the ruler stays sharp near the lens. Replay on 1,115 stake frames (11-25..12-21 run artifacts): 60 held -> read, all with a clear lens, ruler in view on 58; the 10 of White Pass's snowed-over
 lens (12-20 on) stay held; nothing got stricter. Fogged view-cam frames under 0.15 (292) have 0-3% on 197, so a covered lens is held. Live in collect 50706193886. No page changes now: stakes wait for the API. Also: health lists the five stakes with cleared
