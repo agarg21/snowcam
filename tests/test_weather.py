@@ -7,60 +7,114 @@ class Reg:
     resorts = {"alta": {"name": "Alta", "lat": 40.59, "lon": -111.64}}
 
 
-def test_refresh_summary_and_snowy(tmp_path, monkeypatch):
-    now = datetime(2026, 11, 28, 12, tzinfo=timezone.utc)
-    t = lambda h: (now + timedelta(hours=h)).isoformat()
-    grid = {"properties": {
-        "snowfallAmount": {"values": [{"validTime": f"{t(-6)}/PT6H", "value": 30.0},   # 3 cm in the past 6 h
-                                      {"validTime": f"{t(0)}/PT12H", "value": 0.0}]},
-        "quantitativePrecipitation": {"values": [{"validTime": f"{t(0)}/PT12H", "value": 2.4}]},
-        "probabilityOfPrecipitation": {"values": [{"validTime": f"{t(0)}/PT1H", "value": 40}]},
-        "temperature": {"values": []}}}
+def _page(start, qpf_in, pop, temp_f, units="inches"):
+    """One resort's forecast page in XML, hourly from `start`, times in the resort's own zone as NWS writes them."""
+    local = start.astimezone(timezone(timedelta(hours=-7)))
+    vals = lambda xs: "".join("<value xsi:nil='true'/>" if x is None else f"<value>{x}</value>" for x in xs)
+    times = "".join(f"<start-valid-time>{(local + timedelta(hours=k)).isoformat()}</start-valid-time>" for k in range(len(qpf_in)))
+    return (f"<dwml xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance'><data><time-layout>{times}</time-layout><parameters>"
+            f"<temperature type='dew point'>{vals([0] * len(qpf_in))}</temperature><temperature type='hourly'>{vals(temp_f)}</temperature>"
+            f"<probability-of-precipitation>{vals(pop)}</probability-of-precipitation>"
+            f"<hourly-qpf units='{units}'>{vals(qpf_in)}</hourly-qpf></parameters></data></dwml>").encode()
+
+
+def _ndfd(blocks, points=1):
+    """NDFD snowfall: blocks of (start, hours, inches); the same for every point."""
+    tag = lambda k, t: f"<{k}-valid-time>{t.isoformat()}</{k}-valid-time>"
+    lay = "".join(tag("start", s) + tag("end", s + timedelta(hours=n)) for s, n, _ in blocks)
+    vals = "".join(f"<value>{v}</value>" for *_, v in blocks)
+    return (f"<dwml><data><time-layout><layout-key>k1</layout-key>{lay}</time-layout>" + "".join(
+        f"<parameters applicable-location='point{i + 1}'><precipitation type='snow' units='inches' time-layout='k1'>{vals}</precipitation>"
+        "</parameters>" for i in range(points)) + "</data></dwml>").encode()
+
+
+def _serve(monkeypatch, page, ndfd):
     calls = []
 
-    def fake_get(url):
+    def get(url, params):
         calls.append(url)
-        if "/points/" in url:
-            return {"properties": {"forecastGridData": "https://api.weather.gov/gridpoints/SLC/1,2"}}
-        return grid
+        out = ndfd if url == weather.ND_URL else page
+        if isinstance(out, Exception):
+            raise out
+        return out
+    monkeypatch.setattr(weather, "_get", get)
+    monkeypatch.setattr(weather, "_robots_block", lambda: None)
+    return calls
 
-    monkeypatch.setattr(weather, "_get", fake_get)
+
+def test_refresh_summary_and_snowy(tmp_path, monkeypatch):
     import sqlite3
+    now = datetime(2026, 11, 28, 12, tzinfo=timezone.utc)
+    h = lambda k: now + timedelta(hours=k)
+    calls = _serve(monkeypatch, _page(h(-6), [0.01] * 80, [40] * 80, [14] * 80), _ndfd([(h(-6), 6, 1.2), (h(0), 72, 0)]))
     con = sqlite3.connect(tmp_path / "s.db")
     weather.refresh(Reg(), con, now)
     s = weather.summary(con, "alta", now)
-    assert s["snow_past24_cm"] == 3.0 and s["snow_next24_cm"] == 0.0 and s["precip_next24_mm"] == 2.4
+    assert s["snow_past24_cm"] == 3.0 and s["snow_next24_cm"] == 0.0 and s["precip_next24_mm"] == 6.1 and s["pop_next24_max"] == 40
+    assert con.execute("select temp_c from weather_hours limit 1").fetchone()[0] == -10
     assert weather.snowy(con, "alta", now) is True
     assert weather.snowy(con, "nowhere", now) is None
-    n = len(calls)
+    assert calls == [weather.ND_URL, weather.PAGE_URL]
     weather.refresh(Reg(), con, now + timedelta(hours=1))  # fresh: no refetch within 3 h
-    assert len(calls) == n
-    weather.refresh(Reg(), con, now + timedelta(hours=4))  # grid url cached: one call, not two
-    assert len(calls) == n + 1
+    assert len(calls) == 2
+    weather.refresh(Reg(), con, now + timedelta(hours=4))
+    assert len(calls) == 4
     assert weather.snowy(con, "alta", now + timedelta(hours=30)) is False
-
-
-def test_duration_parsing():
-    assert weather._dur_hours("PT6H") == 6 and weather._dur_hours("P1DT6H") == 30 and weather._dur_hours("P1D") == 24
 
 
 def test_forecast_block_in_inches_and_never_stale(tmp_path, monkeypatch):
     import sqlite3
     now = datetime(2026, 11, 28, 12, tzinfo=timezone.utc)
-    t = lambda h: (now + timedelta(hours=h)).isoformat()
-    grid = {"properties": {
-        "snowfallAmount": {"values": [{"validTime": f"{t(0)}/PT24H", "value": 254.0},      # 10 in next 24 h
-                                      {"validTime": f"{t(24)}/PT48H", "value": 127.0}]},   # 5 in after
-        "quantitativePrecipitation": {"values": [{"validTime": f"{t(0)}/PT72H", "value": 30.0}]},
-        "probabilityOfPrecipitation": {"values": [{"validTime": f"{t(0)}/PT24H", "value": 90}]},
-        "temperature": {"values": []}}}
-    monkeypatch.setattr(weather, "_get", lambda url: {"properties": {"forecastGridData": "g"}} if "/points/" in url else grid)
+    h = lambda k: now + timedelta(hours=k)
+    # 10 in. in the first 24 h, 4 in the next 36; the last 12 h have no NDFD block: 0.05 in. of precipitation an hour at 14 F
+    _serve(monkeypatch, _page(now, [0.05] * 90, [90] * 90, [14] * 90), _ndfd([(h(0), 24, 10), (h(24), 36, 4)]))
     con = sqlite3.connect(tmp_path / "s.db")
     weather.refresh(Reg(), con, now)
     fc = weather.forecast(con, "alta", Reg.resorts["alta"], now)
-    assert fc["snow_next24_in"] == 10.0 and fc["snow_next72_in"] == 15.0 and fc["precip_chance_next24_pct"] == 90
+    assert fc["snow_next24_in"] == 10.0 and fc["snow_next72_in"] == round(14 + 12 * 0.05 * weather.SNOW_RATIO[-10], 1)
+    assert fc["precip_chance_next24_pct"] == 90
     assert "MapClick.php?lat=40.5900&lon=-111.6400" in fc["source_url"]
     assert weather.forecast(con, "alta", Reg.resorts["alta"], now + timedelta(hours=13)) is None  # stale
+
+
+def test_a_failed_refresh_keeps_the_last_forecast_and_is_tried_again(tmp_path, monkeypatch):
+    import sqlite3
+    from snowcam import health
+    now = datetime(2026, 11, 28, 12, tzinfo=timezone.utc)
+    page, nd = _page(now, [0.0] * 90, [0] * 90, [14] * 90), _ndfd([(now, 72, 1)])
+    con = sqlite3.connect(tmp_path / "s.db")
+    assert health.forecast_findings(Reg(), con, now) == []  # no weather table yet
+    _serve(monkeypatch, page, nd)
+    weather.refresh(Reg(), con, now)
+    for bad_page, bad_nd in ((ValueError("x"), nd), (page, ValueError("x")), (page, _ndfd([], points=0)),
+                             (_page(now, [0.0] * 90, [0] * 90, [14] * 90, units="mm"), nd), (b"<dwml/>", nd), (b"<html>busy", nd)):
+        calls = _serve(monkeypatch, bad_page, bad_nd)
+        weather.refresh(Reg(), con, now + timedelta(hours=4))
+        assert calls  # each time due again
+        assert weather.forecast(con, "alta", Reg.resorts["alta"], now + timedelta(hours=4))["snow_next72_in"] == 0.9
+    assert health.forecast_findings(Reg(), con, now + timedelta(hours=8)) == []
+    f = health.forecast_findings(Reg(), con, now + timedelta(hours=10))
+    assert len(f) == 1 and "1 of 1 resorts (alta)" in f[0].line and "Last error" in f[0].line
+
+
+def test_robots_are_asked_before_any_forecast(tmp_path, monkeypatch, capsys):
+    import sqlite3
+    from snowcam import ytscan
+    asked = []
+    monkeypatch.setattr(ytscan, "robots_ok", lambda url, ua: (asked.append(url), (url != weather.ND_URL, "robots.txt"))[1])
+    monkeypatch.setattr(weather, "_get", lambda *a: (_ for _ in ()).throw(AssertionError("fetched")))
+    weather.refresh(Reg(), sqlite3.connect(tmp_path / "s.db"), datetime(2026, 12, 21, tzinfo=timezone.utc))
+    assert asked == [weather.PAGE_URL, weather.ND_URL] and "digital.weather.gov closed to us" in capsys.readouterr().out
+
+
+def test_page_series_must_line_up():
+    import pytest
+    now = datetime(2026, 12, 21, 9, tzinfo=timezone.utc)
+    good = _page(now, [0.1, None], [50, 60], [32, 50])
+    h = weather._page_hours(good)
+    assert h[now.isoformat()] == (0.1 * 25.4, 50.0, 0.0) and h[(now + timedelta(hours=1)).isoformat()] == (None, 60.0, 10.0)
+    with pytest.raises(ValueError):
+        weather._page_hours(good.replace(b"<value>60</value>", b""))
 
 
 def test_storm_pick_random_plus_hard(tmp_path, monkeypatch):

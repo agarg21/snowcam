@@ -8,6 +8,7 @@ gets read, a run that failed or never started, spend creeping up) and points at 
 from __future__ import annotations
 
 import json
+import sqlite3
 import statistics
 from collections import Counter
 from dataclasses import dataclass
@@ -62,6 +63,8 @@ FIX = {
     "runs_failed": "Playbook 6: open the failed run's log; a failure in two runs in a row is a code fix, not a re-run.",
     "feed_stale": "Playbook 8b: the resort pages lose their cam reads 6 h after the last feed. Open the latest collect run: did it "
                   "run, and did \"Publish the feed copy in this repo\" pass?",
+    "forecast": "Playbook 9: read the `weather:` line of the latest collect run. A closed robots.txt or a refusal is final: find "
+                "another official NWS source, never go around it.",
     "feed_backup": "Playbook 8: FEED_TOKEN expired or was refused; only the owner can renew it. The pages read this repo's "
                    "feed branch first, so nothing is missing on them. Don't re-run.",
     "api_off": "Nothing to fix: ends by itself when the API has credits again (AGENTS.md API-off mode).",
@@ -316,6 +319,23 @@ def feed_findings(feeds: dict | None, now: datetime) -> list[Finding]:
     return out
 
 
+FORECAST_STALE_H = 9  # refetched every 3 h; the feed drops a forecast after 12 (weather.FEED_MAX_AGE_H)
+
+
+def forecast_findings(reg, con, now: datetime) -> list[Finding]:
+    """Resorts whose weather forecast stopped coming (12-21: the holds, storm picks and the pages' forecast tile rest on it)."""
+    try:
+        rows = [r for r in con.execute("select resort, fetched, note from weather_fetch") if r[0] in reg.resorts]
+    except sqlite3.OperationalError:
+        return []
+    old = [(r, n) for r, f, n in rows if f < _iso(now - timedelta(hours=FORECAST_STALE_H))]
+    if not old:
+        return []
+    why = next((f" Last error: {n}" for _, n in old if n), "")
+    return [Finding("forecast", "forecast", f"No new weather forecast in {FORECAST_STALE_H} h for {len(old)} of {len(rows)} resorts "
+                    f"({', '.join(r for r, _ in old[:5])}{'...' if len(old) > 5 else ''}).{why}", FIX["forecast"])]
+
+
 def estimated_spend(con) -> dict[str, float]:
     """Estimated $ per UTC day from read and check counts (only for days before the calls table)."""
     spend: Counter = Counter()
@@ -392,7 +412,7 @@ def spend_findings(con, now: datetime) -> tuple[list[Finding], str]:
 def check(reg, con, runs: list[dict] | None, now: datetime | None = None, feeds: dict | None = None) -> tuple[list[Finding], str]:
     now = now or datetime.now(timezone.utc)
     findings = resort_findings(reg, con, now) + cam_findings(reg, con, now) + dup_findings(reg, con, now) + run_findings(runs, now) \
-        + feed_findings(feeds, now)
+        + feed_findings(feeds, now) + forecast_findings(reg, con, now)
     sp, spend_line = spend_findings(con, now)
     return findings + sp, spend_line
 
@@ -401,7 +421,7 @@ def render(findings: list[Finding], spend_line: str, now: datetime, previous: se
     previous = previous or set()
     lines = [f"Health check {now.strftime('%Y-%m-%d %H:%MZ')}: {len(findings)} finding(s). No model calls were made.", "",
              spend_line, ""]
-    order = ["feed_stale", "runs_failed", "feed_backup", "no_read", "unpublished", "recheck", "stalled", "stuck", "cam", "dup", "spend", "runs_missing"]
+    order = ["feed_stale", "runs_failed", "feed_backup", "forecast", "no_read", "unpublished", "recheck", "stalled", "stuck", "cam", "dup", "spend", "runs_missing"]
     for kind in order:
         group = [f for f in findings if f.kind == kind]
         if not group:

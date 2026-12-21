@@ -1,4 +1,13 @@
-"""Weather at each resort from the US National Weather Service (api.weather.gov; free, public domain).
+"""Weather at each resort from the US National Weather Service (free, public domain).
+
+12-21 (data request SC5): api.weather.gov's robots.txt says "Disallow: /", so it is no longer read. The same forecast comes from
+two public NWS services without a robots.txt (robots_ok() asks again before every refresh and stops if that changes):
+  * forecast.weather.gov, the page each resort's forecast link opens, in its XML form: hourly precipitation, chance of
+    precipitation and temperature for a week, one request per resort;
+  * digital.weather.gov, the National Digital Forecast Database's XML service: snowfall per 6 h for about 2.5 days, one request
+    per ND_POINTS resorts.
+Held against the API values stored 2 h earlier, 113 resorts: temperature, chance and precipitation the same on 98% of 15,000 hours.
+Snow after the last NDFD block is worked out from precipitation and temperature: see SNOW_RATIO.
 
 Used, with NOAA's observed-snow analysis (refresh_observed), for three things (owner, 2026-11-28: "don't wait for a storm, use the weather forecast"):
   * snowy(): did snow fall in the last 24 h, or is snow forecast in the next 24 h? On snowy resorts the
@@ -7,21 +16,22 @@ Used, with NOAA's observed-snow analysis (refresh_observed), for three things (o
     to collect the snow-day cases the student is short of. They never count toward publishing.
   * a cross-check: a cam that reads fresh snow when the forecast had none (or the reverse) is listed.
 
-The gridpoint forecast gives snowfall and precipitation in time blocks ("2026-11-28T12:00/PT6H").
-Each block is spread evenly over its hours and stored per hour; a newer forecast overwrites the
+Snowfall comes in 6 h blocks. Each is spread evenly over its hours and stored per hour; a newer forecast overwrites the
 hours it covers, so past hours keep the last forecast made for them (a short-range estimate, not a
 measurement). One forecast fetch per resort at most every FETCH_EVERY_H hours.
 """
 from __future__ import annotations
 
 import json
-import re
+import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
 import requests
 
-API = "https://api.weather.gov"
+PAGE_URL = "https://forecast.weather.gov/MapClick.php"
+ND_URL = "https://digital.weather.gov/xml/sample_products/browser_interface/ndfdXMLclient.php"
+ND_POINTS = 50  # points per request; the service answers for the first 100 only and drops the rest without a word (12-21)
 UA = "snowcam/0.1 (research prototype; https://github.com/agarg21/snowcam)"
 FETCH_EVERY_H = 3
 SNOWY_CM = 0.5  # 24 h snowfall at or above this, past or forecast, makes a resort "snowy"
@@ -42,31 +52,86 @@ def ensure(con) -> None:
     con.executescript(SCHEMA)
 
 
-def _dur_hours(iso: str) -> int:
-    m = re.fullmatch(r"P(?:(\d+)D)?T?(?:(\d+)H)?", iso)
-    if not m:
-        return 1
-    return int(m.group(1) or 0) * 24 + int(m.group(2) or 0) or 1
+# mm of snow per mm of forecast precipitation, by temperature (C, 2 degree bins named by their lower edge), from the 20,606
+# hours of 11-30..12-29 where NWS gave both. Used only where NDFD gives no snowfall (after its last block, 60 to 72 h out). On the
+# same hours in 12 h blocks with 0.5 in. or more, this misses NWS's own snowfall by 0.28 in. (median; 1.3 at the 90th percentile);
+# leaving those hours at zero would miss 2.2 in. on average.
+SNOW_RATIO = {-16: 15.8, -14: 16.5, -12: 16.8, -10: 17.0, -8: 15.8, -6: 14.3, -4: 12.2, -2: 10.0, 0: 4.6, 2: 0.8, 4: 0.1, 6: 0.0}
 
 
-def _hourly(series: dict, total: bool) -> dict[str, float]:
-    """{'values': [{'validTime': 'start/PTnH', 'value': x}]} -> {hour iso: value}; totals are spread."""
-    out = {}
-    for v in (series or {}).get("values", []):
-        if v.get("value") is None:
-            continue
-        start, dur = v["validTime"].split("/")
-        t0 = datetime.fromisoformat(start).astimezone(timezone.utc).replace(minute=0, second=0, microsecond=0)
-        n = _dur_hours(dur)
-        for k in range(n):
-            out[(t0 + timedelta(hours=k)).isoformat()] = v["value"] / n if total else v["value"]
+def snow_from_precip(qpf_mm: float | None, temp_c: float | None) -> float | None:
+    if qpf_mm is None or temp_c is None:
+        return None
+    return qpf_mm * SNOW_RATIO[max(-16, min(6, int(temp_c // 2) * 2))]
+
+
+def _get(url: str, params: dict) -> bytes:
+    r = requests.get(url, params=params, headers={"User-Agent": UA}, timeout=60)
+    r.raise_for_status()
+    return r.content
+
+
+def _utc_hour(iso: str) -> datetime:
+    return datetime.fromisoformat(iso.strip()).astimezone(timezone.utc).replace(minute=0, second=0, microsecond=0)
+
+
+def _values(e) -> list[float | None]:
+    return [float(v.text) if v.text and v.text.strip() else None for v in e.findall("value")]
+
+
+def _page_hours(xml: bytes) -> dict[str, tuple]:
+    """{hour iso: (precipitation mm, chance %, temperature C)} from one resort's forecast page in XML. Raises when a series is
+    missing or does not line up with the hours: a shifted series would be worse than none."""
+    root = ET.fromstring(xml)
+    hours = [_utc_hour(t.text) for t in root.iter("start-valid-time")]
+    par = root.find(".//parameters")
+    temp = next((e for e in par.findall("temperature") if e.get("type") == "hourly"), None) if par is not None else None
+    qpf, pop = (par.find("hourly-qpf"), par.find("probability-of-precipitation")) if par is not None else (None, None)
+    if temp is None or qpf is None or pop is None:
+        raise ValueError("forecast page without hourly temperature, precipitation or chance")
+    if qpf.get("units") != "inches":
+        raise ValueError(f"forecast page precipitation in {qpf.get('units')}")
+    t, q, p = _values(temp), _values(qpf), _values(pop)
+    if not hours or not len(hours) == len(t) == len(q) == len(p):
+        raise ValueError(f"forecast page series do not line up: {len(hours)} hours, {len(t)}, {len(q)}, {len(p)}")
+    return {h.isoformat(): (None if b is None else b * 25.4, c, None if a is None else (a - 32) / 1.8)
+            for h, a, b, c in zip(hours, t, q, p)}
+
+
+def _ndfd_snow(xml: bytes, n: int) -> list[dict[str, float]]:
+    """Per point asked for, in order: {hour iso: snow mm}, each block spread over its hours; {} for a point without snowfall."""
+    root = ET.fromstring(xml)
+    layouts = {t.find("layout-key").text: ([_utc_hour(x.text) for x in t.findall("start-valid-time")],
+                                           [_utc_hour(x.text) for x in t.findall("end-valid-time")]) for t in root.iter("time-layout")}
+    out: list[dict[str, float]] = [{} for _ in range(n)]
+    for par in root.iter("parameters"):
+        i = int(par.get("applicable-location").removeprefix("point")) - 1
+        for e in par.findall("precipitation"):
+            if e.get("type") != "snow":
+                continue
+            if e.get("units") != "inches":
+                raise ValueError(f"NDFD snowfall in {e.get('units')}")
+            for start, end, v in zip(*layouts[e.get("time-layout")], _values(e), strict=True):
+                k = int((end - start).total_seconds() // 3600)
+                if v is not None and k > 0:
+                    out[i].update({(start + timedelta(hours=j)).isoformat(): v * 25.4 / k for j in range(k)})
     return out
 
 
-def _get(url: str) -> dict:
-    r = requests.get(url, headers={"User-Agent": UA, "Accept": "application/geo+json"}, timeout=20)
-    r.raise_for_status()
-    return r.json()
+def _snow_for(items: list, now: datetime) -> list[dict[str, float]]:
+    day = lambda d: f"{d:%Y-%m-%dT%H:00:00}"
+    return _ndfd_snow(_get(ND_URL, {"listLatLon": " ".join(f"{float(r['lat']):.4f},{float(r['lon']):.4f}" for _, r in items),
+                                    "product": "time-series", "begin": day(now - timedelta(hours=6)), "end": day(now + timedelta(hours=96)),
+                                    "Unit": "e", "snow": "snow"}), len(items))
+
+
+def _robots_block() -> str | None:
+    from .ytscan import robots_ok
+    for url in (PAGE_URL, ND_URL):
+        ok, why = robots_ok(url, UA)
+        if not ok:
+            return f"{url.split('/')[2]} closed to us: {why}"
+    return None
 
 
 def refresh(reg, con, now: datetime | None = None) -> None:
@@ -80,44 +145,50 @@ def refresh(reg, con, now: datetime | None = None) -> None:
     if not resorts:
         print("weather: all forecasts fresh")
         return
-    grids = {rid: (con.execute("select grid_url from weather_points where resort=?", (rid,)).fetchone() or [None])[0]
-             for rid, _ in resorts}
+    if why := _robots_block():
+        print(f"weather: nothing fetched, {why}")
+        return
+    snow, results = {}, {}
+    for i in range(0, len(resorts), ND_POINTS):
+        part = resorts[i:i + ND_POINTS]
+        try:
+            for (rid, _), s in zip(part, _snow_for(part, now)):
+                snow[rid] = s
+                if not s:
+                    results[rid] = (None, "no snowfall forecast in NDFD")
+        except Exception as e:
+            results.update({rid: (None, f"NDFD {type(e).__name__}: {str(e)[:100]}") for rid, _ in part})
 
     def one(item):  # network only; database writes stay on this thread's connection below
         rid, r = item
         try:
-            return rid, _fetch_only(r, grids[rid]), None
+            return rid, _page_hours(_get(PAGE_URL, {"lat": f"{float(r['lat']):.4f}", "lon": f"{float(r['lon']):.4f}",
+                                                    "FcstType": "digitalDWML"})), None
         except Exception as e:
             return rid, None, f"{type(e).__name__}: {str(e)[:100]}"
 
     with ThreadPoolExecutor(4) as ex:
-        results = {rid: (data, err) for rid, data, err in ex.map(one, resorts)}
-    ok = 0
-    for rid, (data, err) in results.items():
-        if err:
-            con.execute("insert or replace into weather_fetch values (?,?,0,?)", (rid, now.isoformat(), err))
+        results.update({rid: (data, err) for rid, data, err in ex.map(one, [x for x in resorts if x[0] not in results])})
+    ok = filled = 0
+    for rid, (hours, err) in results.items():
+        if err:  # an earlier good fetch keeps its time, so the feed shows it until FEED_MAX_AGE_H
+            con.execute("insert into weather_fetch values (?,?,0,?) on conflict (resort) do update set note=excluded.note, "
+                        "fetched=case when ok=1 then fetched else excluded.fetched end", (rid, now.isoformat(), err))
             continue
-        grid, hours = data
-        con.execute("insert or replace into weather_points values (?,?,?)", (rid, grid, now.isoformat()))
-        con.executemany("insert or replace into weather_hours values (?,?,?,?,?,?,?)",
-                        [(rid, h, *v, now.isoformat()) for h, v in hours.items()])
+        rows = []
+        for h, (qpf, pop, temp) in hours.items():
+            mm = snow[rid].get(h)
+            if mm is None:
+                mm = snow_from_precip(qpf, temp)
+                filled += h < (now + timedelta(hours=72)).isoformat() and bool(mm)
+            rows.append((rid, h, mm, qpf, pop, temp, now.isoformat()))
+        con.executemany("insert or replace into weather_hours values (?,?,?,?,?,?,?)", rows)
         con.execute("insert or replace into weather_fetch values (?,?,1,'')", (rid, now.isoformat()))
         ok += 1
     con.commit()
     bad = {rid: err for rid, (_, err) in results.items() if err}
-    print(f"weather: {ok} forecasts fetched, {len(bad)} failed" + (f" {dict(list(bad.items())[:5])}" if bad else ""))
-
-
-def _fetch_only(resort: dict, grid: str | None):
-    """Network part of a fetch (no database): returns (grid url, {hour: (snow, qpf, pop, temp)})."""
-    if not grid:
-        grid = _get(f"{API}/points/{float(resort['lat']):.4f},{float(resort['lon']):.4f}")["properties"]["forecastGridData"]
-    g = _get(grid)["properties"]
-    snow = _hourly(g.get("snowfallAmount"), True)
-    qpf = _hourly(g.get("quantitativePrecipitation"), True)
-    pop = _hourly(g.get("probabilityOfPrecipitation"), False)
-    temp = _hourly(g.get("temperature"), False)
-    return grid, {h: (snow.get(h), qpf.get(h), pop.get(h), temp.get(h)) for h in sorted(set(snow) | set(qpf))}
+    print(f"weather: {ok} forecasts fetched, {len(bad)} failed, {filled} snowy hours inside 72 h worked out from precipitation"
+          + (f" {dict(list(bad.items())[:5])}" if bad else ""))
 
 
 def summary(con, resort_id: str, now: datetime | None = None) -> dict | None:
@@ -230,7 +301,7 @@ FEED_MAX_AGE_H = 12
 
 def forecast(con, resort_id: str, resort: dict, now: datetime | None = None) -> dict | None:
     """The feed's forecast block (owner 11-29: show expected snow on the resort pages). Inches, from
-    the NWS gridpoint forecast for the resort's map point (a 2.5 km cell; base and summit can differ).
+    the NWS forecast for the resort's map point (a 2.5 km cell; base and summit can differ).
     None when the latest fetch is older than FEED_MAX_AGE_H hours, so a page never shows a stale one."""
     ensure(con)
     now = (now or datetime.now(timezone.utc))
@@ -251,7 +322,8 @@ def forecast(con, resort_id: str, resort: dict, now: datetime | None = None) -> 
             "fetched_at": datetime.fromisoformat(row[0]).isoformat(timespec="seconds"),
             "source": "US National Weather Service forecast",
             "source_url": f"https://forecast.weather.gov/MapClick.php?lat={lat:.4f}&lon={lon:.4f}",
-            "basis": "forecast for the resort's map point; snow at the base and summit can differ"}
+            "basis": "forecast for the resort's map point; snow at the base and summit can differ; the last hours of the 72 can be "
+                     "worked out from the forecast precipitation and temperature"}
 
 
 def snowy(con, resort_id: str, now: datetime | None = None) -> bool | None:
