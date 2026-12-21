@@ -1,14 +1,14 @@
 # Snowcam operator state
 
-run: 2026-12-21T09:11Z operator
-updated: 2026-12-21T05:30Z (a sweeping cam's "quiet" no longer counts as crowds; API off since 12-04, billing 400; 7-day recurring $0.00)
+run: none
+updated: 2026-12-21T10:35Z (forecasts no longer read api.weather.gov, whose robots.txt closes it; API off since 12-04, billing 400; 7-day recurring $0.00)
 
 ## Now
 - 113 resorts monitored (+7 S6 resorts 12-06, unpublished); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 85 ski pages (12-20).
 - First reader: Haiku 5.5. Student v3 (CLIP + DINOv2, CPU) in shadow. 11-29 report: random checks
   student >= Haiku on every field; storm checks (146) student behind on visibility 78% vs 88% and
   falling snow 8/11 vs 11/11. Not ready to switch.
-- Weather: NWS forecast per resort every 3 h; storm checks 40/day (12-03).
+- Weather: NWS forecast per resort every 3 h (forecast.weather.gov + NDFD since 12-21, not api.weather.gov); storm checks 40/day (12-03).
 - 12-04: API-off mode (4f5d3e2, 9323977): student v5 reads alone, checks/stakes/profiles pause, publish states hold (QUEUE S0e).
 - Feed: the pages read this repo's `feed` branch first (raw.githubusercontent.com/agarg21/snowcam/feed/conditions.json, built-in token, since 12-16);
   snowcam-feed is the backup (stopped 12-15 12:22Z, FEED_TOKEN). 12-20 (9a3942d): a refused backup push is a warning, not a red pass; health checks the age of both copies.
@@ -25,6 +25,7 @@ updated: 2026-12-21T05:30Z (a sweeping cam's "quiet" no longer counts as crowds;
 - 12-20 17Z (7ad4926): the student's "thin cover" under 0.90 sure is left blank (wrong on 43% of checks; QUEUE S1). Collect 50656385261: green, 82 published, 2 such leans live. 21Z (9e2714c): the 7 carried old-code "thin" passes retracted, live in the 21:22Z feed.
 - 12-21 01Z (be5543f): a snow stake in deep snow is read, not held as fog (Stevens Pass, White Pass; matters once the API is back). Collect 50706193886: green, 82 published. Weekly S7 done.
 - 12-21 05Z (c1bbde9): crowds audited on the 12-19/20 weekend: busy 19 of 20 right, normal 28 of 29, quiet 33 of 33. "Quiet" from a sweeping cam no longer counts (Wintergreen flipped by the hour); 83 values retracted. Collect 50733752843: green, 82 published.
+- 12-21 09Z (aaf84e7): forecasts come from two open NWS services; api.weather.gov's robots.txt says Disallow (data request SC5). 35 hosts audited, none closed. Collect 50779057788: green, 113 of 113 forecasts, 82 published. Crowds: a retrained head does not help; a people-counting candidate is frozen for a test on 12-26..12-28 (QUEUE S1).
 
 ## Owner
 - FEED_TOKEN expired 2026-12-15: no longer urgent, it only writes the backup copy of the feed. Renew when convenient. LAB_TOKEN: 2027-11-24.

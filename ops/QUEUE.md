@@ -4,6 +4,12 @@
 Pages side wired the second address (8928763e, 12-19); 5 live pages checked 12-20 01:10Z: all fetch this repo's `feed` branch, Alta shows the 00:18Z read. 9a3942d: a refused push to the
 backup (snowcam-feed) is a warning; health reports `feed_stale` (pages' copy over 4.5 h old) and `feed_backup` (backup over 24 h old). Collect 50563477291 was the first green pass since 12-15.
 
+## S11 Weather source (data request SC5, 12-21): CLOSED, live in collect 50779057788 (10:20Z): 113 of 113 forecasts, 82 published
+api.weather.gov's robots.txt says "Disallow: /": it is no longer read (aaf84e7). Now forecast.weather.gov's XML page (hourly chance, precipitation, temperature; one request a resort) and NDFD's XML service (snowfall in 6 h blocks to about 60 h; 50 resorts a request; it answers
+for the first 100 points only). Neither has a robots.txt; both are asked before every refresh and a closed one stops the fetch. Against the API values 2 h older: temperature, chance and precipitation the same on 98% of 15,000 hours; snow in the next 24 h within 0.5 in. at 108 of 113
+resorts, 72 h at 97; snowy() differs at 1. Hours 60 to 72: snow worked out from precipitation and temperature (weather.SNOW_RATIO, 20,606 hours; half-days with snow miss by 0.28 in. at the median, 1.3 at the 90th percentile).
+A failed fetch now keeps the last good forecast (it used to drop it from the feed at once); health has a `forecast` finding (9 h without a new one; playbook 9).
+
 ## S10 Cam reads after dark (12-20)
 12-20 05Z (b647cd0): the feed carries `last_read` (cover, guns, new snow of the day's last reads, each with its time) when a published resort has no live field. First in the 05:15Z feed: 81 of 82
 published (Targhee frozen), cover 76, guns 68, new snow 45. Rule picked on 12-05..12-19 (lab/last_daylight.py): the last value matches the next morning on 870/917 cover, 729/789 guns, 482/529 new snow; votes over the day do no better.
@@ -188,12 +194,17 @@ off on 11-24+, 15% off in the 11-27 storm week. Replay through record(): line + 
 after 2-3 days; a per-cam isotonic value reader only on the 7 cams that track.
 
 ## S1 Unpublished resorts (health #1)
+12-21 09Z item (b) of the 05Z note, v6 crowds head: tried, a retrained head does NOT help (lab/student_crowds_v6.py: v5's scores plus a ridge correction on the 337 eye labels with embeddings). Trained on 12-17 labels, tested on the weekend: "busy" 25 of 29 against v5's 19 of 20;
+with cams held out 32 of 37 against 30 of 32. What the embeddings see at 224 px is the limit, not the number of labels.
+Counting people works better (lab/crowds_people.py: YOLOX-s, Apache 2.0, CPU, 1 s a frame, $0): median count 1 quiet, 12, 27 normal, 40, 40 busy. Counts read with v5's scores, cams held out: right on 168 of 174 clear calls (busy 32/34, normal 52/55, quiet 84/85), v5 158 of 174.
+But trained on 12-17 only and tested on the weekend: 82 of 90 (normal 33/39), v5 80 of 82. So not shipped. Each cam's usual count (1,920 frames) as a yardstick did not help. The candidate is frozen: snowcam-lab models/crowds-people-candidate-2026-12-21.json (b1162cb).
+NEXT: 12-28 or 12-29: label about 150 midday base frames of 12-26..12-28 blind (random, not picked by any model), then `lab.crowds_people count` and `test`. Ship only if every class is right on 90%+ of clear calls and it shows more passes than v5; else close.
 12-21 05Z (c1bbde9) crowds half of the 12-20 17Z note's item (b) CLOSED: first busy weekend, 12-19 and 12-20, 128 frames at resorts that show crowds, labelled blind (snowcam-lab labels/crowds-eye-2026-12-21.json; f3b4368; one labeller). Clear calls right:
 "busy" 19 of 20, "normal" 28 of 29, "quiet" 33 of 33 (borderline: 1, 7, 2; 1 with no base in view). Most hourly changes are real. Two faults: (1) Wintergreen's lift cam sweeps: "busy" (about 60 in line) and "quiet" (empty run) took turns by the hour on 12-20.
 A `pans: true` cam's "quiet" is now ignored, "normal" and "busy" stand (fusion.sweep_fields, any reader); 83 Wintergreen values since 12-14 retracted. (2) Northstar's village cam is an ice rink: no crowds from it (Northstar does not show crowds, so no page changes).
 Also tried, NOT built: an unsure "busy" (blank on the page) counted as busy within 2.5 h of a sure one on the same cam. 49 more frames blind: 13 busy, 5 between, 4 normal; without a sure one before it 7, 11, 8. About 3 in 4 clear calls right, under the 90% bar. So the page still shows
 no crowds on about 3 in 10 midday passes of a busy weekend. A better head (v6) trained on these 177 plus the 177 of 12-17 is the way to fill them.
-NEXT: (a) first daylight pass (12-21 13Z on): Wintergreen shows no "quiet"; (b) v6 crowds head on the 354 eye labels, tested on the 12-26..12-28 weekend (frames are kept 3 days: save them by 12-29); (c) guns flips still open (12-27).
+NEXT: (a) first daylight pass (12-21 13Z on): Wintergreen shows no "quiet"; (b) see the 12-21 09Z note above; (c) guns flips still open (12-27).
 Mt Shasta (no read since 12-19 23Z): its lens or the mountain is whited out (edges 1-2% of the clear-day reference all 12-20): real, nothing to fix.
 12-21 01Z (be5543f) snow stakes in deep snow were held as fog: snow smooths the frame to about a tenth of its bare-ground reference. Stevens Pass's stake had not been read since 11-25 (board about 14 to 16 in. deep on 11-26 and 12-19, by eye), White Pass's was held at 16 in.
 A stake cam now passes (as degraded) when 4% of its tiles hold strong edges: the ruler stays sharp near the lens. Replay on 1,115 stake frames (11-25..12-21 run artifacts): 60 held -> read, all with a clear lens, ruler in view on 58; the 10 of White Pass's snowed-over
@@ -557,6 +568,7 @@ It stays well under 100 MB this season: about 0.8 MB a day now leaves as about 1
 (the v3 checks of 11-27..12-04 that lab/no_new_snow_conf.py uses go cold 12-18..12-26).
 
 ## S7 Weekly (Mondays): retrain from archived embeddings; prune dead cams; cost review
+Each Monday also: `python -m lab.robots_audit` (robots.txt of every host we read; 12-21: 35 hosts, none closed).
 12-21 (Mon): no model calls since 12-03 (API off): no new labels to retrain on, $0 all week (7-day recurring $0.00). Prune: nothing to retire. Dead or frozen on the resort's side: Copper terrain park (404 since 12-09, its page still lists that ID on 12-17), Targhee x3,
 Solitude x2, Sierra qTZY; re-check 12-27. Stevens Pass skyline is real fog and storm (it clears between). NEXT: Monday 12-28.
 11-30: prune done (d247c84) and health now flags dead/duplicate cams daily. Cost review 11-29 recurring $3.35:
