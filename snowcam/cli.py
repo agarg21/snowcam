@@ -592,6 +592,8 @@ def fuse_all(reg, con, window_min: int = 45) -> list[fusion.ResortState]:
     from . import student
     since = (now_utc() - timedelta(minutes=window_min)).isoformat()
     carry_since = (now_utc() - timedelta(hours=CARRY_MAX_H, minutes=window_min)).isoformat()
+    from . import weather
+    weather.ensure(con)
     verify.ensure(con)
     blocks = verify.cam_blocks(con)
     out = []
@@ -610,8 +612,12 @@ def fuse_all(reg, con, window_min: int = 45) -> list[fusion.ResortState]:
             if (cam.role in student.SOLO_ROLES and "visibility" not in blocks.get(cam.id, set()) and not (rd and "visibility" in f)
                     and student.fogged(con, cam.id, since)):
                 summits = [c.id for c in reg.by_resort(rid) if c.usable and c.role == "summit"]
+                uppers = [c.id for c in reg.by_resort(rid) if c.usable and c.role in student.SOLO_ROLES]
                 if student.lens_covered(con, cam.id, summits, now_utc().isoformat()):
                     print(f"{cam.id:22s} held for a day while the summit cam is clear: covered lens, not fog")
+                elif ((p := weather.pop_past(con, rid, now_utc(), student.LONE_POP_H)) is not None and p <= student.LONE_POP
+                      and student.lone_fog(con, cam.id, uppers, now_utc().isoformat())):
+                    print(f"{cam.id:22s} alone held for 3 h on a dry day while the other cams pass: lens or gun mist, not fog")
                 else:
                     fogged += 1
             if rd:

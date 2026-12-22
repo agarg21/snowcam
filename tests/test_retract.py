@@ -206,6 +206,31 @@ def test_covered_lens_is_not_fog():
     assert not covered("fog", ["top"])   # it cleared once in the day: real weather
 
 
+def test_lone_held_cam_on_a_dry_day_is_not_fog():
+    from datetime import timedelta
+    from snowcam import student
+    con = _no_run_db()
+    at = datetime(2026, 12, 20, 20, 20, tzinfo=timezone.utc)
+    gate = lambda s, sun=20: json.dumps({"checks": {"visibility": {"status": s}}, "metrics": {"sun_elevation": sun}})
+    n = 0
+    def add(cam, status, hours=(0, 1, 2, 3), sun=20):
+        nonlocal n
+        for h in hours:
+            n += 1
+            con.execute("insert into frames(id, cam, ts, gates) values (?,?,?,?)",
+                        (n, cam, (at - timedelta(hours=h, minutes=2)).isoformat(), gate(status, sun)))
+    add("lens", "fail"); add("ok1", "pass"); add("ok2", "degraded")
+    add("fog", "fail"); add("fog2", "fail", hours=(1,)); add("fog2", "pass", hours=(0, 2, 3))
+    add("young", "fail", hours=(0, 1)); add("night", "fail", sun=-5)
+    lone = lambda cam, others: student.lone_fog(con, cam, others, at.isoformat())
+    assert lone("lens", ["lens", "ok1", "ok2"])
+    assert not lone("lens", ["lens"])                # nobody else to say so
+    assert not lone("lens", ["ok1", "fog"])          # another cam held too: real weather
+    assert not lone("fog", ["fog2", "ok1"])          # the other cam was held once in the window
+    assert not lone("young", ["ok1"])                # held for under 3 h
+    assert not lone("night", ["ok1"])                # no daylight frames
+
+
 def test_held_new_snow_blanks_another_cams_no_new_snow():
     from snowcam import weather
     from snowcam.fusion import NEW_SNOW_HELD, fuse

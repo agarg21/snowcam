@@ -549,6 +549,37 @@ def fogged(con, cam_id: str, since: str, upto: str = "9999") -> bool:
 LENS_HOURS, LENS_FRAMES, LENS_CLEAR, LENS_CLEAR_HOURS = 24, 8, 3, 12
 
 
+# The first day of a covered lens or a gun plume blanks "clear" all day before lens_covered can fire (12-20: Snowbird's db2a cam
+# whited out, edge ratio 0.07, from 15Z while its three other cams passed and NWS gave 0% all day; "clear" blank on 9 of 13 passes).
+# Faster rule: in dry weather (chance of precipitation at most LONE_POP for LONE_POP_H hours, checked by the caller) a cam held for
+# visibility on every daylight frame for LONE_HOURS while every other trail/summit cam of the resort passes on all of its frames is
+# no fog witness. Replay 12-04..12-21 (lab/lens_fast.py): fires on 5 cam-days, all seen not to be fog: Snowbird db2a (white lens),
+# Sugarbush dr2py (covered lens), Bristol, Bromley and Jack Frost (snow-gun mist on the lens). Wet days are left alone: there the
+# lone held cam is often a summit in cloud (Jackson Cody Bowl 12-19, Tamarack 12-19).
+LONE_HOURS, LONE_FRAMES, LONE_POP, LONE_POP_H = 3, 3, 20.0, 7
+
+
+def lone_fog(con, cam_id: str, others: list[str], at: str) -> bool:
+    """The cam alone has been held for visibility in daylight for LONE_HOURS while every other trail/summit cam (`others`) passed."""
+    from datetime import datetime, timedelta
+    t = datetime.fromisoformat(at)
+    lo = (t - timedelta(hours=LONE_HOURS)).isoformat()
+    q = ("select ts, json_extract(gates, '$.checks.visibility.status') from frames where cam=? and ts>=? and ts<=? "
+         "and json_extract(gates, '$.metrics.sun_elevation')>=0 order by ts")
+    mine = con.execute(q, (cam_id, lo, at)).fetchall()
+    if len(mine) < LONE_FRAMES or mine[0][0] > (t - timedelta(hours=LONE_HOURS - 1)).isoformat() or any(r[1] != "fail" for r in mine):
+        return False
+    seen = 0
+    for o in others:
+        if o == cam_id:
+            continue
+        rows = con.execute(q, (o, lo, at)).fetchall()
+        if any(r[1] not in ("pass", "degraded") for r in rows):
+            return False
+        seen += bool(rows)
+    return seen > 0
+
+
 def lens_covered(con, cam_id: str, summits: list[str], at: str) -> bool:
     """The cam has been held for visibility for a day while a summit cam of the resort keeps reading "clear"."""
     from datetime import datetime, timedelta
