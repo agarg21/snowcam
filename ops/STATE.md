@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-22T21:10Z (operator, scheduled)
 updated: 2026-12-22T17:35Z (health green; Western new cams eyeballed; 90dd76e: a blank frame with no reference is held (Saddleback crusted lens said "fog up top"); API off since 12-04, billing 400; 7-day recurring $0.00)
 
 ## Now
