@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-22T09:10Z
 updated: 2026-12-22T05:20Z (health green; Snoqualmie's 2 YouTube cams live again after ~15 h frozen; API off since 12-04, billing 400; 7-day recurring $0.00)
 
 ## Now
