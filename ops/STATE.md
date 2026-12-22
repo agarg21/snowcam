@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-22T13:10Z (operator run)
-updated: 2026-12-22T09:25Z (health green; a lone held cam on a dry day no longer blanks "clear" (6f10e4e); API off since 12-04, billing 400; 7-day recurring $0.00)
+run: none
+updated: 2026-12-22T13:35Z (health green; first daylight reads of 9 new Eastern cams eyeballed: right except one snow-crusted lens at Saddleback (unpublished); API off since 12-04, billing 400; 7-day recurring $0.00)
 
 ## Now
 - 120 resorts monitored (+7 S6 resorts 12-06, Pebble Creek 12-21, 6 more 12-22, all unpublished); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 85 ski pages (12-20).

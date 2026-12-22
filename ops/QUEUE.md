@@ -577,6 +577,9 @@ forecast cell 7,457 ft (Wikipedia base 6,360, lift top 8,560: on the mountain), 
 Added, publish false: Tahoe Donner CA (3 YouTube: 2 runs, lodge; lake and 3 cross-country views left out), Saddleback ME (2 YouTube), Plattekill NY (1 still), Royal Mountain NY (3 ipcamlive aliases), Ski Apache NM (brownrice), Hatley Pointe NC
 (ex Wolf Ridge, 3 ipcamlive aliases; the scan found their streams/ paths, the aliases redirect to them). Collect 50945098584: green, all 13 fetched (night: dark gate), forecast cells 7,205 / 2,523 / 2,398 / 1,667 / 10,397 / 3,999 ft (on the slopes or at the base, operator's knowledge),
 feed 120 resorts, 82 published. Feed resorts need a page on the pages side (DR2 d). NEXT: (a) first daylight pass: all 13 pass the gates and the student reads them (Royal 6b15 looked like snow on a close lens); (b) profiles and first-100 checks with the 8 waiting (one-time, about $4 for 14 resorts) when credits return.
+12-22 13Z (a), Eastern 9 of 13 cams (collect 51055245062, 12:18Z, frames eyeballed by the operator, $0): all pass the gates and the student reads them; Royal 6b15 is a clear view (snow on the stake, not the lens). Right by eye: cover good at all 9; new snow "light" at Royal x2,
+Saddleback avmf, Plattekill (NOAA 3.9 / 1.1 / 1.3 in.), "none" at Hatley (NOAA 0.0); Plattekill guns "on" (plume seen), others off. One wrong: Saddleback caza0 is a snow-crusted lens (edges 3.3), read fog 0.98 ("fog up top"); unpublished, and the 6f10e4e lone-held rule
+should free it after 3 dry hours (chance 10% or less). NEXT: Tahoe Donner x3, Ski Apache, Pebble Creek in Western daylight (after 16Z); caza0 lens line in the log.
 
 ## S8 Database growth
 Raw snowcam.db grows ~7 MB/day (frames.gates JSON 31 of 105 MB). Packed 14.9 MB, so ~2 MB/day: fine for weeks. When packed passes
