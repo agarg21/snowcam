@@ -50,12 +50,23 @@ jobs:
       - run: pip install -r requirements.txt
       # 12-03 21:17Z pass: apt hung in this step past the 20-min job limit and the whole pass was lost.
       # A slow mirror now costs only the video cams for one pass.
+      # 12-22 19:22Z and 20:17Z passes: apt timed out at 4 min both times (11 stream cams, 6 published resorts dark).
+      # Now a static ffmpeg (with https and HLS) from PyPI's imageio-ffmpeg wheel, kept in the Actions cache; apt
+      # only if that fails.
+      - name: Cache the static ffmpeg
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/snowcam-ffmpeg
+          key: ffmpeg-imageio-0.8.2
       - name: ffmpeg for video-stream cams
         timeout-minutes: 4
         continue-on-error: true
         run: |
           if grep -q "feed: hls" registry.yaml && ! command -v ffmpeg >/dev/null; then
-            sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null
+            bash .github/scripts/static-ffmpeg.sh || {
+              echo "static ffmpeg failed; trying apt"
+              sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null
+            }
           fi
           command -v ffmpeg || echo "no ffmpeg (no video cams)"
 
