@@ -13,6 +13,8 @@ Checked on the way: (1) every resort's map point by the forecast cell's elevatio
 (base worked out from its top and a 450 ft vertical from the operator's knowledge). Moved to the articles' coordinates: cells now 9,478, 4,738, 9,298 and 850 ft, live in collect 50855832682. Left: Canaan Valley, Appalachian, Pajarito within 130 ft of the base, Caberfae Peaks 92; Afton Alps' flag is a wrong top in the article.
 No published base found for 13 others (Hunter, Holiday Valley, Caberfae, Jack Frost checked by hand under other titles: fine); their cells look right from the operator's knowledge only.
 NEXT: (a) done; (b) 12-28: daily temperature forecast one and three days out against the later hours; (c) watch that days stay at 7 when a refetch fails.
+12-22 05Z item (c), feed branch 12-21 13:28Z..12-22 03:20Z (20 passes): no refetch failed; every resort had a forecast in every pass. Days drop to 6 for a few hours each evening by design: after 3 pm local today
+leaves, and the 7th day's ski hours are complete only from the next 3-hourly fetch (East 20:23Z..00:19Z, all 113 at 23:22Z; Alyeska 6 from 01:33Z, its last ski hour lies past the page's end). Pages say "up to 7": nothing to fix.
 
 ## S11 Weather source (data request SC5, 12-21): CLOSED, live in collect 50779057788 (10:20Z): 113 of 113 forecasts, 82 published
 api.weather.gov's robots.txt says "Disallow: /": it is no longer read (aaf84e7). Now forecast.weather.gov's XML page (hourly chance, precipitation, temperature; one request a resort) and NDFD's XML service (snowfall in 6 h blocks to about 60 h; 50 resorts a request; it answers
