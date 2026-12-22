@@ -277,9 +277,13 @@ def run_gates(
         else:
             checks["visibility"] = Check("pass", round(ratio, 2))
     else:
+        # 12-22: held, not degraded. A cam with no clear-day reference was read on such frames, so Saddleback's new trail cam (a
+        # snow-crusted lens since it was added, never a clear frame, so never a reference) published "fog up top" on a dry, clear
+        # day. Of 353 daylight frames 12-01..12-22 this low, the 348 at cams with a reference were held as fog or a blocked lens
+        # 346 times; now the same frame is treated the same way with or without one (a witness against "clear", never read).
         low = m["contrast"] < ABS_LOW_CONTRAST and m["edges"] < ABS_LOW_EDGES
-        checks["visibility"] = Check("degraded" if low else "pass", round(m["edges"], 1),
-                                     "low contrast; possible fog or wet lens (no reference yet)" if low else "")
+        checks["visibility"] = Check("fail" if low else "pass", round(m["edges"], 1),
+                                     "fog, whiteout or blocked lens (low contrast and edges; no reference yet)" if low else "")
 
     # 5. View moved
     if reference is not None:

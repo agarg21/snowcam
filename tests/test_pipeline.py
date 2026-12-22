@@ -1290,6 +1290,26 @@ def test_snow_smoothed_view_is_read_but_fog_still_held():
     assert vis(snowy, {"edges": e / 0.18}).status == "fail"                             # far below: still held
 
 
+def test_blank_frame_without_reference_is_held_like_with_one():
+    """12-22: Saddleback's crusted trail lens had no reference, so it was read ("fog up top") instead of held."""
+    from datetime import datetime, timezone
+    import numpy as np
+    from PIL import Image, ImageFilter
+    from snowcam import gates
+    from snowcam.config import load_registry
+    cam = next(c for c in load_registry().cams if c.id == "saddleback-yt-caza0hjuxti")
+    noon = datetime(2026, 12, 22, 16, 19, tzinfo=timezone.utc)
+    rng = np.random.default_rng(1)
+    crust = Image.fromarray(rng.normal(150, 25, (360, 640)).clip(0, 255).astype("uint8")).convert("RGB").filter(ImageFilter.GaussianBlur(14))
+    m = gates.metrics(crust)
+    assert m["contrast"] < gates.ABS_LOW_CONTRAST and m["edges"] < gates.ABS_LOW_EDGES
+    r = gates.run_gates(cam, crust, noon, gates.phash(crust), [], [], None, None)
+    assert r.checks["visibility"].status == "fail" and r.status == "fail"
+    view = np.full((360, 640), 170, dtype="uint8"); view[:, ::40] = 40                  # a clear view, still no reference
+    view = Image.fromarray(view).convert("RGB")
+    assert gates.run_gates(cam, view, noon, gates.phash(view), [], [], None, None).checks["visibility"].status == "pass"
+
+
 def test_stake_in_deep_snow_is_read_but_a_covered_lens_is_held():
     """12-21: Stevens Pass's stake was held as fog since 11-26: snow smooths the frame, the ruler stays sharp."""
     from datetime import datetime, timezone
