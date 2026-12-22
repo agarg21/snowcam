@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-22T01:10Z
 updated: 2026-12-21T21:40Z (Pebble Creek ID added, 114 resorts; API off since 12-04, billing 400; 7-day recurring $0.00)
 
 ## Now
