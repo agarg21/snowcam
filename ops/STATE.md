@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-22T17:10Z (operator)
 updated: 2026-12-22T13:35Z (health green; first daylight reads of 9 new Eastern cams eyeballed: right except one snow-crusted lens at Saddleback (unpublished); API off since 12-04, billing 400; 7-day recurring $0.00)
 
 ## Now
