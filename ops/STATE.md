@@ -16,9 +16,8 @@ updated: 2026-12-22T21:25Z (health green; 5703c5b: stream cams get a cached stat
 - 12-18 21Z INCIDENT, fixed (afc88a0, 700df34): a failed data-branch fetch saved an empty database; such a pass now fails before saving (playbook 6b).
 - 12-19 13Z (0b87ad5): NOAA's 24 h snowfall analysis (free) is fetched twice a day, held against "no new snow" (1 in. or more) and in the feed as `observed_snow` for 112 resorts (data request SC3). Collect 50492034128: live, 82 published.
 - 12-19 21Z (3e564dd): the student's "no new snow" under 0.95 sure is held when NOAA's analysis has any snow (0.05 in.+). Collect 50540440866: live, 4 such holds, 82 published.
-- 12-20 01Z (cb1eda2): the student's "no new snow" under 0.80 sure is held everywhere. Collect 50564689446: green; first holds seen live 12-20 12:17Z.
+- 12-20 (cb1eda2, 1bd7968): unsure "no new snow" and "new snow" with no NOAA/forecast snow are held.
 - 12-20 05Z (b647cd0): `last_read` in the feed for dark hours, 81 of 82 published resorts (QUEUE S10).
-- 12-20 09Z (1bd7968): "new snow" is held when NOAA's analysis and the forecast both have none for the last 24 h (old snow on trees). Collect 50606354344: green; first holds seen live 12-20 12:17Z.
 - 12-20 13Z (7fc7b40): rows older than 21 days go to the `cold` branch (QUEUE S8).
 - 12-20 17Z (7ad4926): the student's "thin cover" under 0.90 sure is left blank (wrong on 43% of checks; QUEUE S1). Collect 50656385261: green, 82 published, 2 such leans live. 21Z (9e2714c): the 7 carried old-code "thin" passes retracted, live in the 21:22Z feed.
 - 12-21 01Z (be5543f): a snow stake in deep snow is read, not held as fog (Stevens Pass, White Pass; matters once the API is back). Collect 50706193886: green, 82 published. Weekly S7 done.
