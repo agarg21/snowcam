@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-22T13:10Z (operator run)
 updated: 2026-12-22T09:25Z (health green; a lone held cam on a dry day no longer blanks "clear" (6f10e4e); API off since 12-04, billing 400; 7-day recurring $0.00)
 
 ## Now
