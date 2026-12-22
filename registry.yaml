@@ -3283,3 +3283,141 @@ resorts:
       url: https://i.ytimg.com/vi/t_iuXYcZ9II/maxresdefault_live.jpg
       role: base
       describe: ''
+  # Added 2026-12-22 (S6 re-scan of every scanned resort not yet registered, docs/cam-inventory-2026-12-22, lab-scan-wide
+  # 50942322368, tag -1222, no model calls): 133 targets, 6 resorts with live stills or unsigned streams (two fetches 5 min apart
+  # differ; robots.txt allows each). Views checked by eye on the contact sheets; non-ski views (Tahoe Donner's lake and
+  # cross-country meadows) and duplicate ipcamlive URLs (streams/ paths of the aliases kept; Ski Apache: live6 copy of
+  # the brownrice snapshot) left out. lat/lon from the operator's knowledge (Ski Apache, Hatley Pointe: Wikipedia), checked by
+  # the forecast cell's elevation after the first pass. Profiles and first-100 checks wait for the API (one-time onboarding).
+  tahoe-donner:
+    name: "Tahoe Donner"
+    state: CA
+    lat: 39.3536
+    lon: -120.2645
+    tz: America/Los_Angeles
+    cam_page: "https://www.tahoedonner.com/webcams"
+    publish: false
+    cams:
+    - id: tahoe-donner-yt-aqfwrctby8y
+      name: yt:aQFwrctBY8Y
+      feed: still
+      url: https://i.ytimg.com/vi/aQFwrctBY8Y/maxresdefault_live.jpg
+      role: trail
+      describe: ''
+    - id: tahoe-donner-yt-jc99tueukrc
+      name: yt:jC99tueUKrc
+      feed: still
+      url: https://i.ytimg.com/vi/jC99tueUKrc/maxresdefault_live.jpg
+      role: trail
+      describe: ''
+    - id: tahoe-donner-yt-9c9mukn4z58
+      name: yt:9c9MUkn4z58
+      feed: still
+      url: https://i.ytimg.com/vi/9c9MUkn4z58/maxresdefault_live.jpg
+      role: base
+      describe: ''
+  saddleback:
+    name: "Saddleback"
+    state: ME
+    lat: 44.94
+    lon: -70.512
+    tz: America/New_York
+    cam_page: "https://www.saddlebackmaine.com/webcams/"
+    publish: false
+    cams:
+    - id: saddleback-yt-avmfv1m-mni
+      name: yt:AVmFv1M-mnI
+      feed: still
+      url: https://i.ytimg.com/vi/AVmFv1M-mnI/maxresdefault_live.jpg
+      role: base
+      describe: ''
+    - id: saddleback-yt-caza0hjuxti
+      name: yt:cAZA0HjuXtI
+      feed: still
+      url: https://i.ytimg.com/vi/cAZA0HjuXtI/maxresdefault_live.jpg
+      role: trail
+      describe: ''
+  plattekill:
+    name: "Plattekill"
+    state: NY
+    lat: 42.2878
+    lon: -74.6489
+    tz: America/New_York
+    cam_page: "https://plattekill.com/on-the-trail/#webCams"
+    publish: false
+    cams:
+    - id: plattekill-image2
+      name: "image2"
+      feed: still
+      url: https://plattekill.com/webcam/image2.jpg
+      role: base
+      describe: ''
+  royal-mountain:
+    name: "Royal Mountain"
+    state: NY
+    lat: 43.088
+    lon: -74.518
+    tz: America/New_York
+    cam_page: "https://www.royalmountain.com/webcams"
+    publish: false
+    cams:
+    - id: royal-mountain-6187f45a88bc4
+      name: "6187f45a88bc4"
+      feed: still
+      url: https://g1.ipcamlive.com/player/snapshot.php?alias=6187f45a88bc4
+      role: trail
+      describe: ''
+    - id: royal-mountain-6b15a87d16eac
+      name: "6b15a87d16eac"
+      feed: still
+      url: https://g1.ipcamlive.com/player/snapshot.php?alias=6b15a87d16eac
+      role: trail
+      describe: ''
+    - id: royal-mountain-63cb127a0a4f9
+      name: "63cb127a0a4f9"
+      feed: still
+      url: https://g1.ipcamlive.com/player/snapshot.php?alias=63cb127a0a4f9
+      role: base
+      describe: ''
+  ski-apache:
+    name: "Ski Apache"
+    state: NM
+    lat: 33.3972
+    lon: -105.7992
+    tz: America/Denver
+    cam_page: "https://www.skiapache.com/mountain-info/live-webcams/"
+    publish: false
+    cams:
+    - id: ski-apache-apache
+      name: apache
+      feed: brownrice
+      stream: apache
+      role: base
+      describe: ''
+  hatley-pointe:
+    name: "Hatley Pointe (Wolf Ridge)"
+    state: NC
+    lat: 35.955
+    lon: -82.509
+    tz: America/New_York
+    cam_page: "https://hatleypointe.com/the-mountain/webcams/"
+    publish: false
+    cams:
+    - id: hatley-pointe-hptopofquad
+      name: "hptopofquad"
+      feed: still
+      url: https://g1.ipcamlive.com/player/snapshot.php?alias=hptopofquad
+      role: trail
+      describe: ''
+    - id: hatley-pointe-hplodge
+      name: "hplodge"
+      feed: still
+      url: https://g1.ipcamlive.com/player/snapshot.php?alias=hplodge
+      role: base
+      describe: ''
+    - id: hatley-pointe-hpbroadway
+      name: "hpbroadway"
+      feed: still
+      url: https://g1.ipcamlive.com/player/snapshot.php?alias=hpbroadway
+      role: base
+      describe: ''
