@@ -1,5 +1,10 @@
 # Snowcam queue (top to bottom; the health issue and data requests come first)
 
+## S13 Stream cams without apt (12-22): CLOSED, live in collect 51171273654
+The 19:22Z and 20:17Z passes lost all 11 HLS stream cams (Appalachian, Massanutten, Ski Cooper, Spirit Mountain, Bryce, Cataloochee: 6 published resorts "no clear view") because `apt-get install ffmpeg` hit the step's 4-min timeout (earlier
+passes 12-19..12-21: 11 to 38 s; 12-22 07:17Z 121 s). 5703c5b: the pass takes a static ffmpeg 9.0.2 (https + HLS) from PyPI's imageio-ffmpeg 0.8.2 wheel, kept in the Actions cache (.github/scripts/static-ffmpeg.sh); apt only if that fails.
+Collect 51171273654: step 2 s, all 11 stream cams fetched (only fetch failure: Copper terrain park 404, known), 4 of the 6 resorts read again, cache saved. lab-scan-video.yml still uses apt (lab only). NEXT: none; if "trying apt" shows in a log, look.
+
 ## S9 Feed without an expiring token: CLOSED 12-20
 Pages side wired the second address (8928763e, 12-19); 5 live pages checked 12-20 01:10Z: all fetch this repo's `feed` branch, Alta shows the 00:18Z read. 9a3942d: a refused push to the
 backup (snowcam-feed) is a warning; health reports `feed_stale` (pages' copy over 4.5 h old) and `feed_backup` (backup over 24 h old). Collect 50563477291 was the first green pass since 12-15.
