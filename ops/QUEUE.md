@@ -580,6 +580,11 @@ feed 120 resorts, 82 published. Feed resorts need a page on the pages side (DR2 
 12-22 13Z (a), Eastern 9 of 13 cams (collect 51055245062, 12:18Z, frames eyeballed by the operator, $0): all pass the gates and the student reads them; Royal 6b15 is a clear view (snow on the stake, not the lens). Right by eye: cover good at all 9; new snow "light" at Royal x2,
 Saddleback avmf, Plattekill (NOAA 3.9 / 1.1 / 1.3 in.), "none" at Hatley (NOAA 0.0); Plattekill guns "on" (plume seen), others off. One wrong: Saddleback caza0 is a snow-crusted lens (edges 3.3), read fog 0.98 ("fog up top"); unpublished, and the 6f10e4e lone-held rule
 should free it after 3 dry hours (chance 10% or less). NEXT: Tahoe Donner x3, Ski Apache, Pebble Creek in Western daylight (after 16Z); caza0 lens line in the log.
+12-22 17Z (a) Western 5 cams (16:19Z and 14:59Z frames eyeballed, $0): Tahoe Donner x3, Ski Apache, Pebble Creek t_iu pass the gates (Western ones from 14:59Z) and the student reads them. Right: cover good at all 5;
+visibility (Apache poor in falling snow, Pebble hazy, Tahoe clear); falling snow at Apache and Pebble; Tahoe aqfw guns on. Wrong: Tahoe jc99 guns 'off' 0.93 with one plume up the hill; Tahoe aqfw/jc99 new snow 'none' with NOAA 4.1 in. (snow on trees; the lodge cam says 'some').
+Saddleback caza0: not freed by 6f10e4e (its frames were 'degraded', never 'fail': no reference, since it never had a clear frame) and it is the resort's only trail cam, so Saddleback said 'fog up top' all day, dry and clear (NWS 0-3%).
+90dd76e: a no-reference frame with contrast < 18 and edges < 6 is held like a referenced one (348 such frames at referenced cams 12-01..12-22: 346 held; 19 of 19 on the 16:19Z pass). Collect 51119775683: green, caza0 held, Saddleback 'good cover, not snowing', 82 published.
+NEXT: (b) onboarding when credits return; the two Tahoe misses go to the first-100 checks.
 
 ## S8 Database growth
 Raw snowcam.db grows ~7 MB/day (frames.gates JSON 31 of 105 MB). Packed 14.9 MB, so ~2 MB/day: fine for weeks. When packed passes
