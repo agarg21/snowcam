@@ -206,6 +206,10 @@ off on 11-24+, 15% off in the 11-27 storm week. Replay through record(): line + 
 after 2-3 days; a per-cam isotonic value reader only on the 7 cams that track.
 
 ## S1 Unpublished resorts (health #1)
+12-22 09Z (6f10e4e) item (a) of the 12-17 13Z note: fog witnesses per cam, 12-17..12-21. 745 held frames at 91 cams, nearly all on wet days (real cloud). On dry days the 24 h lens rule is too slow (and never fires where a resort has no summit-role cam):
+Snowbird db2a whited out from 12-20 15Z (edge 0.07, contrast 12, its 3 other cams passing, NWS 0%) and blanked "clear" on 9 of 13 passes. New: student.lone_fog: a cam held on every daylight frame for 3 h while every other trail/summit cam passes and the chance of precipitation
+is at most 20% for 7 h is no fog witness. Replay (lab/lens_fast.py): 20 of 1,045 witnesses freed: Snowbird 10, Bristol 4, Sugarbush 4, Bromley 1, Jackson 1; frames seen: white lens, covered lens, gun mist (Bristol, Bromley, Jack Frost). Wet-day lone holds left alone (Jackson Cody Bowl, Tamarack: summit in cloud).
+Collect 51019724038 on it: green, 82 published (night). NEXT: (a) first dry daylight pass: "alone held for 3 h" lines in the log; (b) Snowbird db2a has served one image since 12-21 21:25Z (bright at night): frozen-cam re-check 12-27; (c) held frames are not archived (only read ones), so eyeballing needs the live pass.
 12-21 09Z item (b) of the 05Z note, v6 crowds head: tried, a retrained head does NOT help (lab/student_crowds_v6.py: v5's scores plus a ridge correction on the 337 eye labels with embeddings). Trained on 12-17 labels, tested on the weekend: "busy" 25 of 29 against v5's 19 of 20;
 with cams held out 32 of 37 against 30 of 32. What the embeddings see at 224 px is the limit, not the number of labels.
 Counting people works better (lab/crowds_people.py: YOLOX-s, Apache 2.0, CPU, 1 s a frame, $0): median count 1 quiet, 12, 27 normal, 40, 40 busy. Counts read with v5's scores, cams held out: right on 168 of 174 clear calls (busy 32/34, normal 52/55, quiet 84/85), v5 158 of 174.

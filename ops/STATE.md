@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-22T09:10Z
-updated: 2026-12-22T05:20Z (health green; Snoqualmie's 2 YouTube cams live again after ~15 h frozen; API off since 12-04, billing 400; 7-day recurring $0.00)
+run: none
+updated: 2026-12-22T09:25Z (health green; a lone held cam on a dry day no longer blanks "clear" (6f10e4e); API off since 12-04, billing 400; 7-day recurring $0.00)
 
 ## Now
 - 120 resorts monitored (+7 S6 resorts 12-06, Pebble Creek 12-21, 6 more 12-22, all unpublished); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 85 ski pages (12-20).
@@ -30,6 +30,7 @@ updated: 2026-12-22T05:20Z (health green; Snoqualmie's 2 YouTube cams live again
 - 12-21 21Z (a47a3ef): weekly frozen-cam re-check found a new live stream at Pebble Creek (ID); added unpublished. Collect 50902463312: green, read by the student, forecast cell on the mountain, 114 resorts, 82 published.
 - 12-22 01Z (94576b8): re-scan of 133 unregistered resorts found 6 with live cams: Tahoe Donner, Saddleback, Plattekill, Royal Mountain, Ski Apache, Hatley Pointe (13 cams, unpublished). Collect 50945098584: green, all fetched, 120 resorts, 82 published. Stevens Pass cams frozen on its side since 12-20.
 - 12-22 05Z: Summit at Snoqualmie (published): both YouTube stills served one pre-dawn frame 12-21 12:18Z..12-22 03:18Z (resort side); live again by 05:10Z (2 fetches 4 min apart differ). yt-scan: no new IDs (page HTML lists none). Reads resume with WA daylight.
+- 12-22 09Z (6f10e4e): a trail/summit cam held alone for 3 h on a dry day (other cams pass, NWS 20% or less) is no fog witness: Snowbird's whited-out cam blanked "clear" most of 12-20. Replay 20 of 1,045 witnesses freed. Collect 51019724038: green, 82 published.
 
 ## Owner
 - FEED_TOKEN expired 2026-12-15: no longer urgent, it only writes the backup copy of the feed. Renew when convenient. LAB_TOKEN: 2027-11-24.
