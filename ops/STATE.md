@@ -1,10 +1,10 @@
 # Snowcam operator state
 
-run: 2026-12-22T01:10Z
-updated: 2026-12-21T21:40Z (Pebble Creek ID added, 114 resorts; API off since 12-04, billing 400; 7-day recurring $0.00)
+run: none
+updated: 2026-12-22T01:45Z (6 resorts added from a re-scan, 120 resorts; API off since 12-04, billing 400; 7-day recurring $0.00)
 
 ## Now
-- 114 resorts monitored (+7 S6 resorts 12-06 and Pebble Creek 12-21, unpublished); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 85 ski pages (12-20).
+- 120 resorts monitored (+7 S6 resorts 12-06, Pebble Creek 12-21, 6 more 12-22, all unpublished); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 85 ski pages (12-20).
 - First reader: Haiku 5.5. Student v3 (CLIP + DINOv2, CPU) in shadow. 11-29 report: random checks
   student >= Haiku on every field; storm checks (146) student behind on visibility 78% vs 88% and
   falling snow 8/11 vs 11/11. Not ready to switch.
@@ -14,9 +14,7 @@ updated: 2026-12-21T21:40Z (Pebble Creek ID added, 114 resorts; API off since 12
   snowcam-feed is the backup (stopped 12-15 12:22Z, FEED_TOKEN). 12-20 (9a3942d): a refused backup push is a warning, not a red pass; health checks the age of both copies.
 - 12-16 17Z..12-18 17Z: every student field audited blind and its weak spot fixed; held, moved and frozen frames sorted out (0232fb3, 9ba05a9, 3eb2411, e0dbca5, 2fdbcf0, 381307f). Details: ops/runs/2026-12.md, QUEUE S1.
 - 12-18 21Z INCIDENT, fixed (afc88a0, 700df34): a failed data-branch fetch saved an empty database; such a pass now fails before saving (playbook 6b).
-- 12-19 09Z (4a72ee3): "new snow" no longer stands after 72 h with none forecast and a 35% or lower chance of any (frost, gun-made snow). Collect 50469497562: live, 82 published.
 - 12-19 13Z (0b87ad5): NOAA's 24 h snowfall analysis (free) is fetched twice a day, held against "no new snow" (1 in. or more) and in the feed as `observed_snow` for 112 resorts (data request SC3). Collect 50492034128: live, 82 published.
-- 12-19 17Z (2522d9f): Donner back (stream ID changed a third time); its cam now finds the new ID itself (`follow: true`). Collect 50515664590: live, reads, 82 published.
 - 12-19 21Z (3e564dd): the student's "no new snow" under 0.95 sure is held when NOAA's analysis has any snow (0.05 in.+). Collect 50540440866: live, 4 such holds, 82 published.
 - 12-20 01Z (cb1eda2): the student's "no new snow" under 0.80 sure is held everywhere. Collect 50564689446: green; first holds seen live 12-20 12:17Z.
 - 12-20 05Z (b647cd0): `last_read` in the feed for dark hours, 81 of 82 published resorts (QUEUE S10).
@@ -30,6 +28,7 @@ updated: 2026-12-21T21:40Z (Pebble Creek ID added, 114 resorts; API off since 12
 - 12-21 17Z (9d5ef8e): forecast points of Lookout Pass, Powderhorn, Sandia Peak, Mount Peter sat in valley cells (up to 961 ft under the base); moved, and a moved point is fetched at once. Collect 50855832682: green, 113 of 113, 82 published.
 
 - 12-21 21Z (a47a3ef): weekly frozen-cam re-check found a new live stream at Pebble Creek (ID); added unpublished. Collect 50902463312: green, read by the student, forecast cell on the mountain, 114 resorts, 82 published.
+- 12-22 01Z (94576b8): re-scan of 133 unregistered resorts found 6 with live cams: Tahoe Donner, Saddleback, Plattekill, Royal Mountain, Ski Apache, Hatley Pointe (13 cams, unpublished). Collect 50945098584: green, all fetched, 120 resorts, 82 published. Stevens Pass cams frozen on its side since 12-20.
 
 ## Owner
 - FEED_TOKEN expired 2026-12-15: no longer urgent, it only writes the backup copy of the feed. Renew when convenient. LAB_TOKEN: 2027-11-24.
