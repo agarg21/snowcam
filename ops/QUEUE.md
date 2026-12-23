@@ -214,6 +214,12 @@ off on 11-24+, 15% off in the 11-27 storm week. Replay through record(): line + 
 after 2-3 days; a per-cam isotonic value reader only on the 7 cams that track.
 
 ## S1 Unpublished resorts (health #1)
+12-23 09Z (b659ca6) item (b) of the 12-20 17Z note, flips after the 12-20 rules (lab/feed_flips.py, feed branch 12-20 17Z..12-23, published resorts; flip = A -> B -> A in a local day): guns 4 of 203 resort-days (CLOSED: Canaan's 5 a day are gone),
+cover 3 of 226, new snow 2 of 127, falling snow 26 of 202 (storm showers, real), crowds 37 of 101 (73 flips: Lookout Pass 11, Sugarbush 9, Stratton 7, Taos 6). Frames 12-22: Stratton's main base cam (H-_sGi4Sbtk) cycles 4 views (run, lift corral, park, lodge)
+and Ski Santa Fe's cam 3: both now `pans: true` (no page change today: Stratton's Sun Bowl cam still says quiet when the main cam faces away). Lookout Pass: a fixed cam, a handful of skiers, quiet <-> normal at 0.73-0.88 sure: borderline.
+Blind eye labels of 12-17 and 12-21 (snowcam-lab labels/crowds-eye-*), student sure 0.8+: a read that agreed with the cam's previous read (within 2.5 h) right on 111 of 112; one that changed class right on 6 of 17 (the previous value on 7).
+New: student.crowds_unsteady: such a changed read is not shown until a second read agrees (student reads only; sweeping cams exempt). Replay 12-19..12-22: 182 of 2,364 sure crowd reads held, cam-level flips 124 -> 55.
+NEXT: (a) first daylight pass: "crowds ... held: changed since the cam's last read" lines; (b) the 12-28 crowds labelling also scores this rule (17 changed reads is a small sample); (c) Snowshoe's boathouse PTZ shows a long line on every preset while the student leans "busy" unsure (conf 0): a people-count case for 12-28.
 12-23 01Z, storm-day audit (no code change), Rockies storm 12-22 (NOAA 12Z: Snowbird 7.6 in., Alta 6.5, Breck/Keystone 3.1). (a) of the 09Z note: no "alone held for 3 h" line in the 14 passes 15:17Z..00:17Z;
 right, every lone hold was on a wet day. Falling snow on published resorts' daylight passes 13Z..02Z, by the NWS hour: wet (chance 60%+, snow 1 mm+) snowing 157, not snowing 48, blank 104; dry (10% or less) not snowing 901, snowing 3.
 Student "not snowing" in wet hours below 1 C: 105 reads (Angel Fire 17, Solitude 14, Park City 10); 24 drawn at random and labelled blind: clear calls not snowing 15, snowing 2 (Solitude nsiitcgabfo 20:22Z at 0.92, flakes on the near lens; Angel Fire base at dusk 0.79), 7 unclear.
