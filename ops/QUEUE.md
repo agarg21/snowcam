@@ -18,6 +18,9 @@ Checked on the way: (1) every resort's map point by the forecast cell's elevatio
 (base worked out from its top and a 450 ft vertical from the operator's knowledge). Moved to the articles' coordinates: cells now 9,478, 4,738, 9,298 and 850 ft, live in collect 50855832682. Left: Canaan Valley, Appalachian, Pajarito within 130 ft of the base, Caberfae Peaks 92; Afton Alps' flag is a wrong top in the article.
 No published base found for 13 others (Hunter, Holiday Valley, Caberfae, Jack Frost checked by hand under other titles: fine); their cells look right from the operator's knowledge only.
 NEXT: (a) done; (b) 12-28: daily temperature forecast one and three days out against the later hours; (c) watch that days stay at 7 when a refetch fails.
+12-23 05Z item (b) tool built early: lab/forecast_skill.py (feed branch history, no network, $0) compares each day's outlook made 1, 2, 3 days ahead with the last one before 9 am local that day (forecast vs later forecast, not measured).
+First day with a 1-day lead, 12-22, 113 resorts: high temp within 3 F at 113 of 113 (median 1, bias -0.15), wind chill within 3 F at 102 (within 5 at 109), wind within 3 mph at 108; rain named 8 and 8, same resorts; "likely rain day" (60%+) 0 vs 2 (Caberfae 47 -> 61%, Lutsen 56 -> 61%: line crossings); snow 0 misses.
+NEXT: 12-28 run `python lab/forecast_skill.py` for 2- and 3-day leads (first 3-day lead: 12-24/12-25); if a 3-day high misses by 5 F+ on more than 1 in 10, tell the pages side to say so beside days 3-7.
 12-22 05Z item (c), feed branch 12-21 13:28Z..12-22 03:20Z (20 passes): no refetch failed; every resort had a forecast in every pass. Days drop to 6 for a few hours each evening by design: after 3 pm local today
 leaves, and the 7th day's ski hours are complete only from the next 3-hourly fetch (East 20:23Z..00:19Z, all 113 at 23:22Z; Alyeska 6 from 01:33Z, its last ski hour lies past the page's end). Pages say "up to 7": nothing to fix.
 
