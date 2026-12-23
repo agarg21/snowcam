@@ -607,6 +607,9 @@ def fuse_all(reg, con, window_min: int = 45) -> list[fusion.ResortState]:
                 f = json.loads(rd["fields"])
                 blocked = blocks.get(cam.id, set())
                 f = fusion.sweep_fields(f) if cam.pans else f
+                if not cam.pans and student.crowds_unsteady(con, cam.id, rd["ts"], f.get("base_busyness")):
+                    print(f"{cam.id:22s} crowds {f['base_busyness']['value']} held: changed since the cam's last read, shown once a second read agrees")
+                    f = {k: v for k, v in f.items() if k != "base_busyness"}
                 readings.append((cam.role, {k: v for k, v in f.items() if not verify.dropped(blocked, k, v)}))
             # A held frame can give snow cover and still be in fog up the hill (12-18), so such a cam stays a witness against "clear".
             if (cam.role in student.SOLO_ROLES and "visibility" not in blocks.get(cam.id, set()) and not (rd and "visibility" in f)

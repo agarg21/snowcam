@@ -307,3 +307,28 @@ def test_unsure_thin_cover_is_a_lean_and_keeps_its_vote():
     assert grade(cover(good(0.8), good(0.8), lean)) == "good"
     assert grade(cover(thin, lean)) == "thin"
     assert "snow_cover" not in fusion.fuse("X", [("trail", lean)], []).fused["conf"]
+
+
+def test_crowds_shown_only_once_a_changed_class_is_read_twice(tmp_path):
+    con = sqlite3.connect(tmp_path / "t.db")
+    con.executescript(store.SCHEMA)
+    cam = "lookout-pass-x"
+
+    def read(ts, value, conf=0.9, model="student-v5-2"):
+        store.insert_reading(con, 1, cam, ts, model, model, {"base_busyness": {"value": value, "conf": conf}}, "", {})
+        return {"value": value, "conf": conf}
+
+    first = read("2026-12-22T15:00:00+00:00", "light")
+    assert not student.crowds_unsteady(con, cam, "2026-12-22T15:00:00+00:00", first)  # nothing before it
+    b = read("2026-12-22T16:00:00+00:00", "normal")
+    assert student.crowds_unsteady(con, cam, "2026-12-22T16:00:00+00:00", b)  # quiet -> normal: held
+    b = read("2026-12-22T17:00:00+00:00", "normal")
+    assert not student.crowds_unsteady(con, cam, "2026-12-22T17:00:00+00:00", b)  # a second read agrees
+    b = read("2026-12-22T17:30:00+00:00", "light")  # normal -> quiet: held
+    assert student.crowds_unsteady(con, cam, "2026-12-22T17:30:00+00:00", b)
+    b = read("2026-12-22T21:00:00+00:00", "busy")  # previous read 3.5 h old: no rule
+    assert not student.crowds_unsteady(con, cam, "2026-12-22T21:00:00+00:00", b)
+    b = read("2026-12-22T21:30:00+00:00", "light", model="claude-haiku-5-5")  # other readers are judged by the checks
+    assert not student.crowds_unsteady(con, cam, "2026-12-22T21:30:00+00:00", b)
+    b = read("2026-12-22T22:00:00+00:00", "busy", conf=0.0)  # a lean is never shown anyway
+    assert not student.crowds_unsteady(con, cam, "2026-12-22T22:00:00+00:00", b)

@@ -16,6 +16,7 @@ written by lab/student_export.py.
 from __future__ import annotations
 
 import json
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import numpy as np
@@ -452,6 +453,31 @@ NO_BASE_MIN = 10
 NO_BASE_SONNET = 0.80
 # Eyeballed: the village ice rinks of Stowe and Northstar (12-21). The readers grade the skaters, which says nothing about the lifts.
 NO_BASE_CAMS = {"stowe-village", "northstar-village"}
+
+# --- Crowds that turn over by the hour (12-23) -------------------------------------------------------------
+# Crowds flipped on 37 of 101 published resort-days 12-20..12-22 (lab/feed_flips.py; quiet <-> normal at Lookout Pass,
+# Sugarbush, Angel Fire, Monarch, Sipapu). Against the blind eye labels of 12-17 and 12-21 (snowcam-lab labels/crowds-eye-*),
+# a sure student read (0.8+) that agreed with the cam's previous read was right on 111 of 112; one that changed class was
+# right on 6 of 17 (the previous value on 7). So a student "quiet/normal/busy" that differs from the same cam's previous read
+# (within STEADY_H, sure) is not shown until a second read agrees. A sweeping cam (`pans: true`) changes views, not crowds: exempt.
+STEADY_H = 2.5
+
+
+def crowds_unsteady(con, cam_id: str, ts: str, b: dict | None) -> bool:
+    """True when this cam's student crowds value `b` (read at `ts`) changes class from its previous sure read."""
+    from .fusion import BUSY3, MIN_CONF
+    if not isinstance(b, dict) or (b.get("conf") or 0) < MIN_CONF or b.get("value") not in BUSY3:
+        return False
+    row = con.execute("select model from readings where cam=? and ts=? order by id desc limit 1", (cam_id, ts)).fetchone()
+    if not row or not str(row[0]).startswith("student"):
+        return False
+    t = datetime.fromisoformat(ts)
+    prev = con.execute("select fields from readings where cam=? and ts<? and ts>=? order by ts desc limit 1",
+                       (cam_id, ts, (t - timedelta(hours=STEADY_H)).isoformat())).fetchone()
+    p = (json.loads(prev[0] or "{}") or {}).get("base_busyness") if prev else None
+    if not isinstance(p, dict) or (p.get("conf") or 0) < MIN_CONF or p.get("value") not in BUSY3:
+        return False
+    return BUSY3[p["value"]] != BUSY3[b["value"]]
 
 
 def no_base_cams(con) -> set[str]:
