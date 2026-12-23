@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-23T17:10Z
-updated: 2026-12-23T13:35Z (health green; collect 51341681515 green, 82 published; API off since 12-04, billing 400; 7-day recurring $0.00)
+run: none
+updated: 2026-12-23T17:35Z (health green; collect 51379462377 green, 82 published; API off since 12-04, billing 400; 7-day recurring $0.00)
 
 ## Now
 - 120 resorts monitored (+7 S6 resorts 12-06, Pebble Creek 12-21, 6 more 12-22, all unpublished); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 85 ski pages (12-20).
@@ -30,6 +30,7 @@ updated: 2026-12-23T13:35Z (health green; collect 51341681515 green, 82 publishe
 - 12-22 21Z (5703c5b): apt timed out installing ffmpeg on the 19:22Z and 20:17Z passes (11 stream cams, 6 published resorts dark); now a cached static ffmpeg from PyPI. Collect 51171273654: step 2 s, all 11 fetched, 82 published.
 - 12-23 05Z: lab/forecast_skill.py: 1-day-ahead outlook vs same morning, 12-22, 113 resorts: highs all within 3 F, wind chill 90% (QUEUE S12).
 - 12-23 09Z (b659ca6): crowds flipped on 37 of 101 resort-days 12-20..22; a student crowds read that changes class from the cam's last read now waits for a second read (eye labels: changed 6/17 right, steady 111/112). Stratton main base, Santa Fe: pans. Collect 51295578643 green (night).
+- 12-23 17Z: first daylight crowds holds (13 in 3 passes, all light -> normal); eyeballed 10: 3 right, 4 wrong, 3 unclear: the hold keeps wrong changes off (QUEUE S1).
 - 12-23 01Z: storm 12-22 (Snowbird 7.6 in.): published "not snowing" in wet hours eyeballed, 15 of 17 clear calls right; no rule change (QUEUE S1).
 
 ## Owner
