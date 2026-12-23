@@ -214,6 +214,7 @@ off on 11-24+, 15% off in the 11-27 storm week. Replay through record(): line + 
 after 2-3 days; a per-cam isotonic value reader only on the 7 cams that track.
 
 ## S1 Unpublished resorts (health #1)
+12-23 13Z item (a) of the 09Z note: 12:18Z and 13:18Z passes, 55 student crowds reads at 30 cams, all 'quiet' (early morning) except Stratton h-sgi (pans, exempt): no class change, so no 'held: changed' line yet; correct. Saddleback caza0 held at the gate (no-reference low-contrast rule), Saddleback shows no fog. NEXT: (a) look for the line in a busy midday pass (12-26..12-28 with the labelling).
 12-23 09Z (b659ca6) item (b) of the 12-20 17Z note, flips after the 12-20 rules (lab/feed_flips.py, feed branch 12-20 17Z..12-23, published resorts; flip = A -> B -> A in a local day): guns 4 of 203 resort-days (CLOSED: Canaan's 5 a day are gone),
 cover 3 of 226, new snow 2 of 127, falling snow 26 of 202 (storm showers, real), crowds 37 of 101 (73 flips: Lookout Pass 11, Sugarbush 9, Stratton 7, Taos 6). Frames 12-22: Stratton's main base cam (H-_sGi4Sbtk) cycles 4 views (run, lift corral, park, lodge)
 and Ski Santa Fe's cam 3: both now `pans: true` (no page change today: Stratton's Sun Bowl cam still says quiet when the main cam faces away). Lookout Pass: a fixed cam, a handful of skiers, quiet <-> normal at 0.73-0.88 sure: borderline.
