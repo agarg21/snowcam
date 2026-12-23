@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-23T21:10Z
-updated: 2026-12-23T17:35Z (health green; collect 51379462377 green, 82 published; API off since 12-04, billing 400; 7-day recurring $0.00)
+run: none
+updated: 2026-12-23T21:25Z (health green; collect 51439514646 green, 82 published; API off since 12-04, billing 400; 7-day recurring $0.00)
 
 ## Now
 - 120 resorts monitored (+7 S6 resorts 12-06, Pebble Creek 12-21, 6 more 12-22, all unpublished); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 85 ski pages (12-20).
@@ -16,12 +16,9 @@ updated: 2026-12-23T17:35Z (health green; collect 51379462377 green, 82 publishe
 - 12-19 21Z (3e564dd): the student's "no new snow" under 0.95 sure is held when NOAA's analysis has any snow (0.05 in.+). Collect 50540440866: live, 4 such holds, 82 published.
 - 12-20 (cb1eda2, 1bd7968): unsure "no new snow" and "new snow" with no NOAA/forecast snow are held.
 - 12-20 17Z (7ad4926): the student's "thin cover" under 0.90 sure is left blank (wrong on 43% of checks; QUEUE S1). Collect 50656385261: green, 82 published, 2 such leans live. 21Z (9e2714c): the 7 carried old-code "thin" passes retracted, live in the 21:22Z feed.
-- 12-21 01Z (be5543f): a snow stake in deep snow is read, not held as fog (Stevens Pass, White Pass; matters once the API is back). Collect 50706193886: green, 82 published. Weekly S7 done.
 - 12-21 05Z (c1bbde9): crowds audited on the 12-19/20 weekend: busy 19 of 20 right, normal 28 of 29, quiet 33 of 33. "Quiet" from a sweeping cam no longer counts (Wintergreen flipped by the hour); 83 values retracted. Collect 50733752843: green, 82 published.
 - 12-21 09Z (aaf84e7): forecasts come from two open NWS services; api.weather.gov's robots.txt says Disallow (data request SC5). 35 hosts audited, none closed. Collect 50779057788: green, 113 of 113 forecasts, 82 published. Crowds: a retrained head does not help; a people-counting candidate is frozen for a test on 12-26..12-28 (QUEUE S1).
 - 12-21 13Z (9539e17): `forecast.days` in the feed: temperature, wind chill, wind, rain or snow from 9 am to 4 pm for 7 days, from the page already read (QUEUE S12, data request SC6). Collect 50810581296: green, 113 of 113, 82 published.
-- 12-21 17Z (9d5ef8e): forecast points of Lookout Pass, Powderhorn, Sandia Peak, Mount Peter sat in valley cells (up to 961 ft under the base); moved, and a moved point is fetched at once. Collect 50855832682: green, 113 of 113, 82 published.
-
 - 12-21 21Z (a47a3ef): weekly frozen-cam re-check found a new live stream at Pebble Creek (ID); added unpublished. Collect 50902463312: green, read by the student, forecast cell on the mountain, 114 resorts, 82 published.
 - 12-22 01Z (94576b8): re-scan of 133 unregistered resorts found 6 with live cams: Tahoe Donner, Saddleback, Plattekill, Royal Mountain, Ski Apache, Hatley Pointe (13 cams, unpublished). Collect 50945098584: green, all fetched, 120 resorts, 82 published. Stevens Pass cams frozen on its side since 12-20.
 - 12-22 05Z: Summit at Snoqualmie (published): both YouTube stills served one pre-dawn frame 12-21 12:18Z..12-22 03:18Z (resort side); live again by 05:10Z (2 fetches 4 min apart differ). yt-scan: no new IDs (page HTML lists none). Reads resume with WA daylight.
@@ -32,6 +29,8 @@ updated: 2026-12-23T17:35Z (health green; collect 51379462377 green, 82 publishe
 - 12-23 09Z (b659ca6): crowds flipped on 37 of 101 resort-days 12-20..22; a student crowds read that changes class from the cam's last read now waits for a second read (eye labels: changed 6/17 right, steady 111/112). Stratton main base, Santa Fe: pans. Collect 51295578643 green (night).
 - 12-23 17Z: first crowds holds (13, light -> normal); 10 eyeballed: 3 right, 4 wrong kept off, 3 unclear (QUEUE S1).
 - 12-23 01Z: storm 12-22 (Snowbird 7.6 in.): published "not snowing" in wet hours eyeballed, 15 of 17 clear calls right; no rule change (QUEUE S1).
+
+- 12-23 21Z (dd065aa): student "snowing" held in NWS rain-only hours above 0 C (eye: 26 of 28 clear calls were rain/drops); idle until the 12-24 rain.
 
 ## Owner
 - FEED_TOKEN expired 2026-12-15: no longer urgent, it only writes the backup copy of the feed. Renew when convenient. LAB_TOKEN: 2027-11-24.
