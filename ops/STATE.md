@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-23T05:10Z
 updated: 2026-12-23T01:45Z (health green; storm-day audit of falling snow, no code change; API off since 12-04, billing 400; 7-day recurring $0.00)
 
 ## Now
