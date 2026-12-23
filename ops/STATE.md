@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-23T01:10Z (cloud operator)
 updated: 2026-12-22T21:25Z (health green; 5703c5b: stream cams get a cached static ffmpeg, apt had timed out on 2 passes; API off since 12-04, billing 400; 7-day recurring $0.00)
 
 ## Now
