@@ -211,6 +211,11 @@ off on 11-24+, 15% off in the 11-27 storm week. Replay through record(): line + 
 after 2-3 days; a per-cam isotonic value reader only on the 7 cams that track.
 
 ## S1 Unpublished resorts (health #1)
+12-23 01Z, storm-day audit (no code change), Rockies storm 12-22 (NOAA 12Z: Snowbird 7.6 in., Alta 6.5, Breck/Keystone 3.1). (a) of the 09Z note: no "alone held for 3 h" line in the 14 passes 15:17Z..00:17Z;
+right, every lone hold was on a wet day. Falling snow on published resorts' daylight passes 13Z..02Z, by the NWS hour: wet (chance 60%+, snow 1 mm+) snowing 157, not snowing 48, blank 104; dry (10% or less) not snowing 901, snowing 3.
+Student "not snowing" in wet hours below 1 C: 105 reads (Angel Fire 17, Solitude 14, Park City 10); 24 drawn at random and labelled blind: clear calls not snowing 15, snowing 2 (Solitude nsiitcgabfo 20:22Z at 0.92, flakes on the near lens; Angel Fire base at dusk 0.79), 7 unclear.
+Showers come and go inside a forecast hour, so a wet-hour hold of "not snowing" would blank about 6 right reads for each wrong one: not done. A-Basin's base cam leaned "snowing" (stored conf 0) all day in flat light: blank, as designed.
+NEXT: if Solitude nsiitcgabfo keeps calling flakes on its lens "not snowing", look at it when the API is back (storm checks).
 12-22 09Z (6f10e4e) item (a) of the 12-17 13Z note: fog witnesses per cam, 12-17..12-21. 745 held frames at 91 cams, nearly all on wet days (real cloud). On dry days the 24 h lens rule is too slow (and never fires where a resort has no summit-role cam):
 Snowbird db2a whited out from 12-20 15Z (edge 0.07, contrast 12, its 3 other cams passing, NWS 0%) and blanked "clear" on 9 of 13 passes. New: student.lone_fog: a cam held on every daylight frame for 3 h while every other trail/summit cam passes and the chance of precipitation
 is at most 20% for 7 h is no fog witness. Replay (lab/lens_fast.py): 20 of 1,045 witnesses freed: Snowbird 10, Bristol 4, Sugarbush 4, Bromley 1, Jackson 1; frames seen: white lens, covered lens, gun mist (Bristol, Bromley, Jack Frost). Wet-day lone holds left alone (Jackson Cody Bowl, Tamarack: summit in cloud).

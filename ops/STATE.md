@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-23T01:10Z (cloud operator)
-updated: 2026-12-22T21:25Z (health green; 5703c5b: stream cams get a cached static ffmpeg, apt had timed out on 2 passes; API off since 12-04, billing 400; 7-day recurring $0.00)
+run: none
+updated: 2026-12-23T01:45Z (health green; storm-day audit of falling snow, no code change; API off since 12-04, billing 400; 7-day recurring $0.00)
 
 ## Now
 - 120 resorts monitored (+7 S6 resorts 12-06, Pebble Creek 12-21, 6 more 12-22, all unpublished); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 85 ski pages (12-20).
@@ -32,6 +32,7 @@ updated: 2026-12-22T21:25Z (health green; 5703c5b: stream cams get a cached stat
 - 12-22 09Z (6f10e4e): a trail/summit cam held alone for 3 h on a dry day (other cams pass, NWS 20% or less) is no fog witness: Snowbird's whited-out cam blanked "clear" most of 12-20. Replay 20 of 1,045 witnesses freed. Collect 51019724038: green, 82 published.
 - 12-22 17Z (90dd76e): a daylight frame with no clear-day reference and contrast < 18, edges < 6 is held like one with a reference (Saddleback caza0 crusted lens had published "fog up top"). Collect 51119775683: green, 82 published.
 - 12-22 21Z (5703c5b): apt timed out installing ffmpeg on the 19:22Z and 20:17Z passes (11 stream cams, 6 published resorts dark); now a cached static ffmpeg from PyPI. Collect 51171273654: step 2 s, all 11 fetched, 82 published.
+- 12-23 01Z: storm 12-22 (Snowbird 7.6 in.): published "not snowing" in wet hours eyeballed, 15 of 17 clear calls right; no rule change (QUEUE S1).
 
 ## Owner
 - FEED_TOKEN expired 2026-12-15: no longer urgent, it only writes the backup copy of the feed. Renew when convenient. LAB_TOKEN: 2027-11-24.
