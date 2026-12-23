@@ -461,6 +461,26 @@ def too_warm(con, resort_id: str, at: datetime) -> bool:
     return len(rows) == 3 and all(r[0] is not None and r[0] > TOO_WARM_C for r in rows)
 
 
+# 12-23, blind eyeball audit of student v5 "snowing" (sure) where NWS forecast rain only (precipitation 0.2 mm or more, no
+# snow, chance 50%+) at 0-5 C in the hour before, of and after the frame (lab/rain_hours.py, 12-08/09/18/19, Timberline,
+# Tamarack, White Pass, Snoqualmie, Stevens, Bogus): drops on the lens or rain 26, nothing falling 1, snow 1, could not
+# be told (fog, whiteout) 22. Its "not snowing" there: 27 of 33 clear calls plainly dry, 6 wet (still "not snowing").
+# The student has no feel for rain (it said "rain or mix" 14 times in about 30,000 reads since 12-05); the forecast can tell. Student only:
+# Haiku's few reads in such hours (11-29..12-03) agreed with Sonnet.
+LIQUID_QPF_MM, LIQUID_POP = 0.2, 50.0
+
+
+def too_liquid(con, resort_id: str, at: datetime) -> bool:
+    """True when the stored forecast has rain and no snow above 0 C in the hour before, of and after `at` (all known):
+    precipitation LIQUID_QPF_MM+, snow 0, chance LIQUID_POP+."""
+    ensure(con)
+    h0 = at.astimezone(timezone.utc).replace(minute=0, second=0, microsecond=0)
+    rows = con.execute("select snow_mm, qpf_mm, pop, temp_c from weather_hours where resort=? and hour>=? and hour<=?",
+                       (resort_id, (h0 - timedelta(hours=1)).isoformat(), (h0 + timedelta(hours=1)).isoformat())).fetchall()
+    return len(rows) == 3 and all(None not in r and r[0] == 0 and r[1] >= LIQUID_QPF_MM and r[2] >= LIQUID_POP
+                                  and r[3] > 0 for r in rows)
+
+
 # 12-16, blind eyeball audit, NWS chance of precipitation at most DRY_POP in all five hours around the frame: student
 # "snowing" 3 of 56 clearly right (45 plainly fog, low cloud or a clear view; 8 could not be told), incl. 24 from days
 # not looked at before (1 right); Haiku 2 of 16 right, 10 wrong. At 11-30% a quarter or more is real, so the line is 10.
@@ -597,13 +617,15 @@ def new_snow_doubt(con, resort_id: str, at: datetime, value, conf, student: bool
 
 def unlikely(con, resort_id: str, at: datetime, values: dict, confs: dict | None = None, student: bool = False) -> dict[str, str]:
     """Which of `values` (field -> value) the forecast rules out, with the reason: "guns on" / "snowing" when too
-    warm, "snowing" when too dry, "new snow" / "no new snow" against the snow forecast (new_snow_doubt)."""
+    warm, "snowing" when too dry or (student, 12-23) when rain and no snow is forecast above 0 C, "new snow" / "no new snow" against the snow forecast (new_snow_doubt)."""
     hit = [k for k, v in WARM_FALSE.items() if values.get(k) == v]
     out = {}
     if hit and too_warm(con, resort_id, at):
         out = {k: f"forecast above {TOO_WARM_C:g} C" for k in hit}
     if "precip_now" in hit and "precip_now" not in out and too_dry(con, resort_id, at):
         out["precip_now"] = f"chance of precipitation at most {DRY_POP:g}%"
+    if student and "precip_now" in hit and "precip_now" not in out and too_liquid(con, resort_id, at):
+        out["precip_now"] = "forecast rain, no snow, above 0 C"
     if why := new_snow_doubt(con, resort_id, at, values.get("fresh_snow"), (confs or {}).get("fresh_snow"), student):
         out["fresh_snow"] = why
     return out

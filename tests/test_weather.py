@@ -504,3 +504,32 @@ def test_a_page_without_wind_still_gives_the_forecast(tmp_path, monkeypatch, cap
     weather.refresh(TzReg(), con, now)
     fc = weather.forecast(con, "alta", TzReg.resorts["alta"], now)
     assert fc["snow_next72_in"] == 1.0 and "days" not in fc and "no ski-day outlook at 1" in capsys.readouterr().out
+
+
+def test_hold_unlikely_rain_hours_hold_student_snowing_only():
+    import sqlite3
+    con = sqlite3.connect(":memory:")
+    at = datetime(2026, 12, 8, 17, 18, tzinfo=timezone.utc)
+    f = {"precip_now": {"value": "snow", "conf": 0.97}, "snowmaking": {"value": "on", "conf": 0.9}}
+
+    def hours(rows):
+        weather.ensure(con)
+        con.execute("delete from weather_hours")
+        for k, (snow, qpf, pop, t) in zip((-1, 0, 1), rows):
+            con.execute("insert into weather_hours values ('alta',?,?,?,?,?,'')",
+                        ((at.replace(minute=0) + timedelta(hours=k)).isoformat(), snow, qpf, pop, t))
+
+    hours([(0, 1.5, 90, 2.0), (0, 0.4, 80, 1.1), (0, 2.0, 95, 3.3)])
+    got, why = weather.hold_unlikely(con, "alta", at.isoformat(), f, student=True)
+    assert got["precip_now"] == {"value": "snow", "conf": 0.0, "held": 0.97} and list(why) == ["precip_now"]
+    assert got["snowmaking"] == f["snowmaking"]
+    assert weather.hold_unlikely(con, "alta", at.isoformat(), f) == (f, {})  # Haiku's read stands
+    none = {"precip_now": {"value": "none", "conf": 0.9}}
+    assert weather.hold_unlikely(con, "alta", at.isoformat(), none, student=True) == (none, {})
+    for rows in ([(0, 1.5, 90, 2.0), (0.5, 0.4, 80, 1.1), (0, 2.0, 95, 3.3)],   # some snow forecast
+                 [(0, 1.5, 90, 2.0), (0, 0.4, 80, -0.5), (0, 2.0, 95, 3.3)],   # an hour at 0 C or under
+                 [(0, 1.5, 90, 2.0), (0, 0.1, 80, 1.1), (0, 2.0, 95, 3.3)],    # hardly any precipitation
+                 [(0, 1.5, 40, 2.0), (0, 0.4, 80, 1.1), (0, 2.0, 95, 3.3)],    # chance under 50%
+                 [(0, 1.5, 90, 2.0), (0, None, 80, 1.1), (0, 2.0, 95, 3.3)]):  # unknown
+        hours(rows)
+        assert weather.hold_unlikely(con, "alta", at.isoformat(), f, student=True) == (f, {})
