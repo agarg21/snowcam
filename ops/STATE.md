@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-23T09:10Z
 updated: 2026-12-23T05:40Z (health green; S12 (b) forecast-skill tool built, 1-day lead holds; API off since 12-04, billing 400; 7-day recurring $0.00)
 
 ## Now
