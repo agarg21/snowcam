@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2026-12-23T13:10Z
 updated: 2026-12-23T09:30Z (health green; crowds flip rule b659ca6, collect 51295578643 green; API off since 12-04, billing 400; 7-day recurring $0.00)
 
 ## Now
