@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-24T09:10Z
-updated: 2026-12-24T05:40Z (health green; collect 51498970102 green, 82 published; API off since 12-04, billing 400; 7-day recurring $0.00)
+run: none
+updated: 2026-12-24T09:30Z (health green; collect 51534354644 green, 82 published; API off since 12-04, billing 400; 7-day recurring $0.00)
 
 ## Now
 - 120 resorts monitored (+7 S6 resorts 12-06, Pebble Creek 12-21, 6 more 12-22, all unpublished); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 85 ski pages (12-20).
@@ -32,6 +32,7 @@ updated: 2026-12-24T05:40Z (health green; collect 51498970102 green, 82 publishe
 
 - 12-23 21Z (dd065aa): student "snowing" held in NWS rain-only hours above 0 C (eye: 26 of 28 clear calls were rain/drops); idle until the 12-24 rain.
 - 12-24 01Z: outlook 2 days ahead (12-23, 113 resorts): highs within 3 F at 96%, within 5 F at 99% (QUEUE S12).
+- 12-24 09Z: Eastern rain today: 29 published resorts with rain hours, 19 above 5 C all day (warm rule holds snowing/guns); the rain rule can fire at about 9 (QUEUE S1).
 - 12-24 05Z: Grand Targhee's stills frozen since 12-09 and its live views now a signed player: no source; told the pages side (SC8). Pebble Creek frozen since 12-23 03Z.
 
 ## Owner
