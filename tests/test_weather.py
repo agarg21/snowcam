@@ -533,3 +533,24 @@ def test_hold_unlikely_rain_hours_hold_student_snowing_only():
                  [(0, 1.5, 90, 2.0), (0, None, 80, 1.1), (0, 2.0, 95, 3.3)]):  # unknown
         hours(rows)
         assert weather.hold_unlikely(con, "alta", at.isoformat(), f, student=True) == (f, {})
+
+
+def test_student_snowing_held_when_warm_at_the_frame_time():
+    import sqlite3
+    con = sqlite3.connect(":memory:")
+    at = datetime(2026, 12, 24, 16, 18, tzinfo=timezone.utc)
+    f = {"precip_now": {"value": "snow", "conf": 0.95}, "snowmaking": {"value": "on", "conf": 0.9}}
+
+    def wx(temps, snow=(0, 0, 0)):
+        weather.ensure(con)
+        con.execute("delete from weather_hours")
+        for k, t, s in zip((-1, 0, 1), temps, snow):
+            con.execute("insert into weather_hours values ('alta',?,?,0,16,?,'')", ((at.replace(minute=0) + timedelta(hours=k)).isoformat(), s, t))
+    wx((9.4, 7.2, 5.0))  # Appalachian 12-24: too_warm is false (the next hour is 5.0 C), 6.5 C at 16:18
+    assert not weather.too_warm(con, "alta", at)
+    got, why = weather.hold_unlikely(con, "alta", at.isoformat(), f, student=True)
+    assert got["precip_now"]["conf"] == 0.0 and list(why) == ["precip_now"] and got["snowmaking"] == f["snowmaking"]
+    assert weather.hold_unlikely(con, "alta", at.isoformat(), f) == (f, {})  # Haiku: unchanged
+    for temps, snow in (((9.4, 7.2, 5.0), (0, 0, 0.8)), ((5.0, 4.0, 5.0), (0, 0, 0)), ((6, 5.5, 2.0), (0, 0, 0)), ((6, None, 6), (0, 0, 0))):
+        wx(temps, snow)  # snow forecast, 4.3 C or 4.5 C at 16:18, or unknown: the read stands
+        assert weather.hold_unlikely(con, "alta", at.isoformat(), f, student=True) == (f, {})

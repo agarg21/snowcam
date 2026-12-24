@@ -461,6 +461,26 @@ def too_warm(con, resort_id: str, at: datetime) -> bool:
     return len(rows) == 3 and all(r[0] is not None and r[0] > TOO_WARM_C for r in rows)
 
 
+# 12-24, student only: a cold front's falling temperatures left "snowing" in fog unheld, because too_warm wants all three
+# hours above 5 C (Appalachian 16:18Z: 9.4, 7.2, 5.0 C, 16% chance, "snowing now" on the page). Student v5 sure "snowing"
+# 12-04..12-24 with the temperature at the frame's minute (between its hour and the next) above 5 C, no snow forecast in
+# the hour before, of and after, and too_warm false: 10 reads, eyeballed with the read known (lab/warm_edge.py): fog, rain or gun plume 8,
+# could not be told 2 (Cannon summit 12-14, Stratton 12-23 in whiteout), snow 0. Forecast snow in those hours keeps the
+# read (Heavenly 12-21 at 5.6 C with 6.8 mm forecast).
+def warm_at_frame(con, resort_id: str, at: datetime) -> bool:
+    """True when the forecast temperature interpolated to `at` is above TOO_WARM_C and the hour before, of and after
+    `at` are all known with no snow forecast."""
+    ensure(con)
+    at = at.astimezone(timezone.utc)
+    h0 = at.replace(minute=0, second=0, microsecond=0)
+    rows = con.execute("select hour, snow_mm, temp_c from weather_hours where resort=? and hour>=? and hour<=? order by hour",
+                       (resort_id, (h0 - timedelta(hours=1)).isoformat(), (h0 + timedelta(hours=1)).isoformat())).fetchall()
+    if len(rows) != 3 or any(r[1] is None or r[2] is None or r[1] > 0 for r in rows):
+        return False
+    t = rows[1][2] + (rows[2][2] - rows[1][2]) * (at - h0).total_seconds() / 3600
+    return t > TOO_WARM_C
+
+
 # 12-23, blind eyeball audit of student v5 "snowing" (sure) where NWS forecast rain only (precipitation 0.2 mm or more, no
 # snow, chance 50%+) at 0-5 C in the hour before, of and after the frame (lab/rain_hours.py, 12-08/09/18/19, Timberline,
 # Tamarack, White Pass, Snoqualmie, Stevens, Bogus): drops on the lens or rain 26, nothing falling 1, snow 1, could not
@@ -617,7 +637,8 @@ def new_snow_doubt(con, resort_id: str, at: datetime, value, conf, student: bool
 
 def unlikely(con, resort_id: str, at: datetime, values: dict, confs: dict | None = None, student: bool = False) -> dict[str, str]:
     """Which of `values` (field -> value) the forecast rules out, with the reason: "guns on" / "snowing" when too
-    warm, "snowing" when too dry or (student, 12-23) when rain and no snow is forecast above 0 C, "new snow" / "no new snow" against the snow forecast (new_snow_doubt)."""
+    warm, "snowing" when too dry or (student, 12-23) when rain and no snow is forecast above 0 C or (student, 12-24) above
+    5 C at the frame's time with no snow forecast, "new snow" / "no new snow" against the snow forecast (new_snow_doubt)."""
     hit = [k for k, v in WARM_FALSE.items() if values.get(k) == v]
     out = {}
     if hit and too_warm(con, resort_id, at):
@@ -626,6 +647,8 @@ def unlikely(con, resort_id: str, at: datetime, values: dict, confs: dict | None
         out["precip_now"] = f"chance of precipitation at most {DRY_POP:g}%"
     if student and "precip_now" in hit and "precip_now" not in out and too_liquid(con, resort_id, at):
         out["precip_now"] = "forecast rain, no snow, above 0 C"
+    if student and "precip_now" in hit and "precip_now" not in out and warm_at_frame(con, resort_id, at):
+        out["precip_now"] = f"forecast above {TOO_WARM_C:g} C at the frame's time, no snow forecast"
     if why := new_snow_doubt(con, resort_id, at, values.get("fresh_snow"), (confs or {}).get("fresh_snow"), student):
         out["fresh_snow"] = why
     return out
