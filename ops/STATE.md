@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-24T17:10Z
-updated: 2026-12-24T13:40Z (health green; collect 51592953223 green, 82 published; API off since 12-04, billing 400; 7-day recurring $0.00)
+run: none
+updated: 2026-12-24T17:30Z (health green; collect 51632744372 green, 82 published; API off since 12-04, billing 400; 7-day recurring $0.00)
 
 ## Now
 - 120 resorts monitored (+7 S6 resorts 12-06, Pebble Creek 12-21, 6 more 12-22, all unpublished); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 85 ski pages (12-20).
@@ -12,9 +12,7 @@ updated: 2026-12-24T13:40Z (health green; collect 51592953223 green, 82 publishe
 - 12-04: API-off mode (4f5d3e2, 9323977): student v5 reads alone, checks/stakes/profiles pause, publish states hold (QUEUE S0e).
 - Feed: the pages read this repo's `feed` branch first (raw.githubusercontent.com/agarg21/snowcam/feed/conditions.json, built-in token, since 12-16);
   snowcam-feed is the backup (stopped 12-15 12:22Z, FEED_TOKEN). 12-20 (9a3942d): a refused backup push is a warning, not a red pass; health checks the age of both copies.
-- 12-19 13Z (0b87ad5): NOAA's 24 h snowfall analysis (free) is fetched twice a day, held against "no new snow" (1 in. or more) and in the feed as `observed_snow` for 112 resorts (data request SC3). Collect 50492034128: live, 82 published.
-- 12-19 21Z (3e564dd): the student's "no new snow" under 0.95 sure is held when NOAA's analysis has any snow (0.05 in.+). Collect 50540440866: live, 4 such holds, 82 published.
-- 12-20 (cb1eda2, 1bd7968): unsure "no new snow" and "new snow" with no NOAA/forecast snow are held.
+- 12-19/20 (0b87ad5, 3e564dd, cb1eda2): unsure "no new snow"/"new snow" held against NOAA and the forecast. NOAA's 24 h snowfall analysis (free) is fetched twice a day, held against "no new snow" (1 in. or more) and in the feed as `observed_snow` for 112 resorts (data request SC3). Collect 50492034128: live, 82 published.
 - 12-20 17Z (7ad4926): the student's "thin cover" under 0.90 sure is left blank (wrong on 43% of checks; QUEUE S1). Collect 50656385261: green, 82 published, 2 such leans live. 21Z (9e2714c): the 7 carried old-code "thin" passes retracted, live in the 21:22Z feed.
 - 12-21 05Z (c1bbde9): crowds audited on the 12-19/20 weekend: busy 19 of 20 right, normal 28 of 29, quiet 33 of 33. "Quiet" from a sweeping cam no longer counts (Wintergreen flipped by the hour); 83 values retracted. Collect 50733752843: green, 82 published.
 - 12-21 09Z (aaf84e7): forecasts come from two open NWS services; api.weather.gov's robots.txt says Disallow (data request SC5). 35 hosts audited, none closed. Collect 50779057788: green, 113 of 113 forecasts, 82 published. Crowds: a retrained head does not help; a people-counting candidate is frozen for a test on 12-26..12-28 (QUEUE S1).
@@ -31,6 +29,7 @@ updated: 2026-12-24T13:40Z (health green; collect 51592953223 green, 82 publishe
 - 12-23 21Z (dd065aa): student "snowing" held in NWS rain-only hours above 0 C (eye: 26 of 28 clear calls were rain/drops); idle until the 12-24 rain.
 - 12-24 01Z: outlook 2 days ahead (12-23, 113 resorts): highs within 3 F at 96%, within 5 F at 99% (QUEUE S12).
 - 12-24 13Z: warm Eastern rain (30 published resorts, 4-18 C): student never said snowing; cover 29 of 34 right by eye (4 bare terrain cams called thin); "not snowing" lines in rain are true, pages' outlook shows the rain (QUEUE S1).
+- 12-24 17Z (1a44939): student "snowing" above 5 C at the frame's minute with no snow forecast is held (falling-temperature fronts; Appalachian fog published "snowing"); replay 10 reads, 0 snow by eye.
 - 12-24 05Z: Grand Targhee's stills frozen since 12-09 and its live views now a signed player: no source; told the pages side (SC8). Pebble Creek frozen since 12-23 03Z.
 
 ## Owner
