@@ -603,6 +603,38 @@ def pop_past(con, resort_id: str, at: datetime, hours: int) -> float | None:
     return top if n >= 0.9 * hours else None
 
 
+# 12-24, Appalachian (NC) published "light new snow" at 0.94 at 19:18Z after a day of 7-13 C rain (NWS 83 mm in 24 h, NOAA
+# 0 in.): the forecast turned to snow at 18Z at 4 C, 1.7 mm by the frame, so "no snow forecast in the last 24 h" no longer
+# held it. By eye (operator, read known): fog and a gun plume over made snow, brown grass and bare trees, no new snow; the
+# 20:18Z main cam the same. Rain at 5 C+ melts or soaks any earlier new snow off trees and grass, so new snow must have
+# fallen since the last warm hour. Replay 12-04..12-24, student v5 (6,080 published new-snow reads; 11 had under 3 mm since a
+# warm rain hour), eyeballed with the read known (snowcam-lab labels/rain-washed-eye-2026-12-24.json): no new snow 6, new snow
+# 3 (Snoqualmie x2 with snow forecast in its warm hours, Winterplace at -2 C), can't tell 2 (both at -1 C). The extra
+# conditions below keep those 5 and hold the 6: fitted on the same 11 frames, so watch the next rain day.
+WASHED_SNOW_MM = 3.0
+
+
+WASHED_RAIN_MM = 5.0
+
+
+def snow_since_warm(con, resort_id: str, at: datetime, hours: int = 24) -> float | None:
+    """mm of snow forecast after the last hour above TOO_WARM_C in the `hours` hours up to the hour of `at`, when those
+    hours also had WASHED_RAIN_MM or more of rain (precipitation above 0 C with no snow), the warm hours no snow at all and the
+    frame's hour is above 0 C; None otherwise or when unknown. A sunny thaw after a snowy night is not a rain day, snow in a
+    warm hour means a mix (snowing higher up: Snoqualmie 12-10), and at 0 C or below the snow can be new (Winterplace 12-15)."""
+    ensure(con)
+    h0 = at.astimezone(timezone.utc).replace(minute=0, second=0, microsecond=0)
+    rows = con.execute("select hour, snow_mm, temp_c, qpf_mm from weather_hours where resort=? and hour>? and hour<=? order by hour",
+                       (resort_id, (h0 - timedelta(hours=hours)).isoformat(), h0.isoformat())).fetchall()
+    if len(rows) < 0.9 * hours or any(r[2] is None for r in rows):
+        return None
+    warm = [i for i, r in enumerate(rows) if r[2] > TOO_WARM_C]
+    rain = sum(r[3] or 0 for r in rows if r[2] > 0 and not r[1])
+    if not warm or rain < WASHED_RAIN_MM or rows[-1][2] <= 0 or any(rows[i][1] for i in warm):
+        return None
+    return sum(r[1] or 0 for r in rows[warm[-1] + 1:])
+
+
 def new_snow_doubt(con, resort_id: str, at: datetime, value, conf, student: bool = False) -> str | None:
     """Why the forecast or the snow that fell makes this "new snow" / "no new snow" read (the student's, or a first reader's)
     too doubtful to publish, or None."""
@@ -620,6 +652,8 @@ def new_snow_doubt(con, resort_id: str, at: datetime, value, conf, student: bool
         return None
     if value == "none":
         return f"{BIG_SNOW_MM:g} mm or more of snow forecast in the last 24 h" if day[0] >= BIG_SNOW_MM else None
+    if student and (w := snow_since_warm(con, resort_id, at)) is not None and w < WASHED_SNOW_MM:
+        return f"under {WASHED_SNOW_MM:g} mm of snow forecast since it was last above {TOO_WARM_C:g} C (rain day)"
     if day[0] >= DRY_SNOW_MM:
         return None
     if (conf or 0) < NEW_SNOW_SURE:

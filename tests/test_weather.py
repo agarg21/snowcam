@@ -554,3 +554,33 @@ def test_student_snowing_held_when_warm_at_the_frame_time():
     for temps, snow in (((9.4, 7.2, 5.0), (0, 0, 0.8)), ((5.0, 4.0, 5.0), (0, 0, 0)), ((6, 5.5, 2.0), (0, 0, 0)), ((6, None, 6), (0, 0, 0))):
         wx(temps, snow)  # snow forecast, 4.3 C or 4.5 C at 16:18, or unknown: the read stands
         assert weather.hold_unlikely(con, "alta", at.isoformat(), f, student=True) == (f, {})
+
+
+def test_student_new_snow_held_after_a_warm_rain_day():
+    import sqlite3
+    con = sqlite3.connect(":memory:")
+    at = datetime(2026, 12, 24, 19, 18, tzinfo=timezone.utc)
+    f = {"fresh_snow": {"value": "light", "conf": 0.944}}
+
+    def wx(temps, snow, qpf):
+        weather.ensure(con)
+        con.execute("delete from weather_hours")
+        h0 = at.replace(minute=0)
+        for k in range(24):  # oldest first, the frame's hour last
+            con.execute("insert into weather_hours values ('alta',?,?,?,60,?,'')",
+                        ((h0 - timedelta(hours=23 - k)).isoformat(), snow[k], qpf[k], temps[k]))
+    # Appalachian 12-24: 20 h of 7-12 C rain, then snow at 4 and 3 C (1.7 mm): held
+    temps = [12] * 18 + [9, 7, 5, 4.4, 3.3, 3.3]
+    snow = [0] * 22 + [0.85, 0.85]
+    qpf = [2] * 18 + [0] * 6
+    wx(temps, snow, qpf)
+    got, why = weather.hold_unlikely(con, "alta", at.isoformat(), f, student=True)
+    assert got["fresh_snow"]["conf"] == 0.0 and "rain day" in why["fresh_snow"]
+    assert weather.hold_unlikely(con, "alta", at.isoformat(), f) == (f, {})  # Haiku: unchanged
+    for t2, s2, q2 in ((temps, [0] * 20 + [1, 1, 1, 1], qpf),             # 4 mm since the warm hour: real snow can show
+                       (temps[:-1] + [-1], snow, qpf),                     # 0 C or below at the frame: can be new
+                       (temps, [0] * 17 + [0.8] + [0] * 4 + [0.85, 0.85], qpf),  # snow in a warm hour: a mix
+                       (temps, snow, [0.1] * 24),                          # no rain: a sunny thaw
+                       ([2] * 24, snow, qpf)):                             # never above 5 C
+        wx(t2, s2, q2)
+        assert "rain day" not in weather.hold_unlikely(con, "alta", at.isoformat(), f, student=True)[1].get("fresh_snow", "")
