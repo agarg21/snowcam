@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-24T13:10Z
-updated: 2026-12-24T09:30Z (health green; collect 51534354644 green, 82 published; API off since 12-04, billing 400; 7-day recurring $0.00)
+run: none
+updated: 2026-12-24T13:40Z (health green; collect 51592953223 green, 82 published; API off since 12-04, billing 400; 7-day recurring $0.00)
 
 ## Now
 - 120 resorts monitored (+7 S6 resorts 12-06, Pebble Creek 12-21, 6 more 12-22, all unpublished); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 85 ski pages (12-20).
@@ -21,7 +21,6 @@ updated: 2026-12-24T09:30Z (health green; collect 51534354644 green, 82 publishe
 - 12-21 13Z (9539e17): `forecast.days` in the feed: temperature, wind chill, wind, rain or snow from 9 am to 4 pm for 7 days, from the page already read (QUEUE S12, data request SC6). Collect 50810581296: green, 113 of 113, 82 published.
 - 12-21 21Z (a47a3ef): weekly frozen-cam re-check found a new live stream at Pebble Creek (ID); added unpublished. Collect 50902463312: green, read by the student, forecast cell on the mountain, 114 resorts, 82 published.
 - 12-22 01Z (94576b8): re-scan of 133 unregistered resorts found 6 with live cams: Tahoe Donner, Saddleback, Plattekill, Royal Mountain, Ski Apache, Hatley Pointe (13 cams, unpublished). Collect 50945098584: green, all fetched, 120 resorts, 82 published. Stevens Pass cams frozen on its side since 12-20.
-- 12-22 05Z: Snoqualmie YouTube stills frozen resort-side 12-21 12Z..12-22 03Z; live again.
 - 12-22 09Z (6f10e4e): a trail/summit cam held alone for 3 h on a dry day (other cams pass, NWS 20% or less) is no fog witness: Snowbird's whited-out cam blanked "clear" most of 12-20. Replay 20 of 1,045 witnesses freed. Collect 51019724038: green, 82 published.
 - 12-22 17Z (90dd76e): a daylight frame with no clear-day reference and contrast < 18, edges < 6 is held like one with a reference (Saddleback caza0 crusted lens had published "fog up top"). Collect 51119775683: green, 82 published.
 - 12-22 21Z (5703c5b): apt timed out installing ffmpeg on the 19:22Z and 20:17Z passes (11 stream cams, 6 published resorts dark); now a cached static ffmpeg from PyPI. Collect 51171273654: step 2 s, all 11 fetched, 82 published.
@@ -31,7 +30,7 @@ updated: 2026-12-24T09:30Z (health green; collect 51534354644 green, 82 publishe
 
 - 12-23 21Z (dd065aa): student "snowing" held in NWS rain-only hours above 0 C (eye: 26 of 28 clear calls were rain/drops); idle until the 12-24 rain.
 - 12-24 01Z: outlook 2 days ahead (12-23, 113 resorts): highs within 3 F at 96%, within 5 F at 99% (QUEUE S12).
-- 12-24 09Z: Eastern rain today: 29 published resorts with rain hours, 19 above 5 C all day (warm rule holds snowing/guns); the rain rule can fire at about 9 (QUEUE S1).
+- 12-24 13Z: warm Eastern rain (30 published resorts, 4-18 C): student never said snowing; cover 29 of 34 right by eye (4 bare terrain cams called thin); "not snowing" lines in rain are true, pages' outlook shows the rain (QUEUE S1).
 - 12-24 05Z: Grand Targhee's stills frozen since 12-09 and its live views now a signed player: no source; told the pages side (SC8). Pebble Creek frozen since 12-23 03Z.
 
 ## Owner
