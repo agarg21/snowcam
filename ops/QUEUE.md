@@ -521,6 +521,8 @@ asks for them with ?v=<unix time>; probe 48834692878 (bare vs ?v=, 5 min apart):
 12-09 18:47Z, plaza 2026-10-24 (pre-season image) -> plaza usable: false. GT's yt + summit + colter all froze 12-09 16-19Z (resort-side outage, likely);
 GT stays published with 'feed frozen' / no fields. Same 12-13 rule as the other frozen cams: re-probe Last-Modified; if still 12-09, leave them gate-held ($0).
 
+12-24 05Z GT re-probe (from this session, robots allow, no model calls, $0): all seejh stills still Last-Modified 12-09 18:44-18:47Z (summit, colter, gtrdream, snowstick; plaza and tetonvalley 10-24); YouTube fQiA one phash since 12-09; the channel has no live stream now. The cam page's live views (streams.seejh.com/gtr* -> cams.seejh.ai/embed) play a Cloudflare Stream manifest with a signed, IP-locked token: not usable (sources rule). GT stays published 'No read', the only published resort with neither fields nor last_read; told the pages side (data request SC8, family-tripwise bcd2054). Pebble Creek t_iu (unpublished) also frozen resort-side since 12-23 03Z (one phash day and night). Next: both in the 12-28 weekly re-check.
+
 ## S1b DR1 follow-up: stake fields on published resorts
 11-30 (39ad4a2): DR1 answered. Vail's "Can't tell" was the field list frozen at its first 100 checks, not
 the cam angle; published resorts now gain fields their initial checks pass with current cam blocks (+8
