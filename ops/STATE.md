@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-25T13:10Z (operator)
-updated: 2026-12-25T09:30Z (health green; collect 51760949260 green, 82 published; API off since 12-04; 7-day recurring $0.00)
+run: none
+updated: 2026-12-25T13:35Z (health green; collect 51783703676 green, 82 published; API off since 12-04; 7-day recurring $0.00)
 
 ## Now
 - 120 resorts monitored (+7 S6 resorts 12-06, Pebble Creek 12-21, 6 more 12-22, all unpublished); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 85 ski pages (12-20).
@@ -27,6 +27,7 @@ updated: 2026-12-25T09:30Z (health green; collect 51760949260 green, 82 publishe
 - 12-24 17Z (1a44939): student "snowing" above 5 C at the frame's minute with no snow forecast is held (falling-temperature fronts; Appalachian fog published "snowing"); replay 10 reads, 0 snow by eye.
 - 12-24 21Z (ae42e80): student "new snow" after a warm rain day held while under 3 mm of snow is forecast since the last hour above 5 C (Appalachian published "light new snow" over made snow at 19-20Z; 2 passes retracted). Replay 6 held, 6 of 6 no snow by eye; live 21:17Z: 3 Vermont holds, all rain.
 - 12-25 05Z: first 3-day outlook lead (12-24): highs within 5 F at 97%, wind chill 83%; nothing for the pages side (QUEUE S12).
+- 12-25 13Z: first snow morning after the Eastern rain (no code change): no rain-day or warm hold fired; Killington "light new snow" right by eye (dusting, snow on trees), Hunter "no new snow" right (bare trees, rain-washed).
 - 12-25 09Z (3a4c5fc): the 7-day outlook fell to 6 days for 1-5 h every evening (today leaves at 3 pm, page covers 168 h); one more fetch per resort after 4 pm local (QUEUE S12).
 - 12-24 05Z: Grand Targhee's stills frozen since 12-09 and its live views now a signed player: no source; told the pages side (SC8). Pebble Creek frozen since 12-23; Plattekill (unpublished) since 12-24 05:18Z, health now says so through failed fetches (811a98a).
 
