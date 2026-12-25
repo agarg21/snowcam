@@ -584,3 +584,25 @@ def test_student_new_snow_held_after_a_warm_rain_day():
                        ([2] * 24, snow, qpf)):                             # never above 5 C
         wx(t2, s2, q2)
         assert "rain day" not in weather.hold_unlikely(con, "alta", at.isoformat(), f, student=True)[1].get("fresh_snow", "")
+
+
+def test_the_week_ahead_is_fetched_again_after_four_pm_local(tmp_path, monkeypatch):
+    import sqlite3
+    page = lambda start: _ski_page(start, 168, lambda k: 20, lambda k: 15, lambda k: 5, lambda k: None, lambda k: 0, lambda k: [])
+    nd = _ndfd([(datetime(2026, 12, 24, 12, tzinfo=timezone.utc), 90, 0)])
+    con = sqlite3.connect(tmp_path / "s.db")
+    first = datetime(2026, 12, 24, 22, 19, tzinfo=timezone.utc)  # 3:19 pm in Denver: today has left the outlook
+    _serve(monkeypatch, page(first.replace(minute=0)), nd)
+    weather.refresh(TzReg(), con, first)
+    assert len(weather.ski_days(con, "alta", "America/Denver", first)["days"]) == 6  # Dec 31 3 pm not yet on the page
+    at4 = datetime(2026, 12, 24, 23, 17, tzinfo=timezone.utc)  # 4:17 pm, only 1 h after the last fetch
+    calls = _serve(monkeypatch, page(at4.replace(minute=0)), nd)
+    weather.refresh(TzReg(), con, at4)
+    assert calls and len(weather.ski_days(con, "alta", "America/Denver", at4)["days"]) == 7
+    for later in (at4 + timedelta(hours=1), at4 + timedelta(hours=2)):  # once a day: 5:17 and 6:17 pm are not due again
+        calls = _serve(monkeypatch, page(later.replace(minute=0)), nd)
+        weather.refresh(TzReg(), con, later)
+        assert calls == []
+    assert not weather._week_ahead_due({"tz": "America/Denver"}, first.isoformat(), datetime(2026, 12, 25, 21, tzinfo=timezone.utc))  # 2 pm next day
+    assert weather._week_ahead_due({"tz": "America/Denver"}, first.isoformat(), datetime(2026, 12, 25, 23, tzinfo=timezone.utc))
+    assert not weather._week_ahead_due({"name": "no tz"}, first.isoformat(), at4) and not weather._week_ahead_due(TzReg.resorts["alta"], None, at4)

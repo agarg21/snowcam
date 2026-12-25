@@ -103,6 +103,7 @@ def _page_hours(xml: bytes) -> dict[str, tuple]:
 # 12-21: how cold and windy the ski day will be, from the same page (no extra request). Wind is in mph: the page's own wind chill
 # follows from its temperature and wind only in that unit.
 SKI_HOURS = range(9, 16)  # hours starting 9 am to 3 pm local, i.e. 9 am to 4 pm
+OUTLOOK_REFETCH_LOCAL = SKI_HOURS[-1] + 1  # 4 pm local: a fetch from then on covers the 7th day's 3 pm hour (168 h ahead)
 PRECIP_KINDS = {"rain": "rain", "rain showers": "rain", "drizzle": "rain", "thunderstorms": "rain", "snow": "snow", "snow showers": "snow",
                 "blowing snow": None, "freezing rain": "freezing rain", "freezing drizzle": "freezing rain", "ice pellets": "sleet",
                 "sleet": "sleet"}
@@ -209,6 +210,18 @@ def _robots_block() -> str | None:
     return None
 
 
+def _week_ahead_due(r: dict, last: str | None, now: datetime) -> bool:
+    """12-25: today leaves the outlook once its lifts are about to stop, and the page covers 168 hours from the hour it is asked, so
+    the 7th day's last ski hour is known only from a fetch at OUTLOOK_REFETCH_LOCAL or later. Until then the outlook had 6 days for
+    1 to 5 hours every evening (West: 3 pm PT to the 03Z pass). One extra fetch a day per resort, at the first pass after that hour."""
+    if not last or not r.get("tz"):
+        return False
+    here = now.astimezone(ZoneInfo(r["tz"]))
+    if here.hour < OUTLOOK_REFETCH_LOCAL:
+        return False
+    return datetime.fromisoformat(last) < here.replace(hour=OUTLOOK_REFETCH_LOCAL, minute=0, second=0, microsecond=0)
+
+
 def refresh(reg, con, now: datetime | None = None) -> None:
     """Fetch forecasts for resorts not fetched in the last FETCH_EVERY_H hours, or whose map point moved since (4 at a time)."""
     ensure(con)
@@ -218,7 +231,7 @@ def refresh(reg, con, now: datetime | None = None) -> None:
     point = lambda r: f"{float(r['lat']):.4f},{float(r['lon']):.4f}"
     asked = dict(con.execute("select resort, grid_url from weather_points"))  # 12-21: the point of the last good fetch (before: an API address)
     resorts = [(rid, r) for rid, r in reg.resorts.items() if r.get("lat") is not None and r.get("lon") is not None
-               and ((last.get(rid) or "") < due_before or asked.get(rid) != point(r))]
+               and ((last.get(rid) or "") < due_before or asked.get(rid) != point(r) or _week_ahead_due(r, last.get(rid), now))]
     if not resorts:
         print("weather: all forecasts fresh")
         return
