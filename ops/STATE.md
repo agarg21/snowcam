@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-25T21:10Z (cloud operator)
-updated: 2026-12-25T17:35Z (health green; collect 51820575026 green, 82 published; API off since 12-04; 7-day recurring $0.00)
+run: none
+updated: 2026-12-25T21:35Z (health green; collect 51849271886 green, 82 published; API off since 12-04; 7-day recurring $0.00)
 
 ## Now
 - 120 resorts monitored (+7 S6 resorts 12-06, Pebble Creek 12-21, 6 more 12-22, all unpublished); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 85 ski pages (12-20).
