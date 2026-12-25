@@ -102,11 +102,14 @@ def _frozen_since(con, ids: list[str], now: datetime) -> str | None:
                 return None
             if "below horizon" in ((checks.get("dark") or {}).get("note") or ""):
                 continue
+            if (checks.get("fetch") or {}).get("status") == "fail":
+                continue  # no image came back (timeout, HTML page): says nothing about a freeze (Plattekill 12-24)
             day.append((r, (checks.get("stale") or {}).get("status")))
         if len(day) < 3 or any(s != "fail" for _, s in day):
             return None
         ph, first = day[-1][0]["phash"], day[-1][0]["ts"]
-        for ts, p in con.execute("select ts, phash from frames where cam=? and ts>=? and ts<=? order by ts desc",
+        for ts, p in con.execute("select ts, phash from frames where cam=? and ts>=? and ts<=? and phash is not null"
+                                 " order by ts desc",
                                  (cam, _iso(now - timedelta(days=3)), first)):
             if p != ph:
                 break

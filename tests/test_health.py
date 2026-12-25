@@ -210,6 +210,13 @@ def test_no_read_explained_when_every_cam_is_frozen_resort_side():
     found, _ = health.check(reg, con, runs=None, now=NOW)
     msg = [f.line for f in found if f.key == "no_read:beta"][0]
     assert f"same image since {_t(33)[:16]}Z" in msg
+    # failed fetches between the frozen frames (timeouts, an HTML page) neither hide nor shorten the freeze
+    failed = json.dumps({"checks": {"fetch": {"status": "fail", "note": "not an image (text/html)"}}})
+    for t in (_t(20.5), _t(4.5)):
+        con.execute("insert into frames(cam, ts, phash, gate_status, gates, error) values ('beta-1', ?, null, 'fail', ?, 'x')",
+                    (t, failed))
+    found, _ = health.check(reg, con, runs=None, now=NOW)
+    assert f"same image since {_t(33)[:16]}Z" in [f.line for f in found if f.key == "no_read:beta"][0]
     # one cam updating in daylight means it is not a resort-side freeze
     con.execute("insert into frames(cam, ts, phash, gate_status, gates) values ('beta-2', ?, 'new', 'pass', ?)", (_t(2), fresh))
     found, _ = health.check(reg, con, runs=None, now=NOW)
