@@ -26,7 +26,6 @@ updated: 2026-12-25T05:30Z (health green; collect 51715710747 green, 82 publishe
 - 12-23 01Z: storm 12-22 (Snowbird 7.6 in.): published "not snowing" in wet hours eyeballed, 15 of 17 clear calls right; no rule change (QUEUE S1).
 
 - 12-23 21Z (dd065aa): student "snowing" held in NWS rain-only hours above 0 C (eye: 26 of 28 clear calls were rain/drops); idle until the 12-24 rain.
-- 12-24 01Z: outlook 2 days ahead (12-23, 113 resorts): highs within 3 F at 96%, within 5 F at 99% (QUEUE S12).
 - 12-24 13Z: warm Eastern rain (30 published resorts, 4-18 C): student never said snowing; cover 29 of 34 right by eye (4 bare terrain cams called thin); "not snowing" lines in rain are true, pages' outlook shows the rain (QUEUE S1).
 - 12-24 17Z (1a44939): student "snowing" above 5 C at the frame's minute with no snow forecast is held (falling-temperature fronts; Appalachian fog published "snowing"); replay 10 reads, 0 snow by eye.
 - 12-24 21Z (ae42e80): student "new snow" after a warm rain day held while under 3 mm of snow is forecast since the last hour above 5 C (Appalachian published "light new snow" over made snow at 19-20Z; 2 passes retracted). Replay 6 held, 6 of 6 no snow by eye; live 21:17Z: 3 Vermont holds, all rain.
