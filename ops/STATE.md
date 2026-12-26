@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-26T21:10Z (cloud operator)
-updated: 2026-12-26T17:30Z (health green; collects 12:17Z..17:17Z green, 82 published; API off since 12-04; 7-day recurring $0.00)
+run: none
+updated: 2026-12-26T21:20Z (health green; collects 16:17Z..20:17Z green, 82 published; API off since 12-04; 7-day recurring $0.00)
 
 ## Now
 - 120 resorts monitored (+7 S6 resorts 12-06, Pebble Creek 12-21, 6 more 12-22, all unpublished); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 85 ski pages (12-20).
@@ -14,7 +14,7 @@ updated: 2026-12-26T17:30Z (health green; collects 12:17Z..17:17Z green, 82 publ
   snowcam-feed is the backup (stopped 12-15 12:22Z, FEED_TOKEN). 12-20 (9a3942d): a refused backup push is a warning, not a red pass; health checks the age of both copies.
 - 12-19/20 (0b87ad5, 3e564dd, cb1eda2): unsure "no new snow"/"new snow" held against NOAA and the forecast. NOAA's 24 h snowfall analysis (free) is fetched twice a day, held against "no new snow" (1 in. or more) and in the feed as `observed_snow` for 112 resorts (data request SC3). Collect 50492034128: live, 82 published.
 - 12-21 09Z (aaf84e7): forecasts come from two open NWS services; api.weather.gov's robots.txt says Disallow (data request SC5). 35 hosts audited, none closed. Collect 50779057788: green, 113 of 113 forecasts, 82 published. Crowds: a retrained head does not help; a people-counting candidate is frozen for a test on 12-26..12-28 (QUEUE S1).
-- 12-22 01Z (94576b8): re-scan of 133 unregistered resorts found 6 with live cams: Tahoe Donner, Saddleback, Plattekill, Royal Mountain, Ski Apache, Hatley Pointe (13 cams, unpublished). Collect 50945098584: green, all fetched, 120 resorts, 82 published. Stevens Pass cams frozen on its side since 12-20.
+- 12-22 01Z (94576b8): re-scan of 133 unregistered resorts found 6 with live cams: Tahoe Donner, Saddleback, Plattekill, Royal Mountain, Ski Apache, Hatley Pointe (13 cams, unpublished). Collect 50945098584: green, all fetched, 120 resorts, 82 published. Stevens Pass cams live again by 12-26 (37-38 distinct images a day; fog/storm gates hold them).
 - 12-22 17Z (90dd76e): a daylight frame with no clear-day reference and contrast < 18, edges < 6 is held like one with a reference (Saddleback caza0 crusted lens had published "fog up top"). Collect 51119775683: green, 82 published.
 - 12-22 21Z (5703c5b): apt timed out installing ffmpeg on the 19:22Z and 20:17Z passes (11 stream cams, 6 published resorts dark); now a cached static ffmpeg from PyPI. Collect 51171273654: step 2 s, all 11 fetched, 82 published.
 - 12-23 09Z (b659ca6): crowds flipped on 37 of 101 resort-days 12-20..22; a student crowds read that changes class from the cam's last read now waits for a second read (eye labels: changed 6/17 right, steady 111/112). Stratton main base, Santa Fe: pans. Collect 51295578643 green (night).
