@@ -640,6 +640,7 @@ It stays well under 100 MB this season: about 0.8 MB a day now leaves as about 1
 Each Monday also: `python -m lab.robots_audit` (robots.txt of every host we read; 12-21: 35 hosts, none closed).
 12-21 (Mon): no model calls since 12-03 (API off): no new labels to retrain on, $0 all week (7-day recurring $0.00). Prune: nothing to retire. Dead or frozen on the resort's side: Copper terrain park (404 since 12-09, its page still lists that ID on 12-17), Targhee x3,
 Solitude x2, Sierra qTZY; re-check 12-27. Stevens Pass skyline is real fog and storm (it clears between). NEXT: Monday 12-28.
+12-27 01Z re-check (database, $0; 34cf54a): retired Copper terrain park (404 since 12-09), Solitude l2X9 + Yblyfl and Sierra qTZY (one image since registered 11-26/27); collect 52036199067 green, not fetched, 82 published. Still frozen, kept: Targhee x3 (SC8, only cams), Pebble Creek t_iu (only cam, since 12-23), MRG m31 (since 12-23 03Z; MRG reads from 2 live cams): retire 01-03 if still frozen.
 11-30: prune done (d247c84) and health now flags dead/duplicate cams daily. Cost review 11-29 recurring $3.35:
 Sonnet checks ~$1.18 (re-checks ~$0.67, storm ~$0.51), Haiku reads $1.13, Sonnet stake reads $0.78, spot $0.10.
 Retrain from embeddings not done this week (S5 gate 400 storm checks).

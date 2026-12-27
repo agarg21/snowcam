@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-27T01:10Z (operator)
-updated: 2026-12-26T21:20Z (health green; collects 16:17Z..20:17Z green, 82 published; API off since 12-04; 7-day recurring $0.00)
+run: none
+updated: 2026-12-27T01:25Z (health green; collects 20:17Z..01:10Z green, 82 published; API off since 12-04; 7-day recurring $0.00)
 
 ## Now
 - 120 resorts monitored (+7 S6 resorts 12-06, Pebble Creek 12-21, 6 more 12-22, all unpublished); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 85 ski pages (12-20).
@@ -29,6 +29,7 @@ updated: 2026-12-26T21:20Z (health green; collects 16:17Z..20:17Z green, 82 publ
 - 12-25 09Z (3a4c5fc): the 7-day outlook fell to 6 days for 1-5 h every evening (today leaves at 3 pm, page covers 168 h); one more fetch per resort after 4 pm local (QUEUE S12).
 - 12-26 01Z (7acbf3c): Caberfae Peaks gets 2 new streams from its page (old one frozen since 12-19, other lens snowed over); outlook at 7 days except one evening pass per zone (S12 c closed).
 - 12-26 17Z (f9dd9f8): Caberfae's 2 new streams (added 01Z) served one daytime frame all day, unchanged with lifts running: retired. Collect 51981271458 green; Caberfae reads from DYIAd (good cover).
+- 12-27 01Z (34cf54a): 4 dead cams retired (Copper terrain park, Solitude x2, Sierra qTZY); collect 52036199067 green, 82 published. Targhee x3, Pebble Creek, MRG m31 still frozen, kept to 01-03.
 - 12-24 05Z: Grand Targhee's stills frozen since 12-09 and its live views now a signed player: no source; told the pages side (SC8). Pebble Creek frozen since 12-23; Plattekill (unpublished) since 12-24 05:18Z, health now says so through failed fetches (811a98a).
 
 ## Owner
