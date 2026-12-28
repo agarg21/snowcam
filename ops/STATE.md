@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-28T21:10Z
-updated: 2026-12-28T17:50Z (health green; collects 10:17Z..16:17Z green, feed 16:21Z, 82 published; API off since 12-04; 7-day recurring $0.00)
+run: none
+updated: 2026-12-28T21:35Z (health green; collects 16:17Z..21:23Z green, feed 21:27Z, 82 published; API off since 12-04; 7-day recurring $0.00)
 
 ## Now
 - 120 resorts monitored (+7 S6 resorts 12-06, Pebble Creek 12-21, 6 more 12-22, all unpublished); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 85 ski pages (12-20).
@@ -30,6 +30,7 @@ updated: 2026-12-28T17:50Z (health green; collects 10:17Z..16:17Z green, feed 16
 - 12-27 01Z (34cf54a): 4 dead cams retired (Copper terrain park, Solitude x2, Sierra qTZY); collect 52036199067 green, 82 published. Targhee x3, Pebble Creek, MRG m31 still frozen, kept to 01-03.
 - 12-28 09Z (3c3b3af): S7: Snowbird db2a retired (frozen); robots 36 hosts ok.
 - 12-28 17Z: S1 crowds people-count test part 1 (100 blind frames 12-26/27): candidate busy 8/10 (bar 90%), shown 75 vs v5 74; part 2 (12-28 frames) 12-29, then likely close.
+- 12-28 21Z (128a4e3): S6 frozen re-check: Sundown, Whaleback, Pebble jB87 still frozen; Pebble Creek's new stream cnggDSaCJJM replaces frozen t_iu (unpublished); collect 52388430612 reads it. Next 01-04.
 - 12-24 05Z: Grand Targhee's stills frozen since 12-09 and its live views now a signed player: no source; told the pages side (SC8). Pebble Creek frozen since 12-23; Plattekill (unpublished) since 12-24 05:18Z, health now says so through failed fetches (811a98a).
 
 ## Owner
