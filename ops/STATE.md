@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-28T17:12Z (scheduled run)
-updated: 2026-12-28T13:15Z (health green; collects 03:17Z..12:17Z green, feed 12:21Z, 82 published; API off since 12-04; 7-day recurring $0.00)
+run: none
+updated: 2026-12-28T17:50Z (health green; collects 10:17Z..16:17Z green, feed 16:21Z, 82 published; API off since 12-04; 7-day recurring $0.00)
 
 ## Now
 - 120 resorts monitored (+7 S6 resorts 12-06, Pebble Creek 12-21, 6 more 12-22, all unpublished); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 85 ski pages (12-20).
@@ -15,10 +15,8 @@ updated: 2026-12-28T13:15Z (health green; collects 03:17Z..12:17Z green, feed 12
 - 12-19/20 (0b87ad5, 3e564dd, cb1eda2): unsure "no new snow"/"new snow" held against NOAA and the forecast. NOAA's 24 h snowfall analysis (free) is fetched twice a day, held against "no new snow" (1 in. or more) and in the feed as `observed_snow` for 112 resorts (data request SC3). Collect 50492034128: live, 82 published.
 - 12-21 09Z (aaf84e7): forecasts come from two open NWS services; api.weather.gov's robots.txt says Disallow (data request SC5). 35 hosts audited, none closed. Collect 50779057788: green, 113 of 113 forecasts, 82 published. Crowds: a retrained head does not help; a people-counting candidate is frozen for a test on 12-26..12-28 (QUEUE S1).
 - 12-22 01Z (94576b8): re-scan of 133 unregistered resorts found 6 with live cams: Tahoe Donner, Saddleback, Plattekill, Royal Mountain, Ski Apache, Hatley Pointe (13 cams, unpublished). Collect 50945098584: green, all fetched, 120 resorts, 82 published. Stevens Pass cams live again by 12-26 (37-38 distinct images a day; fog/storm gates hold them).
-- 12-22 17Z (90dd76e): a daylight frame with no clear-day reference and contrast < 18, edges < 6 is held like one with a reference (Saddleback caza0 crusted lens had published "fog up top"). Collect 51119775683: green, 82 published.
 - 12-22 21Z (5703c5b): apt timed out installing ffmpeg on the 19:22Z and 20:17Z passes (11 stream cams, 6 published resorts dark); now a cached static ffmpeg from PyPI. Collect 51171273654: step 2 s, all 11 fetched, 82 published.
 - 12-23 09Z (b659ca6): crowds flipped on 37 of 101 resort-days 12-20..22; a student crowds read that changes class from the cam's last read now waits for a second read (eye labels: changed 6/17 right, steady 111/112). Stratton main base, Santa Fe: pans. Collect 51295578643 green (night).
-- 12-23 17Z: first crowds holds (13, light -> normal); 10 eyeballed: 3 right, 4 wrong kept off, 3 unclear (QUEUE S1).
 
 - 12-23 21Z (dd065aa): student "snowing" held in NWS rain-only hours above 0 C (eye: 26 of 28 clear calls were rain/drops); idle until the 12-24 rain.
 - 12-24 13Z: warm Eastern rain (30 published resorts, 4-18 C): student never said snowing; cover 29 of 34 right by eye (4 bare terrain cams called thin); "not snowing" lines in rain are true, pages' outlook shows the rain (QUEUE S1).
@@ -31,6 +29,7 @@ updated: 2026-12-28T13:15Z (health green; collects 03:17Z..12:17Z green, feed 12
 - 12-26 17Z (f9dd9f8): Caberfae's 2 new streams (added 01Z) served one daytime frame all day, unchanged with lifts running: retired. Collect 51981271458 green; Caberfae reads from DYIAd (good cover).
 - 12-27 01Z (34cf54a): 4 dead cams retired (Copper terrain park, Solitude x2, Sierra qTZY); collect 52036199067 green, 82 published. Targhee x3, Pebble Creek, MRG m31 still frozen, kept to 01-03.
 - 12-28 09Z (3c3b3af): S7: Snowbird db2a retired (frozen); robots 36 hosts ok.
+- 12-28 17Z: S1 crowds people-count test part 1 (100 blind frames 12-26/27): candidate busy 8/10 (bar 90%), shown 75 vs v5 74; part 2 (12-28 frames) 12-29, then likely close.
 - 12-24 05Z: Grand Targhee's stills frozen since 12-09 and its live views now a signed player: no source; told the pages side (SC8). Pebble Creek frozen since 12-23; Plattekill (unpublished) since 12-24 05:18Z, health now says so through failed fetches (811a98a).
 
 ## Owner
