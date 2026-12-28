@@ -3305,6 +3305,15 @@ resorts:
       url: https://i.ytimg.com/vi/t_iuXYcZ9II/maxresdefault_live.jpg
       role: base
       describe: ''
+      usable: false   # 12-28: one image on every frame since 12-24 (5 days), no longer on the resort's webcam page; replaced by cnggDSaCJJM (same view); retired
+    # Added 2026-12-28 (S6 weekly re-check, lab-scan-wide 52386317964, tag -1228): the resort's webcam page now lists this
+    # stream in place of t_iuXYcZ9II (base area, ski racks, lower runs; two fetches 5 min apart differ). robots.txt allows.
+    - id: pebble-creek-yt-cnggdsacjjm
+      name: yt:cnggDSaCJJM
+      feed: still
+      url: https://i.ytimg.com/vi/cnggDSaCJJM/maxresdefault_live.jpg
+      role: base
+      describe: ''
   # Added 2026-12-22 (S6 re-scan of every scanned resort not yet registered, docs/cam-inventory-2026-12-22, lab-scan-wide
   # 50942322368, tag -1222, no model calls): 133 targets, 6 resorts with live stills or unsigned streams (two fetches 5 min apart
   # differ; robots.txt allows each). Views checked by eye on the contact sheets; non-ski views (Tahoe Donner's lake and
