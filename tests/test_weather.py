@@ -383,6 +383,12 @@ def test_observed_snow_fetch_and_block(monkeypatch):
     # the next pass asks for the newer one only, and does not fetch the stored one again for OBS_REFETCH_H
     assert "fresh" in weather.refresh_observed(reg, con, now + timedelta(hours=1)) and len(asked) == 3
     assert weather.observed_block(con, "alta", now + timedelta(hours=2)) is None  # 15 h after its end it is old
+    # after OBS_REFETCH_H (2 h, 12-29) the stored one is asked for again, for NOAA's reruns
+    assert "fresh" in weather.refresh_observed(reg, con, now + timedelta(hours=1, minutes=59))
+    n = len(asked)
+    files["2026121300"] = _tif({(40.588, -111.638): 3.5})
+    assert "12-13 00Z analysis stored" in weather.refresh_observed(reg, con, now + timedelta(hours=2, minutes=1))
+    assert len(asked) == n + 2 and weather.observed(con, "alta", now)[0] == 3.5
     files["2026121312"] = _tif({}, north=50.0)  # not the grid we know
     with pytest.raises(ValueError):
         weather.refresh_observed(reg, con, now + timedelta(hours=2))

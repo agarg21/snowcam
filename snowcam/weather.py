@@ -314,7 +314,11 @@ def summary(con, resort_id: str, now: datetime | None = None) -> dict | None:
 # robots.txt (read 12-19) closes *.nc and *.png but not the .tif files. Covers the lower 48 only: Alyeska gets none.
 OBS_URL = "https://www.nohrsc.noaa.gov/snowfall/data/{v:%Y%m}/sfav2_CONUS_24h_{v:%Y%m%d%H}.tif"
 OBS_WEST, OBS_NORTH, OBS_STEP, OBS_SHAPE = -126.0, 55.0, 0.04, (850, 1500)
-OBS_REFETCH_H = 6  # a stored analysis is fetched again this often, for its late reports
+# 12-29: NOAA reruns each file about hourly (Last-Modified of the 12-29 12Z file 20:17Z, of 12-28 12Z 18:41Z the next day), and the first
+# issue can be far off: on 12-29 Hunter 16.1 in. until the 19:19Z refetch, then 5.0 (Windham 11.9 -> 3.5, Killington 10.9 -> 14.6). Feed
+# history 12-19..12-29: of 2,345 resort-periods fetched again, 103 moved by 3 in. or more and 106 crossed the 3 in. line that sizes new
+# snow (DR5). So the stored analysis is fetched again every 2 h, not 6 (one 390 KB file, about 12 a day, $0).
+OBS_REFETCH_H = 2  # a stored analysis is fetched again this often, for its late reports
 OBS_MAX_AGE_H = 15  # the 12Z total serves a resort's whole day, until about 10 pm Eastern
 
 
