@@ -9,6 +9,9 @@ Collect 51171273654: step 2 s, all 11 stream cams fetched (only fetch failure: C
 Pages side wired the second address (8928763e, 12-19); 5 live pages checked 12-20 01:10Z: all fetch this repo's `feed` branch, Alta shows the 00:18Z read. 9a3942d: a refused push to the
 backup (snowcam-feed) is a warning; health reports `feed_stale` (pages' copy over 4.5 h old) and `feed_backup` (backup over 24 h old). Collect 50563477291 was the first green pass since 12-15.
 
+## S14 NOAA snowfall reruns (12-29): CLOSED, live in collect 52615684380
+NOHRSC reruns each 24 h file about hourly (Last-Modified of 12-29 12Z: 20:17Z; 12-28 12Z: 18:41Z next day). Feed history 12-19..12-29: 103 of 2,345 refetched resort-periods moved 3 in.+, 106 crossed the 3 in. DR5 sizing line (12-29: Hunter 16.1 -> 5.0, Windham 11.9 -> 3.5). 0322cf4: OBS_REFETCH_H 6 -> 2 (390 KB file, ~12 a day, $0); pages told (SC9). NEXT: none.
+
 ## S12 Ski-day outlook (12-21): live in collect 50810581296 (13:28Z), 113 of 113 resorts
 12-28 01Z item (b) CLOSED (lab/forecast_skill.py, feed history 12-22..12-27, $0): high within 5 F at 1-day lead 99.4% (713 resort-days), 2-day 99.2% (593), 3-day 97.9% (473; 10 miss by 5 F+, under the 1-in-10 bar), median 1, bias -0.1/-0.4/-0.6 F. Wind chill within 5 F 96/92/89%; wind within 5 mph 97/94/91%. 'Likely rain day' 3 days out: 32 said vs 39 same morning (27 both). Snow per day (first 3 days) 2-day lead: 1 said 0 got 2 in.+, 2 said 2+ got 0. Nothing to tell the pages side; S12 has no open items.
 9539e17: `forecast.days` (contract: resort-conditions-pages.md; data request SC6), up to 7 days, 9 am to 4 pm local: temperature, wind chill, wind, gusts, chance, rain or snow; snow per day for the first 3; `elev_ft`. Same page as before, no extra request, $0. A fault in these series never
