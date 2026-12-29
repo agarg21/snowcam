@@ -20,8 +20,6 @@ updated: 2026-12-29T21:30Z (health green; collects 17:12Z..21:17Z green, feed 21
 - 12-24 13Z: warm Eastern rain (30 published resorts, 4-18 C): student never said snowing; cover 29 of 34 right by eye (4 bare terrain cams called thin); "not snowing" lines in rain are true, pages' outlook shows the rain (QUEUE S1).
 - 12-24 17Z (1a44939): student "snowing" above 5 C at the frame's minute with no snow forecast is held (falling-temperature fronts; Appalachian fog published "snowing"); replay 10 reads, 0 snow by eye.
 - 12-24 21Z (ae42e80): student "new snow" after a warm rain day held while under 3 mm of snow is forecast since the last hour above 5 C (Appalachian published "light new snow" over made snow at 19-20Z; 2 passes retracted). Replay 6 held, 6 of 6 no snow by eye; live 21:17Z: 3 Vermont holds, all rain.
-- 12-28 01Z: outlook skill over 12-22..12-27 (S12 b closed): highs within 5 F at 99/99/98% for 1/2/3-day leads; nothing for the pages side.
-- 12-25 13Z: first snow morning after the Eastern rain (no code change): no rain-day or warm hold fired; Killington "light new snow" right by eye (dusting, snow on trees), Hunter "no new snow" right (bare trees, rain-washed).
 - 12-25 09Z (3a4c5fc): the 7-day outlook fell to 6 days for 1-5 h every evening (today leaves at 3 pm, page covers 168 h); one more fetch per resort after 4 pm local (QUEUE S12).
 - 12-26 01Z (7acbf3c): Caberfae Peaks gets 2 new streams from its page (old one frozen since 12-19, other lens snowed over); outlook at 7 days except one evening pass per zone (S12 c closed).
 - 12-26 17Z (f9dd9f8): Caberfae's 2 new streams (added 01Z) served one daytime frame all day, unchanged with lifts running: retired. Collect 51981271458 green; Caberfae reads from DYIAd (good cover).
