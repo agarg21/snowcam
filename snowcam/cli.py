@@ -355,6 +355,8 @@ def _student_fallback(con, cam, row, why: str) -> bool:
         return False
     out = _hold_unlikely(con, cam, row["ts"], out, student=True)
     from . import weather
+    if sized := weather.size_new_snow(con, cam.resort_id, datetime.fromisoformat(row["ts"]), out):
+        print(f"{cam.id:22s} new snow sized heavy: {sized}")
     lean = weather.snow_lean(con, cam.resort_id, row["ts"], fields.get("precip_now"), bool(sure.get("precip_now")))
     if lean:
         out["precip_now"] = lean

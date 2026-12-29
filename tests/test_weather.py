@@ -606,3 +606,30 @@ def test_the_week_ahead_is_fetched_again_after_four_pm_local(tmp_path, monkeypat
     assert not weather._week_ahead_due({"tz": "America/Denver"}, first.isoformat(), datetime(2026, 12, 25, 21, tzinfo=timezone.utc))  # 2 pm next day
     assert weather._week_ahead_due({"tz": "America/Denver"}, first.isoformat(), datetime(2026, 12, 25, 23, tzinfo=timezone.utc))
     assert not weather._week_ahead_due({"name": "no tz"}, first.isoformat(), at4) and not weather._week_ahead_due(TzReg.resorts["alta"], None, at4)
+
+
+def test_students_new_snow_is_sized_from_noaa():
+    # DR5 (12-29): the student's one new-snow value is "light"; 3 in. or more in NOAA's analysis makes it "heavy".
+    import sqlite3
+    con = sqlite3.connect(":memory:")
+    weather.ensure(con)
+    at = datetime(2026, 12, 29, 15, 18, tzinfo=timezone.utc)
+
+    def sized(inches, value="light", valid="2026-12-29T12:00:00+00:00", held=None):
+        con.execute("delete from snow_obs")
+        if inches is not None:
+            con.execute("insert into snow_obs values ('hunter',?,?,?)", (valid, inches, valid))
+        f = {"value": value, "conf": 0.9}
+        if held:
+            f["held"] = held
+        fields = {"fresh_snow": f, "snow_cover": {"value": "good", "conf": 0.99}}
+        why = weather.size_new_snow(con, "hunter", at, fields)
+        return fields["fresh_snow"]["value"], why
+
+    assert sized(16.1)[0] == "heavy" and "16.1 in." in sized(16.1)[1]
+    assert sized(3.0)[0] == "heavy"
+    assert sized(2.9) == ("light", None) and sized(None) == ("light", None)
+    assert sized(8.0, valid="2026-12-28T12:00:00+00:00") == ("light", None)  # too old
+    assert sized(8.0, value="none") == ("none", None)
+    assert sized(8.0, held="rain day") == ("light", None)
+    assert weather.size_new_snow(con, "hunter", at, {"snow_cover": {"value": "good", "conf": 0.9}}) is None

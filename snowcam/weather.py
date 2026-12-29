@@ -682,6 +682,27 @@ def new_snow_doubt(con, resort_id: str, at: datetime, value, conf, student: bool
     return None
 
 
+# 12-29 (data request DR5): the student has one "new snow" class, no amount, and API-off mode stored it as "light" (1-3 in.) whatever
+# fell: after the 12-28 storm Hunter, Windham, Killington, Mount Snow, Jay Peak, Sugarbush, Bristol and Wildcat said "light" all morning
+# while NOAA's 24 h analysis to 12Z had 5 to 16 in. Since 12-19, 1,648 of 4,386 student "light" reads (173 resort-days) had 3 in. or
+# more there. So the student's "new snow" takes its size from that analysis when it has 3 in. or more ("heavy", the readers' > 3 in.);
+# otherwise it stays "light". A reader that reads the amount itself (Haiku) is never resized.
+HEAVY_OBS_IN = 3.0
+
+
+def size_new_snow(con, resort_id: str, at: datetime, fields: dict) -> str | None:
+    """API-off mode: turn the student's "light" (its only new-snow value) into "heavy" when NOAA's latest 24 h analysis has
+    HEAVY_OBS_IN or more at the resort; returns the reason, or None when unchanged. Held reads are left as they are."""
+    f = fields.get("fresh_snow")
+    if not f or f.get("value") != "light" or f.get("held"):
+        return None
+    o = observed(con, resort_id, at)
+    if not o or o[0] < HEAVY_OBS_IN:
+        return None
+    f["value"] = "heavy"
+    return f"{o[0]:.1f} in. in NOAA's 24 h analysis to {o[1]:%m-%d %H}Z"
+
+
 def unlikely(con, resort_id: str, at: datetime, values: dict, confs: dict | None = None, student: bool = False) -> dict[str, str]:
     """Which of `values` (field -> value) the forecast rules out, with the reason: "guns on" / "snowing" when too
     warm, "snowing" when too dry or (student, 12-23) when rain and no snow is forecast above 0 C or (student, 12-24) above
