@@ -9,6 +9,9 @@ Collect 51171273654: step 2 s, all 11 stream cams fetched (only fetch failure: C
 Pages side wired the second address (8928763e, 12-19); 5 live pages checked 12-20 01:10Z: all fetch this repo's `feed` branch, Alta shows the 00:18Z read. 9a3942d: a refused push to the
 backup (snowcam-feed) is a warning; health reports `feed_stale` (pages' copy over 4.5 h old) and `feed_backup` (backup over 24 h old). Collect 50563477291 was the first green pass since 12-15.
 
+## S16 Unsure "new snow" where NOAA has none (12-30 17Z): CLOSED, no change
+Asked by the 16:22Z feed (Windham, Wildcat "light" at 0.72-0.88 sure with NOAA 0.0). lab/new_snow_noaa_bands.py, student reads 12-20..12-30 that no rule held: under 0.90 sure with NOAA none 50 reads / 16 resort-days (vs 1,180 / 285 with 1 in.+); every one had 1 mm+ of snow forecast in the 24 h (else the 12-20 rule holds it). By eye, 12 frames of 9 of the 16 days (snowcam-lab day zips, read known): Powderhorn 12-23 (11-14 mm forecast, NOAA 0) and White Pass plainly new; Holiday Valley 12-25 / 12-29, Hatley 12-25 dustings; Cindy's Run can't tell (gun fog). NOAA's cell misses small and upslope snow, so it is no hold signal while snow was forecast. Windham 16:18Z (5 mm forecast overnight): snow on trees and roofs, can't tell new from 12-29's.
+
 ## S15 NOAA version time (DR6, 12-30): CLOSED, live in collect 52652414424
 - 45c36c2: `issued_at`/`settled` in observed_snow; early-issue heavy from 6 in. Real Last-Modified lands from the next refetch (02Z).
 
