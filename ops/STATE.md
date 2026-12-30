@@ -29,7 +29,6 @@ updated: 2026-12-30T21:25Z (health green; collects 15:17Z..20:17Z green, feed 20
 - 12-30 01Z (45c36c2, DR6): `observed_snow` carries `issued_at` (NOAA Last-Modified) and `settled` (6 h+ after period_end); before settled, student "heavy" needs 6 in. (98% settle 3+), after 3 in. Collect 52652414424 green.
 - 12-30 17Z (S16): unsure student "new snow" with NOAA 0 had snow forecast every time (50 reads, 16 days since 12-20); by eye mostly right (Powderhorn, White Pass new): no hold added.
 - 12-30 21Z: SC8 weekly check: Grand Targhee's 3 cams still one image each since 12-09 (84 fetches since 12-27); told the pages side to use 12-30 as check date (family-tripwise d6bd8b1c3). Ski Apache still frozen since 12-28 19Z; Pebble cngg black.
-- 12-30 05Z: Pebble Creek (unpublished) new stream cnggDSaCJJM all black (frame value 0) since 12-29 10Z, daylight too; old t_iu frozen: no source; re-check with S6 01-04.
 - 12-24 05Z: Grand Targhee's stills frozen since 12-09 and its live views now a signed player: no source; told the pages side (SC8). Pebble Creek frozen since 12-23; Plattekill (unpublished) since 12-24 05:18Z, health now says so through failed fetches (811a98a).
 - 12-29 21Z (0322cf4, SC9): NOAA's 24 h snowfall analysis is rerun about hourly; first issues moved 3 in.+ on 103 of 2,345 resort-periods (Hunter 16.1 -> 5.0 on 12-29). Refetched every 2 h, not 6; collect 52615684380: Hunter 4.3, Kirkwood 3.8, Cannon 3.1.
 
