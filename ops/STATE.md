@@ -19,7 +19,6 @@ updated: 2026-12-30T09:15Z (health green; collects 00:17Z..07:17Z green, feed 07
 
 - 12-24 17Z (1a44939): student "snowing" above 5 C at the frame's minute with no snow forecast is held (falling-temperature fronts; Appalachian fog published "snowing"); replay 10 reads, 0 snow by eye.
 - 12-24 21Z (ae42e80): student "new snow" after a warm rain day held while under 3 mm of snow is forecast since the last hour above 5 C (Appalachian published "light new snow" over made snow at 19-20Z; 2 passes retracted). Replay 6 held, 6 of 6 no snow by eye; live 21:17Z: 3 Vermont holds, all rain.
-- 12-25 09Z (3a4c5fc): the 7-day outlook fell to 6 days for 1-5 h every evening (today leaves at 3 pm, page covers 168 h); one more fetch per resort after 4 pm local (QUEUE S12).
 - 12-26 01Z (7acbf3c): Caberfae Peaks gets 2 new streams from its page (old one frozen since 12-19, other lens snowed over); outlook at 7 days except one evening pass per zone (S12 c closed).
 - 12-26 17Z (f9dd9f8): Caberfae's 2 new streams (added 01Z) served one daytime frame all day, unchanged with lifts running: retired. Collect 51981271458 green; Caberfae reads from DYIAd (good cover).
 - 12-27 01Z (34cf54a): 4 dead cams retired (Copper terrain park, Solitude x2, Sierra qTZY); collect 52036199067 green, 82 published. Targhee x3, Pebble Creek, MRG m31 still frozen, kept to 01-03.
