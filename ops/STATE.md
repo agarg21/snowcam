@@ -23,7 +23,6 @@ updated: 2026-12-30T21:25Z (health green; collects 15:17Z..20:17Z green, feed 20
 - 12-26 17Z (f9dd9f8): Caberfae's 2 new streams (added 01Z) served one daytime frame all day, unchanged with lifts running: retired. Collect 51981271458 green; Caberfae reads from DYIAd (good cover).
 - 12-27 01Z (34cf54a): 4 dead cams retired (Copper terrain park, Solitude x2, Sierra qTZY); collect 52036199067 green, 82 published. Targhee x3, Pebble Creek, MRG m31 still frozen, kept to 01-03.
 - 12-28 09Z (3c3b3af): S7: Snowbird db2a retired (frozen); robots 36 hosts ok.
-- 12-29 01Z: S1 crowds people-count test CLOSED (147 blind midday frames 12-26..28): candidate busy 17/19, normal 30/34 (bar 90%), shown 112 vs v5 113; v5 stays.
 - 12-28 21Z (128a4e3): S6 frozen re-check: Sundown, Whaleback, Pebble jB87 still frozen; Pebble Creek's new stream cnggDSaCJJM replaces frozen t_iu (unpublished); collect 52388430612 reads it. Next 01-04.
 - 12-29 17Z (cc9d39e, DR5): API-off student "new snow" is "heavy" when NOAA's 24 h analysis has 3 in.+ (was always "light"; 1,648 of 4,386 light reads since 12-19). Collect 52572020511: 10 reads sized, Killington/Sugarbush/Wildcat heavy; Hunter/Windham carry pre-fix light up to 3 h.
 - 12-30 01Z (45c36c2, DR6): `observed_snow` carries `issued_at` (NOAA Last-Modified) and `settled` (6 h+ after period_end); before settled, student "heavy" needs 6 in. (98% settle 3+), after 3 in. Collect 52652414424 green.
