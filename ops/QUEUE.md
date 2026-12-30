@@ -9,6 +9,9 @@ Collect 51171273654: step 2 s, all 11 stream cams fetched (only fetch failure: C
 Pages side wired the second address (8928763e, 12-19); 5 live pages checked 12-20 01:10Z: all fetch this repo's `feed` branch, Alta shows the 00:18Z read. 9a3942d: a refused push to the
 backup (snowcam-feed) is a warning; health reports `feed_stale` (pages' copy over 4.5 h old) and `feed_backup` (backup over 24 h old). Collect 50563477291 was the first green pass since 12-15.
 
+## S15 NOAA version time (DR6, 12-30): CLOSED, live in collect 52652414424
+- 45c36c2: `issued_at`/`settled` in observed_snow; early-issue heavy from 6 in. Real Last-Modified lands from the next refetch (02Z).
+
 ## S14 NOAA snowfall reruns (12-29): CLOSED, live in collect 52615684380
 NOHRSC reruns each 24 h file about hourly (Last-Modified of 12-29 12Z: 20:17Z; 12-28 12Z: 18:41Z next day). Feed history 12-19..12-29: 103 of 2,345 refetched resort-periods moved 3 in.+, 106 crossed the 3 in. DR5 sizing line (12-29: Hunter 16.1 -> 5.0, Windham 11.9 -> 3.5). 0322cf4: OBS_REFETCH_H 6 -> 2 (390 KB file, ~12 a day, $0); pages told (SC9). NEXT: none.
 
