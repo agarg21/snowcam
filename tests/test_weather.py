@@ -367,11 +367,12 @@ def test_observed_snow_fetch_and_block(monkeypatch):
     reg = SimpleNamespace(resorts={"alta": {"lat": 40.588, "lon": -111.638}, "taos": {"lat": 36.596, "lon": -105.454},
                                    "alyeska": {"lat": 60.97, "lon": -149.1}, "nowhere": {}})
     files = {"2026121300": _tif({(40.588, -111.638): 8.04, (36.596, -105.454): -99999})}
-    asked = []
+    asked, mods = [], {"2026121300": "2026-12-13T02:10:00+00:00"}
 
     def get(url):
         asked.append(url)
-        return files.get(url.split("_")[-1][:10])
+        f = files.get(url.split("_")[-1][:10])
+        return (f, mods.get(url.split("_")[-1][:10])) if f else None
 
     monkeypatch.setattr(weather, "_obs_get", get)
     now = datetime(2026, 12, 13, 13, 20, tzinfo=timezone.utc)
@@ -379,6 +380,8 @@ def test_observed_snow_fetch_and_block(monkeypatch):
     assert len(asked) == 2 and asked[0].endswith("202612/sfav2_CONUS_24h_2026121312.tif")  # newest first, not out yet
     b = weather.observed_block(con, "alta", now)
     assert b["snow_24h_in"] == 8.0 and b["period_end"] == "2026-12-13T00:00:00+00:00"
+    # DR6: NOAA's own version time, and settled from 6 h after the period ended
+    assert b["issued_at"] == "2026-12-13T02:10:00+00:00" and b["settled"] is False
     assert weather.observed_block(con, "taos", now) is None and weather.observed_block(con, "alyeska", now) is None
     # the next pass asks for the newer one only, and does not fetch the stored one again for OBS_REFETCH_H
     assert "fresh" in weather.refresh_observed(reg, con, now + timedelta(hours=1)) and len(asked) == 3
@@ -387,8 +390,11 @@ def test_observed_snow_fetch_and_block(monkeypatch):
     assert "fresh" in weather.refresh_observed(reg, con, now + timedelta(hours=1, minutes=59))
     n = len(asked)
     files["2026121300"] = _tif({(40.588, -111.638): 3.5})
+    mods["2026121300"] = "2026-12-13T14:55:00+00:00"
     assert "12-13 00Z analysis stored" in weather.refresh_observed(reg, con, now + timedelta(hours=2, minutes=1))
     assert len(asked) == n + 2 and weather.observed(con, "alta", now)[0] == 3.5
+    b = weather.observed_block(con, "alta", now)
+    assert b["issued_at"] == "2026-12-13T14:55:00+00:00" and b["settled"] is True
     files["2026121312"] = _tif({}, north=50.0)  # not the grid we know
     with pytest.raises(ValueError):
         weather.refresh_observed(reg, con, now + timedelta(hours=2))
@@ -632,8 +638,12 @@ def test_students_new_snow_is_sized_from_noaa():
         why = weather.size_new_snow(con, "hunter", at, fields)
         return fields["fresh_snow"]["value"], why
 
-    assert sized(16.1)[0] == "heavy" and "16.1 in." in sized(16.1)[1]
-    assert sized(3.0)[0] == "heavy"
+    assert sized(16.1)[0] == "heavy" and "16.1 in." in sized(16.1)[1] and "early issue" in sized(16.1)[1]
+    # DR6 (12-30): an early issue (made under 6 h after the period ended) sizes "heavy" only from 6 in.
+    assert sized(6.0)[0] == "heavy" and sized(5.9) == ("light", None) and sized(3.0) == ("light", None)
+    con.execute("insert into snow_obs_file values ('2026-12-29T12:00:00+00:00','2026-12-29T18:05:00+00:00','')")
+    assert sized(3.0)[0] == "heavy" and "early" not in sized(3.0)[1]  # settled: 3 in. as before
+    con.execute("delete from snow_obs_file")
     assert sized(2.9) == ("light", None) and sized(None) == ("light", None)
     assert sized(8.0, valid="2026-12-28T12:00:00+00:00") == ("light", None)  # too old
     assert sized(8.0, value="none") == ("none", None)

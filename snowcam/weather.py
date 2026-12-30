@@ -23,6 +23,7 @@ measurement). One forecast fetch per resort at most every FETCH_EVERY_H hours.
 from __future__ import annotations
 
 import json
+from email.utils import parsedate_to_datetime
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
@@ -47,6 +48,7 @@ create table if not exists weather_hours (resort text, hour text, snow_mm real, 
 create table if not exists weather_fetch (resort text primary key, fetched text, ok integer, note text);
 create table if not exists weather_ski (resort text primary key, fetched text, elev_ft integer, hours json);
 create table if not exists snow_obs (resort text, valid text, inches real, fetched text, primary key (resort, valid));
+create table if not exists snow_obs_file (valid text primary key, modified text, fetched text);
 """
 
 
@@ -320,6 +322,26 @@ OBS_WEST, OBS_NORTH, OBS_STEP, OBS_SHAPE = -126.0, 55.0, 0.04, (850, 1500)
 # snow (DR5). So the stored analysis is fetched again every 2 h, not 6 (one 390 KB file, about 12 a day, $0).
 OBS_REFETCH_H = 2  # a stored analysis is fetched again this often, for its late reports
 OBS_MAX_AGE_H = 15  # the 12Z total serves a resort's whole day, until about 10 pm Eastern
+# DR6 (12-30): when is a number settled? NOAA's Last-Modified on the file we stored says when NOAA made that version (it reruns about
+# hourly, 12-28 12Z still rerun at 22:43Z the next day), so `issued_at` in the feed is that time, not our fetch. A version made 6 h or
+# more after the period ended is "settled" (the pages' R11 rule). Feed history 12-18..12-29, 2,345 resort-periods with a first value
+# under 6 h and a later one: a first value of 3 in. or more settled at 3+ on 280 of 326 (86%), 6 in. or more on 162 of 165 (98%).
+OBS_SETTLED_H = 6
+HEAVY_EARLY_IN = 6.0  # before then, the student's "new snow" is sized "heavy" only from this much
+
+
+def _obs_get(url: str) -> tuple[bytes, str | None] | None:
+    """(file, NOAA's Last-Modified as UTC ISO or None), or None when the file is not made yet."""
+    r = requests.get(url, headers={"User-Agent": UA}, timeout=30)
+    if r.status_code == 404:  # not made yet
+        return None
+    r.raise_for_status()
+    mod = r.headers.get("Last-Modified")
+    try:
+        mod = parsedate_to_datetime(mod).astimezone(timezone.utc).isoformat() if mod else None
+    except (TypeError, ValueError):
+        mod = None
+    return r.content, mod
 
 
 def _obs_grid(tif: bytes):
@@ -346,14 +368,6 @@ def obs_at(grid, lat: float, lon: float) -> float | None:
     return round(v, 2) if 0 <= v < 200 else None
 
 
-def _obs_get(url: str) -> bytes | None:
-    r = requests.get(url, headers={"User-Agent": UA}, timeout=30)
-    if r.status_code == 404:  # not made yet
-        return None
-    r.raise_for_status()
-    return r.content
-
-
 def refresh_observed(reg, con, now: datetime | None = None) -> str:
     """Store the newest 24 h snowfall analysis at every resort's map point: the last 12-hourly one, or the one before
     it while that is not out. At most one file is stored per call."""
@@ -364,14 +378,16 @@ def refresh_observed(reg, con, now: datetime | None = None) -> str:
         had = con.execute("select max(fetched) from snow_obs where valid=?", (valid.isoformat(),)).fetchone()[0]
         if had and datetime.fromisoformat(had) > now - timedelta(hours=OBS_REFETCH_H):
             return f"observed snow: {valid:%m-%d %HZ} analysis fresh"
-        tif = _obs_get(OBS_URL.format(v=valid))
-        if tif is None:
+        got = _obs_get(OBS_URL.format(v=valid))
+        if got is None:
             continue
+        tif, modified = got
         grid = _obs_grid(tif)
         rows = [(rid, valid.isoformat(), v, now.isoformat()) for rid, r in reg.resorts.items()
                 if r.get("lat") is not None and r.get("lon") is not None
                 and (v := obs_at(grid, float(r["lat"]), float(r["lon"]))) is not None]
         con.executemany("insert or replace into snow_obs values (?,?,?,?)", rows)
+        con.execute("insert or replace into snow_obs_file values (?,?,?)", (valid.isoformat(), modified, now.isoformat()))
         con.commit()
         return (f"observed snow: {valid:%m-%d %HZ} analysis stored for {len(rows)} resorts, "
                 f"{sum(r[2] >= OBS_SNOW_IN for r in rows)} with {OBS_SNOW_IN:g} in. or more in 24 h")
@@ -388,13 +404,27 @@ def observed(con, resort_id: str, at: datetime) -> tuple[float, datetime, str] |
     return (r[0], datetime.fromisoformat(r[1]), r[2]) if r else None
 
 
+def obs_issued(con, valid: datetime, fetched: str | None) -> tuple[datetime | None, bool]:
+    """(when NOAA made the stored version of this period's file, whether that is OBS_SETTLED_H or more after the period
+    ended). Without a Last-Modified (files stored before 12-30) our fetch time stands in: never earlier than NOAA's."""
+    ensure(con)
+    r = con.execute("select modified from snow_obs_file where valid=?", (valid.isoformat(),)).fetchone()
+    t = r[0] if r and r[0] else fetched
+    if not t:
+        return None, False
+    t = datetime.fromisoformat(t).astimezone(timezone.utc)
+    return t, t - valid >= timedelta(hours=OBS_SETTLED_H)
+
+
 def observed_block(con, resort_id: str, now: datetime | None = None) -> dict | None:
     """The feed's observed-snow block (12-19), or None without a recent analysis."""
     o = observed(con, resort_id, now or datetime.now(timezone.utc))
     if not o:
         return None
+    issued, settled = obs_issued(con, o[1], o[2])
     return {"snow_24h_in": round(o[0], 1), "period_end": o[1].isoformat(timespec="seconds"),
             "fetched_at": datetime.fromisoformat(o[2]).isoformat(timespec="seconds"),
+            "issued_at": issued.isoformat(timespec="seconds") if issued else None, "settled": settled,
             "source": "NOAA National Gridded Snowfall Analysis", "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
             "basis": "estimate from observers' reports and radar for a cell 2 to 3 miles across at the resort's map point, for the 24 "
                      "hours up to period_end; not the resort's own report, and the summit can get more"}
@@ -703,8 +733,11 @@ def size_new_snow(con, resort_id: str, at: datetime, fields: dict) -> str | None
     o = observed(con, resort_id, at)
     if not o or o[0] < HEAVY_OBS_IN:
         return None
+    settled = obs_issued(con, o[1], o[2])[1]
+    if not settled and o[0] < HEAVY_EARLY_IN:  # DR6: an early first issue of 3 to 6 in. settles under 3 one time in seven
+        return None
     f["value"] = "heavy"
-    return f"{o[0]:.1f} in. in NOAA's 24 h analysis to {o[1]:%m-%d %H}Z"
+    return f"{o[0]:.1f} in. in NOAA's 24 h analysis to {o[1]:%m-%d %H}Z" + ("" if settled else " (early issue)")
 
 
 def unlikely(con, resort_id: str, at: datetime, values: dict, confs: dict | None = None, student: bool = False) -> dict[str, str]:
