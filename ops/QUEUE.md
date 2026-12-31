@@ -1,8 +1,8 @@
 # Snowcam queue (top to bottom; the health issue and data requests come first)
 
-## S18 last_read after sunset (DR7, 12-31): live in collect 53008283492
+## S18 last_read after sunset (DR7, 12-31): CLOSED 12-31 22Z, flags live
 Pages head `last_read` "Last daylight look"; 907 of 1,674 resort-days' last cover value was read after sunset (sun to -11.8 deg). lab/last_read_twilight.py (12-05..12-31): vs next morning cover 93.9% (after-sunset last) vs 92.8% (pre-sunset last), guns 87.7/87.6, new snow 91.8/92.7; differ on 14 of 907. 7b279c9: kept, `after_sunset: true` per field and on the block. Replay of 12:21Z data: 37 of 51 flagged. Answered (family-tripwise ad11a3e0e).
-NEXT (first run after 22Z): blocks in the live feed carry the flag (East after sunset).
+12-31 22Z CLOSED: feed 22:23Z (collect 53047173619, green): 20 published last_read blocks, 45 values, 6 flagged; each flag checked against the sun at its read_at (astral, -0.833 deg): 45 of 45 right. Blocks flagged: Jay Peak, Attitash, Wildcat (21:21Z reads); Killington/Hunter/Stowe 21:21Z still before sunset. $0.
 
 ## S17 Boreal's frozen streams (12-31 05Z): CLOSED 12-31 17Z, both streams live
 Health 12-31 03Z: Boreal (published) no read since 12-30 00:18Z; both YouTube stills one image since 12-30 10:18Z. yt-scan saw no IDs: rideboreal.com is a Gatsby site, players load by script; the IDs are in /page-data/<path>/page-data.json. Base-area cam page: Dd2TT1lL36c (same lift-loading view by eye, live) + 2nfHWYFy0O4 (opening-day promo); snowstake page: pL_O2jkZxos (grey, unchanged for 20 min at 05:30Z: snowed lens or frozen).

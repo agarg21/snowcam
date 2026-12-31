@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2026-12-31T21:10Z (cloud run)
-updated: 2026-12-31T17:30Z (health green; collects 12:17Z..17:17Z green, 16:17Z dispatch missed (one-off); feed 17:32Z, 120 resorts, 82 published; API off since 12-04; 7-day recurring $0.00)
+run: none
+updated: 2026-12-31T22:30Z (health green; collects 17:17Z..22:17Z green; feed 22:23Z, 120 resorts, 82 published; API off since 12-04; 7-day recurring $0.00)
 
 ## Now
 - 120 resorts monitored (+7 S6 resorts 12-06, Pebble Creek 12-21, 6 more 12-22, all unpublished); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 85 ski pages (12-20).
@@ -28,7 +28,7 @@ updated: 2026-12-31T17:30Z (health green; collects 12:17Z..17:17Z green, 16:17Z 
 - 12-30 17Z (S16): unsure student "new snow" with NOAA 0 had snow forecast every time (50 reads, 16 days since 12-20); by eye mostly right (Powderhorn, White Pass new): no hold added.
 - 12-30 21Z: SC8 weekly check: Grand Targhee's 3 cams still one image each since 12-09 (84 fetches since 12-27); told the pages side to use 12-30 as check date (family-tripwise d6bd8b1c3). Ski Apache still frozen since 12-28 19Z; Pebble cngg black.
 - 12-31 05Z (8a31f3d, S17): Boreal's 2 frozen streams moved on its Gatsby cam pages; ytscan reads page-data, cams follow their own pages. 17Z: both live, held in a 20 in. storm (closed).
-- 12-31 17Z (7b279c9, DR7): last_read marks values read after local sunset (`after_sunset`); twilight reads kept (as good next morning). Collect 53008283492 green; first flagged blocks this evening.
+- 12-31 17Z (7b279c9, DR7): last_read marks values read after local sunset (`after_sunset`); twilight reads kept (as good next morning). Collect 53008283492 green; 22:23Z feed: 6 of 45 values flagged, 45/45 match the sun (S18 closed).
 - 12-31 01Z: S1 crowds hold scored out of sample (147 labels 12-26..28): shown 59/63 right, held 11 (8 right): kept, no change.
 - 12-29 21Z (0322cf4, SC9): NOAA's 24 h snowfall analysis is rerun about hourly; first issues moved 3 in.+ on 103 of 2,345 resort-periods (Hunter 16.1 -> 5.0 on 12-29). Refetched every 2 h, not 6; collect 52615684380: Hunter 4.3, Kirkwood 3.8, Cannon 3.1.
 
