@@ -72,11 +72,25 @@ def ps_changed(con, rid):
 # and 91% for new snow (lab/last_daylight.py, 12-05..12-19); a vote over the day's last hours does no better.
 LAST_FIELDS = ["snow_cover", "fresh_snow", "snowmaking"]
 LAST_MAX_H = 20
+# DR7 (12-31): the pages head these "Last daylight look", but 907 of 1,674 resort-days' last cover value was read after local sunset
+# (sun down to -11.8 deg at lit cams). Those reads are as good: against the next morning, cover 93.9% vs 92.8% for the last value
+# before sunset, guns 87.7 vs 87.6, new snow 91.8 vs 92.7, and they differ from the pre-sunset value on 14 of 907 (lab/last_read_twilight.py,
+# 12-05..12-31). So they stay, marked `after_sunset` (each field, and the block when its newest value is), for the pages' wording.
+SUNSET_DEG = -0.833
 
 
-def last_read(con, rid: str, allowed: set | None, retracted: dict, now: datetime) -> dict | None:
+def _after_sunset(where, ts: str) -> bool:
+    if not where or where[0] is None or where[1] is None:
+        return False
+    from astral import Observer
+    from astral.sun import elevation
+    return float(elevation(Observer(latitude=where[0], longitude=where[1]), datetime.fromisoformat(ts))) <= SUNSET_DEG
+
+
+def last_read(con, rid: str, allowed: set | None, retracted: dict, now: datetime, where: tuple | None = None) -> dict | None:
     """The last values a published resort's cams gave, each with its own time, for hours when no cam can be read. All from the
-    12 hours before the newest one, so one day's look. Checked fields only, never a retracted value; None when older than LAST_MAX_H."""
+    12 hours before the newest one, so one day's look. Checked fields only, never a retracted value; None when older than LAST_MAX_H.
+    `where` (lat, lon) marks values read after local sunset."""
     from . import weather
     fields: dict[str, dict] = {}
     newest = None
@@ -99,7 +113,14 @@ def last_read(con, rid: str, allowed: set | None, retracted: dict, now: datetime
         del fields["fresh_snow"]
     if not fields:
         return None
-    return {"read_at": max(f["read_at"] for f in fields.values()), "fields": fields}
+    for f in fields.values():
+        if _after_sunset(where, f["read_at"]):
+            f["after_sunset"] = True
+    newest = max(fields.values(), key=lambda f: f["read_at"])
+    out = {"read_at": newest["read_at"], "fields": fields}
+    if newest.get("after_sunset"):
+        out["after_sunset"] = True
+    return out
 
 
 def build(reg, con, window_min: int = 45, now: datetime | None = None) -> dict:
@@ -175,7 +196,7 @@ def build(reg, con, window_min: int = 45, now: datetime | None = None) -> dict:
                          stake_inches=stake, stake_conf=conf.get("stake_inches") if stake is not None else None)
             if not entry["fields"]:
                 try:  # an extra block: never worth a failed feed
-                    last = last_read(con, rid, allowed, out["retracted"].get(rid, {}), now)
+                    last = last_read(con, rid, allowed, out["retracted"].get(rid, {}), now, (r.get("lat"), r.get("lon")))
                 except Exception as ex:
                     last = None
                     print(f"last_read failed for {rid}: {ex!r}")

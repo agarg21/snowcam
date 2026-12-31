@@ -1495,8 +1495,9 @@ def test_feed_last_read_at_night(tmp_path):
     build = lambda t=now: feed.build(reg, con, now=t)["resorts"]["okemo"]
     e = build()
     assert e["status"] == "No read" and e["fields"] == {}  # the live part is unchanged
-    assert e["last_read"] == {"read_at": "2026-12-06T21:20:00+00:00", "fields": {
-        "snow_cover": {"value": "good", "conf": 0.9, "read_at": "2026-12-06T21:20:00+00:00"},   # newest wins
+    # DR7: Okemo's sun set at about 21:12Z on 12-06, so the 21:20Z value (and the block) is marked after_sunset; 18:20Z is not.
+    assert e["last_read"] == {"read_at": "2026-12-06T21:20:00+00:00", "after_sunset": True, "fields": {
+        "snow_cover": {"value": "good", "conf": 0.9, "read_at": "2026-12-06T21:20:00+00:00", "after_sunset": True},   # newest wins
         "fresh_snow": {"value": "none", "conf": 0.9, "read_at": "2026-12-06T18:20:00+00:00"}}}  # snowmaking unchecked, falling snow not carried
     # A retracted value is skipped, and an older one stands.
     real = feed.last_read(con, "okemo", {"snow_cover"}, {"2026-12-06T21:20:00+00:00": ["snow_cover"]}, now)
@@ -1507,6 +1508,12 @@ def test_feed_last_read_at_night(tmp_path):
     con.execute("delete from weather_hours")
     con.execute("insert into snow_obs values ('okemo','2026-12-07T00:00:00+00:00',2.0,'2026-12-07T00:20:00+00:00')")
     assert set(build()["last_read"]["fields"]) == {"snow_cover"}
+    # Without a map point nothing is marked; a value read in daylight is not.
+    assert "after_sunset" not in feed.last_read(con, "okemo", None, {}, now)
+    assert "after_sunset" not in real["fields"]["snow_cover"] and "after_sunset" not in real
+    early = feed.last_read(con, "okemo", {"snow_cover"}, {"2026-12-06T21:20:00+00:00": ["snow_cover"]}, now, (43.4, -72.72))
+    assert early == {"read_at": "2026-12-06T18:20:00+00:00", "fields": {
+        "snow_cover": {"value": "thin", "conf": 0.9, "read_at": "2026-12-06T18:20:00+00:00"}}}
     # Gone after LAST_MAX_H, and never sent beside a live read or for an unpublished resort.
     assert "last_read" not in build(datetime(2026, 12, 7, 18, 0, tzinfo=timezone.utc))
     con.execute("update publish_state set publish=0")
