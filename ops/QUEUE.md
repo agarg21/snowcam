@@ -3,7 +3,7 @@
 ## S17 Boreal's frozen streams (12-31 05Z): live in collect 52907077165, check daylight reads
 Health 12-31 03Z: Boreal (published) no read since 12-30 00:18Z; both YouTube stills one image since 12-30 10:18Z. yt-scan saw no IDs: rideboreal.com is a Gatsby site, players load by script; the IDs are in /page-data/<path>/page-data.json. Base-area cam page: Dd2TT1lL36c (same lift-loading view by eye, live) + 2nfHWYFy0O4 (opening-day promo); snowstake page: pL_O2jkZxos (grey, unchanged for 20 min at 05:30Z: snowed lens or frozen).
 8a31f3d: ytscan reads Gatsby page-data when the HTML has no IDs; per-cam `cam_page`; resort `yt_ignore`; both Boreal cams `follow: true` on their own pages. 168 tests pass. Collect 52907077165: yt-follow moved vr2d -> Dd2TT1lL36c, ndCC -> pL_O2jkZxos; night, no read yet. $0.
-NEXT (first run after 16Z): Boreal reads again from Dd2TT (moved gate passes?); pL_O2 live or stale-held (if frozen, follow re-checks its page every 12 h). Stevens Pass and Crystal forecasts failed once at 05:18Z (empty XML): look if repeated.
+NEXT (first run after 16Z): Boreal reads again from Dd2TT (moved gate passes?); pL_O2 live or stale-held (if frozen, follow re-checks its page every 12 h). Stevens Pass/Crystal forecasts (empty XML) failed again at 06:15Z, fetched fine at 07:19Z: transient, closed.
 
 ## S13 Stream cams without apt (12-22): CLOSED, live in collect 51171273654
 The 19:22Z and 20:17Z passes lost all 11 HLS stream cams (Appalachian, Massanutten, Ski Cooper, Spirit Mountain, Bryce, Cataloochee: 6 published resorts "no clear view") because `apt-get install ffmpeg` hit the step's 4-min timeout (earlier
