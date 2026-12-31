@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-31T17:23:37+00:00",
+ "generated_at": "2026-12-31T17:32:44+00:00",
  "window_minutes": 45,
  "resorts": {
   "hunter": {
@@ -16,7 +16,7 @@
     {
      "name": "Base Area",
      "role": "base",
-     "read_at": "2026-12-31T17:18:16+00:00",
+     "read_at": "2026-12-31T17:28:07+00:00",
      "no_read": null
     },
     {
@@ -116,8 +116,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -127,7 +127,7 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Hunter Mountain: good cover, no new snow, not snowing.",
-   "read_at": "2026-12-31T17:22:58+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "fresh_snow": {
      "value": "none",
@@ -190,13 +190,13 @@
     {
      "name": "Carinthia",
      "role": "trail",
-     "read_at": "2026-12-31T17:18:16+00:00",
+     "read_at": "2026-12-31T17:28:07+00:00",
      "no_read": null
     },
     {
      "name": "Main Base Area",
      "role": "base",
-     "read_at": "2026-12-31T17:18:16+00:00",
+     "read_at": "2026-12-31T17:28:07+00:00",
      "no_read": null
     }
    ],
@@ -273,10 +273,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 1.3,
+    "snow_24h_in": 1.2,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -285,8 +285,8 @@
    "status": "Fair",
    "label": "Fair",
    "verdict": "OK",
-   "line": "Mount Snow: good cover, not snowing.",
-   "read_at": "2026-12-31T17:22:58+00:00",
+   "line": "Mount Snow: good cover, base quiet, not snowing.",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
@@ -294,7 +294,11 @@
     },
     "snowmaking": {
      "value": "off",
-     "conf": 0.944
+     "conf": 0.852
+    },
+    "base_busyness": {
+     "value": "quiet",
+     "conf": 0.984
     },
     "falling_snow": {
      "value": "no",
@@ -335,13 +339,13 @@
     {
      "name": "Sugar House",
      "role": "trail",
-     "read_at": "2026-12-31T17:18:17+00:00",
+     "read_at": "2026-12-31T17:28:07+00:00",
      "no_read": null
     },
     {
      "name": "Roundhouse",
      "role": "base",
-     "read_at": "2026-12-31T17:18:17+00:00",
+     "read_at": "2026-12-31T17:28:07+00:00",
      "no_read": null
     }
    ],
@@ -421,20 +425,20 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 1.6,
+    "snow_24h_in": 2.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
     "basis": "estimate from observers' reports and radar for a cell 2 to 3 miles across at the resort's map point, for the 24 hours up to period_end; not the resort's own report, and the summit can get more"
    },
-   "status": "Busy",
-   "label": "Busy",
-   "verdict": "Busy",
-   "line": "Okemo: good cover, base busy, not snowing.",
-   "read_at": "2026-12-31T17:22:58+00:00",
+   "status": "Fair",
+   "label": "Fair",
+   "verdict": "OK",
+   "line": "Okemo: good cover, not snowing.",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
@@ -447,10 +451,6 @@
     "snowmaking": {
      "value": "off",
      "conf": 0.907
-    },
-    "base_busyness": {
-     "value": "busy",
-     "conf": 0.935
     },
     "falling_snow": {
      "value": "no",
@@ -479,7 +479,7 @@
     {
      "name": "Base",
      "role": "base",
-     "read_at": "2026-12-31T17:18:17+00:00",
+     "read_at": "2026-12-31T17:28:07+00:00",
      "no_read": null
     }
    ],
@@ -558,8 +558,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -569,15 +569,15 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Windham Mountain Club: good cover, not snowing.",
-   "read_at": "2026-12-31T17:22:58+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
-     "conf": 0.999
+     "conf": 1.0
     },
     "snowmaking": {
      "value": "off",
-     "conf": 0.84
+     "conf": 0.849
     },
     "falling_snow": {
      "value": "no",
@@ -606,7 +606,7 @@
     {
      "name": "cam_snowshed_adventure_center_1789055086",
      "role": "trail",
-     "read_at": "2026-12-31T17:18:17+00:00",
+     "read_at": "2026-12-31T17:28:07+00:00",
      "no_read": null
     },
     {
@@ -618,7 +618,7 @@
     {
      "name": "Killington mountain trails",
      "role": "trail",
-     "read_at": "2026-12-31T17:18:17+00:00",
+     "read_at": "2026-12-31T17:28:08+00:00",
      "no_read": null
     },
     {
@@ -630,19 +630,19 @@
     {
      "name": "2a8b98fa-994e-4e36-9c61-d62e00a500b0",
      "role": "trail",
-     "read_at": "2026-12-31T17:18:17+00:00",
+     "read_at": "2026-12-31T17:28:08+00:00",
      "no_read": null
     },
     {
      "name": "a0de9878-d7b7-4906-9e83-536fde35c8a9",
      "role": "trail",
-     "read_at": "2026-12-31T17:18:17+00:00",
+     "read_at": "2026-12-31T17:28:08+00:00",
      "no_read": null
     },
     {
      "name": "Trail base view",
      "role": "trail",
-     "read_at": "2026-12-31T17:18:17+00:00",
+     "read_at": "2026-12-31T17:28:08+00:00",
      "no_read": null
     }
    ],
@@ -719,10 +719,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 2.2,
+    "snow_24h_in": 2.3,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -732,7 +732,7 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Killington: good cover.",
-   "read_at": "2026-12-31T17:22:58+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
@@ -761,13 +761,13 @@
     {
      "name": "6526ffaa1c3bd6b512d2585d",
      "role": "trail",
-     "read_at": "2026-12-31T17:18:17+00:00",
+     "read_at": "2026-12-31T17:28:08+00:00",
      "no_read": null
     },
     {
      "name": "Jay Peak lift base",
      "role": "base",
-     "read_at": "2026-12-31T17:18:17+00:00",
+     "read_at": "2026-12-31T17:28:08+00:00",
      "no_read": null
     },
     {
@@ -850,10 +850,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 2.1,
+    "snow_24h_in": 2.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -863,7 +863,7 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Jay Peak: not snowing.",
-   "read_at": "2026-12-31T17:22:58+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "falling_snow": {
      "value": "no",
@@ -910,7 +910,7 @@
     {
      "name": "Village ice rink",
      "role": "base",
-     "read_at": "2026-12-31T17:18:18+00:00",
+     "read_at": "2026-12-31T17:28:08+00:00",
      "no_read": null
     }
    ],
@@ -987,10 +987,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 2.2,
+    "snow_24h_in": 2.1,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -1000,7 +1000,7 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Stowe: good cover, not snowing.",
-   "read_at": "2026-12-31T17:22:58+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
@@ -1045,7 +1045,7 @@
     {
      "name": "691f48292fc3303fedc919c3",
      "role": "trail",
-     "read_at": "2026-12-31T15:23:55+00:00",
+     "read_at": "2026-12-31T17:28:08+00:00",
      "no_read": null
     },
     {
@@ -1142,8 +1142,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -1152,8 +1152,8 @@
    "status": "Fair",
    "label": "Fair",
    "verdict": "OK",
-   "line": "Holiday Valley: good cover, no new snow, snowmaking on, not snowing.",
-   "read_at": "2026-12-31T17:22:58+00:00",
+   "line": "Holiday Valley: good cover, no new snow, not snowing.",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "fresh_snow": {
      "value": "none",
@@ -1164,8 +1164,8 @@
      "conf": 0.993
     },
     "snowmaking": {
-     "value": "on",
-     "conf": 1.0
+     "value": "off",
+     "conf": 0.997
     },
     "falling_snow": {
      "value": "no",
@@ -1194,7 +1194,7 @@
     {
      "name": "Gate House base plaza",
      "role": "base",
-     "read_at": "2026-12-31T17:18:18+00:00",
+     "read_at": "2026-12-31T17:28:08+00:00",
      "no_read": null
     },
     {
@@ -1218,7 +1218,7 @@
     {
      "name": "Sugarbush base lodge",
      "role": "base",
-     "read_at": "2026-12-31T17:18:18+00:00",
+     "read_at": "2026-12-31T17:28:09+00:00",
      "no_read": null
     }
    ],
@@ -1295,10 +1295,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 1.5,
+    "snow_24h_in": 1.2,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -1308,23 +1308,23 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Sugarbush: good cover, snowmaking on, base normal, not snowing.",
-   "read_at": "2026-12-31T17:22:58+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
-     "conf": 0.979
+     "conf": 0.985
     },
     "snowmaking": {
      "value": "on",
-     "conf": 0.99
+     "conf": 0.928
     },
     "base_busyness": {
      "value": "normal",
-     "conf": 0.837
+     "conf": 0.828
     },
     "falling_snow": {
      "value": "no",
-     "conf": 0.993
+     "conf": 0.998
     }
    },
    "stake_inches": null,
@@ -1349,31 +1349,31 @@
     {
      "name": "Snow Bowl trail",
      "role": "trail",
-     "read_at": "2026-12-31T17:18:18+00:00",
+     "read_at": "2026-12-31T17:28:09+00:00",
      "no_read": null
     },
     {
      "name": "Sun Bowl Base",
      "role": "base",
-     "read_at": "2026-12-31T17:18:18+00:00",
+     "read_at": "2026-12-31T17:28:09+00:00",
      "no_read": null
     },
     {
      "name": "Mid Mountain trail",
      "role": "trail",
-     "read_at": "2026-12-31T17:18:18+00:00",
+     "read_at": "2026-12-31T17:28:09+00:00",
      "no_read": null
     },
     {
      "name": "Stratton Main Base",
      "role": "base",
-     "read_at": "2026-12-31T17:18:18+00:00",
+     "read_at": "2026-12-31T17:28:09+00:00",
      "no_read": null
     },
     {
      "name": "yt:SqWPtm63rJc",
      "role": "trail",
-     "read_at": "2026-12-31T17:18:18+00:00",
+     "read_at": "2026-12-31T17:28:09+00:00",
      "no_read": null
     }
    ],
@@ -1450,10 +1450,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 1.6,
+    "snow_24h_in": 1.7,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -1463,7 +1463,7 @@
    "label": "Busy",
    "verdict": "Busy",
    "line": "Stratton: good cover, snowmaking on, base busy, not snowing.",
-   "read_at": "2026-12-31T17:22:58+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
@@ -1471,7 +1471,7 @@
     },
     "visibility": {
      "value": "clear",
-     "conf": 0.984
+     "conf": 0.968
     },
     "snowmaking": {
      "value": "on",
@@ -1479,7 +1479,7 @@
     },
     "base_busyness": {
      "value": "busy",
-     "conf": 0.998
+     "conf": 1.0
     },
     "falling_snow": {
      "value": "no",
@@ -1611,8 +1611,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -1622,7 +1622,7 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Seven Springs: good cover, snowmaking on, not snowing.",
-   "read_at": "2026-12-31T17:22:58+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
@@ -1772,8 +1772,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -1783,7 +1783,7 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Breckenridge: good cover, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
@@ -1824,7 +1824,7 @@
     {
      "name": "Park City ridge panorama",
      "role": "summit",
-     "read_at": "2026-12-31T17:18:19+00:00",
+     "read_at": "2026-12-31T17:28:10+00:00",
      "no_read": null
     },
     {
@@ -1848,7 +1848,7 @@
     {
      "name": "parkcitycnskibeach",
      "role": "base",
-     "read_at": "2026-12-31T17:18:19+00:00",
+     "read_at": "2026-12-31T17:28:10+00:00",
      "no_read": null
     },
     {
@@ -1860,7 +1860,7 @@
     {
      "name": "parkcitymtnvillage",
      "role": "base",
-     "read_at": "2026-12-31T17:18:20+00:00",
+     "read_at": "2026-12-31T17:28:10+00:00",
      "no_read": null
     }
    ],
@@ -1955,10 +1955,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 0.0,
+    "snow_24h_in": 0.2,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -2098,10 +2098,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 0.1,
+    "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -2128,7 +2128,7 @@
     {
      "name": "Base plaza clock tower",
      "role": "base",
-     "read_at": "2026-12-31T17:18:21+00:00",
+     "read_at": "2026-12-31T17:28:11+00:00",
      "no_read": null
     },
     {
@@ -2146,7 +2146,7 @@
     {
      "name": "Daisy lift bottom",
      "role": "trail",
-     "read_at": "2026-12-31T17:18:21+00:00",
+     "read_at": "2026-12-31T17:28:12+00:00",
      "no_read": null
     },
     {
@@ -2244,8 +2244,8 @@
    "observed_snow": {
     "snow_24h_in": 2.7,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -2408,10 +2408,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 0.7,
+    "snow_24h_in": 1.1,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -2421,7 +2421,7 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Alta: good cover, snowing now.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
@@ -2458,25 +2458,25 @@
     {
      "name": "teewinot.jpg",
      "role": "summit",
-     "read_at": "2026-12-31T17:18:22+00:00",
+     "read_at": "2026-12-31T17:28:13+00:00",
      "no_read": null
     },
     {
      "name": "Jackson Hole summit ridge",
      "role": "summit",
-     "read_at": "2026-12-31T17:18:22+00:00",
+     "read_at": "2026-12-31T17:28:13+00:00",
      "no_read": null
     },
     {
      "name": "Jackson Hole base lift",
      "role": "base",
-     "read_at": "2026-12-31T17:18:22+00:00",
+     "read_at": "2026-12-31T17:28:13+00:00",
      "no_read": null
     },
     {
      "name": "Base village ice rink",
      "role": "base",
-     "read_at": "2026-12-31T15:23:59+00:00",
+     "read_at": "2026-12-31T17:28:13+00:00",
      "no_read": null
     }
    ],
@@ -2575,10 +2575,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 10.1,
+    "snow_24h_in": 9.5,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -2605,13 +2605,13 @@
     {
      "name": "Top of Outback",
      "role": "summit",
-     "read_at": "2026-12-31T17:18:22+00:00",
+     "read_at": "2026-12-31T17:28:13+00:00",
      "no_read": null
     },
     {
      "name": "Top of Cloudchaser",
      "role": "summit",
-     "read_at": "2026-12-31T17:18:22+00:00",
+     "read_at": "2026-12-31T17:28:13+00:00",
      "no_read": null
     },
     {
@@ -2716,10 +2716,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 7.9,
+    "snow_24h_in": 5.5,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -2729,7 +2729,7 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Mt Bachelor: good cover, snowing now.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
@@ -2737,11 +2737,11 @@
     },
     "snowmaking": {
      "value": "off",
-     "conf": 0.993
+     "conf": 0.998
     },
     "falling_snow": {
      "value": "yes",
-     "conf": 0.99
+     "conf": 0.999
     }
    },
    "stake_inches": null,
@@ -2778,7 +2778,7 @@
     {
      "name": "Winter Park town view",
      "role": "base",
-     "read_at": "2026-12-31T17:18:22+00:00",
+     "read_at": "2026-12-31T17:28:13+00:00",
      "no_read": null
     }
    ],
@@ -2873,8 +2873,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -2884,7 +2884,7 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Winter Park: good cover, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
@@ -2896,7 +2896,7 @@
     },
     "snowmaking": {
      "value": "off",
-     "conf": 0.926
+     "conf": 0.946
     },
     "falling_snow": {
      "value": "no",
@@ -3045,10 +3045,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 0.6,
+    "snow_24h_in": 1.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -3058,7 +3058,7 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Snowbird: good cover.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
@@ -3190,10 +3190,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 0.5,
+    "snow_24h_in": 0.8,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -3220,31 +3220,31 @@
     {
      "name": "Timberline Lodge front",
      "role": "base",
-     "read_at": "2026-12-31T17:18:24+00:00",
+     "read_at": "2026-12-31T17:28:15+00:00",
      "no_read": null
     },
     {
      "name": "pucci.jpg",
      "role": "base",
-     "read_at": "2026-12-31T17:18:24+00:00",
+     "read_at": "2026-12-31T17:28:15+00:00",
      "no_read": null
     },
     {
      "name": "Lift terminal and tower",
      "role": "trail",
-     "read_at": "2026-12-31T17:18:24+00:00",
+     "read_at": "2026-12-31T17:28:15+00:00",
      "no_read": null
     },
     {
      "name": "Chairlift line, Timberline",
      "role": "trail",
-     "read_at": "2026-12-31T17:18:24+00:00",
+     "read_at": "2026-12-31T17:28:16+00:00",
      "no_read": null
     },
     {
      "name": "Timberline parking lot",
      "role": "base",
-     "read_at": "2026-12-31T17:18:24+00:00",
+     "read_at": "2026-12-31T17:28:16+00:00",
      "no_read": null
     },
     {
@@ -3348,10 +3348,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 3.0,
+    "snow_24h_in": 1.4,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -3361,7 +3361,7 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Timberline Lodge: good cover.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
@@ -3516,10 +3516,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 19.7,
+    "snow_24h_in": 15.5,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -3529,7 +3529,7 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Heavenly: good cover.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
@@ -3582,7 +3582,7 @@
     {
      "name": "Keystone bridge base",
      "role": "base",
-     "read_at": "2026-12-31T17:18:25+00:00",
+     "read_at": "2026-12-31T17:28:18+00:00",
      "no_read": null
     },
     {
@@ -3682,8 +3682,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -3728,7 +3728,7 @@
     {
      "name": "cam_copper_mountain___center_village_179",
      "role": "base",
-     "read_at": "2026-12-31T17:18:25+00:00",
+     "read_at": "2026-12-31T17:28:18+00:00",
      "no_read": null
     },
     {
@@ -3829,8 +3829,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -3840,7 +3840,7 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Copper Mountain: good cover, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
@@ -3889,7 +3889,7 @@
     {
      "name": "Summit lift top",
      "role": "summit",
-     "read_at": "2026-12-31T17:18:26+00:00",
+     "read_at": "2026-12-31T17:28:19+00:00",
      "no_read": null
     }
    ],
@@ -3991,10 +3991,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 0.2,
+    "snow_24h_in": 1.3,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -4004,7 +4004,7 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Bogus Basin: good cover.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
@@ -4033,13 +4033,13 @@
     {
      "name": "yt:7INfYvwClC0",
      "role": "trail",
-     "read_at": "2026-12-31T17:18:26+00:00",
+     "read_at": "2026-12-31T17:28:19+00:00",
      "no_read": null
     },
     {
      "name": "yt:aanmce5KMZI",
      "role": "trail",
-     "read_at": "2026-12-31T17:18:26+00:00",
+     "read_at": "2026-12-31T17:28:19+00:00",
      "no_read": null
     },
     {
@@ -4051,7 +4051,7 @@
     {
      "name": "Schweitzer summit chairlift",
      "role": "summit",
-     "read_at": "2026-12-31T17:18:26+00:00",
+     "read_at": "2026-12-31T17:28:19+00:00",
      "no_read": null
     },
     {
@@ -4063,7 +4063,7 @@
     {
      "name": "Schweitzer chairlift tower",
      "role": "trail",
-     "read_at": "2026-12-31T17:18:26+00:00",
+     "read_at": "2026-12-31T17:28:19+00:00",
      "no_read": null
     }
    ],
@@ -4159,10 +4159,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 6.8,
+    "snow_24h_in": 11.2,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -4172,11 +4172,11 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Schweitzer: not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snowmaking": {
      "value": "off",
-     "conf": 0.994
+     "conf": 0.991
     },
     "falling_snow": {
      "value": "no",
@@ -4316,10 +4316,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 23.7,
+    "snow_24h_in": 15.9,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -4329,7 +4329,7 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Kirkwood: good cover.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
@@ -4374,13 +4374,13 @@
     {
      "name": "northstarmidmountain",
      "role": "trail",
-     "read_at": "2026-12-31T17:18:26+00:00",
+     "read_at": "2026-12-31T17:28:20+00:00",
      "no_read": null
     },
     {
      "name": "Northstar Village rink",
      "role": "base",
-     "read_at": "2026-12-31T17:18:26+00:00",
+     "read_at": "2026-12-31T17:28:20+00:00",
      "no_read": null
     }
    ],
@@ -4484,10 +4484,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 18.8,
+    "snow_24h_in": 22.2,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -4497,11 +4497,11 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Northstar: good cover, snowing now.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
-     "conf": 0.995
+     "conf": 1.0
     },
     "falling_snow": {
      "value": "yes",
@@ -4536,7 +4536,7 @@
     {
      "name": "Wolf Creek base lodge",
      "role": "base",
-     "read_at": "2026-12-31T17:18:26+00:00",
+     "read_at": "2026-12-31T17:28:20+00:00",
      "no_read": null
     },
     {
@@ -4633,8 +4633,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -4644,19 +4644,19 @@
    "label": "Busy",
    "verdict": "Busy",
    "line": "Wolf Creek: good cover, base busy, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
-     "conf": 1.0
+     "conf": 0.999
     },
     "snowmaking": {
      "value": "off",
-     "conf": 0.996
+     "conf": 0.998
     },
     "base_busyness": {
      "value": "busy",
-     "conf": 0.971
+     "conf": 0.979
     },
     "falling_snow": {
      "value": "no",
@@ -4685,19 +4685,19 @@
     {
      "name": "Crestedbuttebase",
      "role": "base",
-     "read_at": "2026-12-31T17:18:26+00:00",
+     "read_at": "2026-12-31T17:28:21+00:00",
      "no_read": null
     },
     {
      "name": "Crestedbuttebar",
      "role": "base",
-     "read_at": "2026-12-31T17:18:26+00:00",
+     "read_at": "2026-12-31T17:28:21+00:00",
      "no_read": null
     },
     {
      "name": "Base lift loading area",
      "role": "base",
-     "read_at": "2026-12-31T17:18:26+00:00",
+     "read_at": "2026-12-31T17:28:21+00:00",
      "no_read": null
     }
    ],
@@ -4787,8 +4787,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -4798,7 +4798,7 @@
    "label": "Busy",
    "verdict": "Busy",
    "line": "Crested Butte: good cover, base busy, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
@@ -4806,11 +4806,11 @@
     },
     "snowmaking": {
      "value": "off",
-     "conf": 0.987
+     "conf": 0.992
     },
     "base_busyness": {
      "value": "busy",
-     "conf": 0.987
+     "conf": 0.993
     },
     "falling_snow": {
      "value": "no",
@@ -4839,7 +4839,7 @@
     {
      "name": "Telluride base slope",
      "role": "base",
-     "read_at": "2026-12-31T17:18:26+00:00",
+     "read_at": "2026-12-31T17:28:22+00:00",
      "no_read": null
     },
     {
@@ -4948,8 +4948,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -4959,7 +4959,7 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Telluride: good cover, no new snow, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "fresh_snow": {
      "value": "none",
@@ -5004,7 +5004,7 @@
     {
      "name": "Boyne Mountain base village",
      "role": "base",
-     "read_at": "2026-12-31T17:18:27+00:00",
+     "read_at": "2026-12-31T17:28:23+00:00",
      "no_read": null
     },
     {
@@ -5034,7 +5034,7 @@
     {
      "name": "Boyne Mountain base slope",
      "role": "base",
-     "read_at": "2026-12-31T17:18:27+00:00",
+     "read_at": "2026-12-31T17:28:23+00:00",
      "no_read": null
     },
     {
@@ -5127,8 +5127,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -5138,11 +5138,11 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Boyne Mountain: good cover, no new snow, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "fresh_snow": {
      "value": "none",
-     "conf": 0.99
+     "conf": 0.984
     },
     "snow_cover": {
      "value": "good",
@@ -5183,7 +5183,7 @@
     {
      "name": "Crystal Mountain summit panorama",
      "role": "summit",
-     "read_at": "2026-12-31T17:18:27+00:00",
+     "read_at": "2026-12-31T17:28:23+00:00",
      "no_read": null
     }
    ],
@@ -5280,10 +5280,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 2.1,
+    "snow_24h_in": 4.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -5293,15 +5293,15 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Crystal Mountain: good cover.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
-     "conf": 0.997
+     "conf": 0.996
     },
     "snowmaking": {
      "value": "off",
-     "conf": 0.997
+     "conf": 0.996
     }
    },
    "stake_inches": null,
@@ -5420,10 +5420,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 2.1,
+    "snow_24h_in": 1.7,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -5450,7 +5450,7 @@
     {
      "name": "base",
      "role": "base",
-     "read_at": "2026-12-31T17:18:27+00:00",
+     "read_at": "2026-12-31T17:28:23+00:00",
      "no_read": null
     },
     {
@@ -5551,8 +5551,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -5562,7 +5562,7 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Arapahoe Basin: no new snow, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "fresh_snow": {
      "value": "none",
@@ -5831,8 +5831,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -5842,7 +5842,7 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Aspen Snowmass: good cover, no new snow, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "fresh_snow": {
      "value": "none",
@@ -5983,8 +5983,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -5994,7 +5994,7 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Beaver Creek: good cover, no new snow, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "fresh_snow": {
      "value": "none",
@@ -6039,7 +6039,7 @@
     {
      "name": "ipcam:summit",
      "role": "summit",
-     "read_at": "2026-12-31T17:18:28+00:00",
+     "read_at": "2026-12-31T17:28:25+00:00",
      "no_read": null
     }
    ],
@@ -6118,10 +6118,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 0.8,
+    "snow_24h_in": 1.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -6263,10 +6263,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 25.9,
+    "snow_24h_in": 18.1,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -6276,7 +6276,7 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Sierra-at-Tahoe: good cover.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
@@ -6309,13 +6309,13 @@
     {
      "name": "base",
      "role": "base",
-     "read_at": "2026-12-31T17:18:28+00:00",
+     "read_at": "2026-12-31T17:28:26+00:00",
      "no_read": null
     },
     {
      "name": "Taos base chairlift",
      "role": "base",
-     "read_at": "2026-12-31T17:18:28+00:00",
+     "read_at": "2026-12-31T17:28:26+00:00",
      "no_read": null
     },
     {
@@ -6406,8 +6406,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -6417,11 +6417,11 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Taos Ski Valley: good cover, base normal, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
-     "conf": 1.0
+     "conf": 0.998
     },
     "visibility": {
      "value": "clear",
@@ -6433,7 +6433,7 @@
     },
     "base_busyness": {
      "value": "normal",
-     "conf": 0.747
+     "conf": 0.76
     },
     "falling_snow": {
      "value": "no",
@@ -6575,10 +6575,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 9.1,
+    "snow_24h_in": 10.4,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -6588,7 +6588,7 @@
    "label": "No read",
    "verdict": "No read",
    "line": "Grand Targhee: no clear view right now (the cam image is frozen).",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {},
    "stake_inches": null,
    "stake_conf": null,
@@ -6618,19 +6618,19 @@
     {
      "name": "Base Lodge slope",
      "role": "base",
-     "read_at": "2026-12-31T17:18:28+00:00",
+     "read_at": "2026-12-31T17:28:27+00:00",
      "no_read": null
     },
     {
      "name": "Base lift loading area",
      "role": "base",
-     "read_at": "2026-12-31T17:18:28+00:00",
+     "read_at": "2026-12-31T17:28:27+00:00",
      "no_read": null
     },
     {
      "name": "Whitefish summit panorama",
      "role": "summit",
-     "read_at": "2026-12-31T17:18:28+00:00",
+     "read_at": "2026-12-31T17:28:27+00:00",
      "no_read": null
     }
    ],
@@ -6717,10 +6717,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 2.4,
+    "snow_24h_in": 2.3,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -6730,7 +6730,7 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Whitefish Mountain: good cover, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
@@ -6867,8 +6867,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -6878,7 +6878,7 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Eldora: good cover, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
@@ -6915,7 +6915,7 @@
     {
      "name": "yt:kTgqKDE1Sx8",
      "role": "trail",
-     "read_at": "2026-12-31T17:18:29+00:00",
+     "read_at": "2026-12-31T17:28:28+00:00",
      "no_read": null
     }
    ],
@@ -6994,8 +6994,8 @@
    "observed_snow": {
     "snow_24h_in": 2.5,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -7005,19 +7005,19 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Smugglers' Notch: good cover, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
-     "conf": 0.996
+     "conf": 0.999
     },
     "snowmaking": {
      "value": "off",
-     "conf": 0.999
+     "conf": 0.998
     },
     "falling_snow": {
      "value": "no",
-     "conf": 0.937
+     "conf": 0.977
     }
    },
    "stake_inches": null,
@@ -7048,13 +7048,13 @@
     {
      "name": "yt:NSiItCGabfo",
      "role": "trail",
-     "read_at": "2026-12-31T17:18:29+00:00",
+     "read_at": "2026-12-31T17:28:28+00:00",
      "no_read": null
     },
     {
      "name": "yt:Yx3QmuKfwjY",
      "role": "trail",
-     "read_at": "2026-12-31T17:18:29+00:00",
+     "read_at": "2026-12-31T17:28:28+00:00",
      "no_read": null
     },
     {
@@ -7066,7 +7066,7 @@
     {
      "name": "Solitude trail map junction",
      "role": "trail",
-     "read_at": "2026-12-31T17:18:29+00:00",
+     "read_at": "2026-12-31T17:28:28+00:00",
      "no_read": null
     },
     {
@@ -7078,7 +7078,7 @@
     {
      "name": "Chairlift loading area",
      "role": "base",
-     "read_at": "2026-12-31T17:18:29+00:00",
+     "read_at": "2026-12-31T17:28:28+00:00",
      "no_read": null
     }
    ],
@@ -7173,10 +7173,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 0.4,
+    "snow_24h_in": 1.1,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -7186,7 +7186,7 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Solitude: good cover, snowing now.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
@@ -7223,7 +7223,7 @@
     {
      "name": "Base area deck view",
      "role": "base",
-     "read_at": "2026-12-31T17:18:29+00:00",
+     "read_at": "2026-12-31T17:28:28+00:00",
      "no_read": null
     },
     {
@@ -7320,10 +7320,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 6.1,
+    "snow_24h_in": 10.3,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -7332,8 +7332,8 @@
    "status": "Fair",
    "label": "Fair",
    "verdict": "OK",
-   "line": "49 Degrees North: good cover, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "line": "49 Degrees North: good cover, base normal, not snowing.",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
@@ -7342,6 +7342,10 @@
     "snowmaking": {
      "value": "off",
      "conf": 0.996
+    },
+    "base_busyness": {
+     "value": "normal",
+     "conf": 0.737
     },
     "falling_snow": {
      "value": "no",
@@ -7370,7 +7374,7 @@
     {
      "name": "Afton Alps lift base",
      "role": "base",
-     "read_at": "2026-12-31T17:18:29+00:00",
+     "read_at": "2026-12-31T17:28:28+00:00",
      "no_read": null
     },
     {
@@ -7472,8 +7476,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -7482,8 +7486,8 @@
    "status": "Fair",
    "label": "Fair",
    "verdict": "OK",
-   "line": "Afton Alps: good cover, no new snow, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "line": "Afton Alps: good cover, no new snow, base normal, not snowing.",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "fresh_snow": {
      "value": "none",
@@ -7495,7 +7499,11 @@
     },
     "snowmaking": {
      "value": "off",
-     "conf": 0.975
+     "conf": 0.962
+    },
+    "base_busyness": {
+     "value": "normal",
+     "conf": 0.877
     },
     "falling_snow": {
      "value": "no",
@@ -7530,7 +7538,7 @@
     {
      "name": "Lift loading area",
      "role": "base",
-     "read_at": "2026-12-31T17:18:29+00:00",
+     "read_at": "2026-12-31T17:28:29+00:00",
      "no_read": null
     },
     {
@@ -7554,7 +7562,7 @@
     {
      "name": "Angel Fire base lift",
      "role": "base",
-     "read_at": "2026-12-31T17:18:29+00:00",
+     "read_at": "2026-12-31T17:28:30+00:00",
      "no_read": null
     },
     {
@@ -7646,8 +7654,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -7657,7 +7665,7 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Angel Fire: good cover, no new snow, base quiet, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "fresh_snow": {
      "value": "none",
@@ -7673,7 +7681,7 @@
     },
     "base_busyness": {
      "value": "quiet",
-     "conf": 0.852
+     "conf": 0.776
     },
     "falling_snow": {
      "value": "no",
@@ -7702,13 +7710,13 @@
     {
      "name": "Attitash lift base area",
      "role": "base",
-     "read_at": "2026-12-31T17:18:30+00:00",
+     "read_at": "2026-12-31T17:28:30+00:00",
      "no_read": null
     },
     {
      "name": "attitash1",
      "role": "trail",
-     "read_at": "2026-12-31T17:18:30+00:00",
+     "read_at": "2026-12-31T17:28:31+00:00",
      "no_read": null
     },
     {
@@ -7793,8 +7801,8 @@
    "observed_snow": {
     "snow_24h_in": 0.1,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -7803,8 +7811,8 @@
    "status": "Thin cover",
    "label": "Thin cover",
    "verdict": "Thin cover",
-   "line": "Attitash: thin cover, no new snow.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "line": "Attitash: thin cover, no new snow, base normal.",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "fresh_snow": {
      "value": "none",
@@ -7812,11 +7820,15 @@
     },
     "snow_cover": {
      "value": "thin",
-     "conf": 0.998
+     "conf": 0.996
     },
     "snowmaking": {
      "value": "off",
-     "conf": 0.985
+     "conf": 0.983
+    },
+    "base_busyness": {
+     "value": "normal",
+     "conf": 0.825
     }
    },
    "stake_inches": null,
@@ -7934,8 +7946,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -7945,7 +7957,7 @@
    "label": "Thin cover",
    "verdict": "Thin cover",
    "line": "Bear Creek: thin cover, no new snow, base quiet, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "fresh_snow": {
      "value": "none",
@@ -8101,10 +8113,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 20.4,
+    "snow_24h_in": 21.9,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -8114,7 +8126,7 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Bear Valley: good cover.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
@@ -8236,8 +8248,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -8377,10 +8389,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 20.5,
+    "snow_24h_in": 20.3,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -8390,7 +8402,7 @@
    "label": "No read",
    "verdict": "No read",
    "line": "Boreal: no clear view right now (fog, whiteout or a covered lens).",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {},
    "stake_inches": null,
    "stake_conf": null,
@@ -8414,13 +8426,13 @@
     {
      "name": "brandywine1",
      "role": "trail",
-     "read_at": "2026-12-31T15:24:12+00:00",
+     "read_at": "2026-12-31T17:28:32+00:00",
      "no_read": null
     },
     {
      "name": "Chairlift slope line",
      "role": "trail",
-     "read_at": "2026-12-31T15:24:12+00:00",
+     "read_at": "2026-12-31T17:28:32+00:00",
      "no_read": null
     },
     {
@@ -8508,8 +8520,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -8519,7 +8531,7 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Boston Mills Brandywine: good cover, no new snow, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "fresh_snow": {
      "value": "none",
@@ -8527,11 +8539,11 @@
     },
     "snow_cover": {
      "value": "good",
-     "conf": 1.0
+     "conf": 0.999
     },
     "snowmaking": {
      "value": "off",
-     "conf": 0.918
+     "conf": 0.98
     },
     "falling_snow": {
      "value": "no",
@@ -8654,8 +8666,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -8768,10 +8780,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 1.9,
+    "snow_24h_in": 2.1,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -8895,8 +8907,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -8906,7 +8918,7 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Bristol Mountain: good cover, no new snow, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "fresh_snow": {
      "value": "none",
@@ -8947,7 +8959,7 @@
     {
      "name": "57f003e0",
      "role": "trail",
-     "read_at": "2026-12-31T17:18:31+00:00",
+     "read_at": "2026-12-31T17:28:34+00:00",
      "no_read": null
     },
     {
@@ -9030,10 +9042,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 1.8,
+    "snow_24h_in": 1.9,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -9043,18 +9055,22 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Bromley: good cover.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
      "conf": 1.0
+    },
+    "snowmaking": {
+     "value": "off",
+     "conf": 0.981
     }
    },
    "stake_inches": null,
    "stake_conf": null,
    "check": {
     "reads": 49,
-    "agreement": 1.0,
+    "agreement": 0.987,
     "at": "2026-11-29T14:19:40+00:00"
    }
   },
@@ -9162,8 +9178,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -9173,7 +9189,7 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Buck Hill: good cover, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
@@ -9206,7 +9222,7 @@
     {
      "name": "yt:DYIAd-5x48w",
      "role": "trail",
-     "read_at": "2026-12-31T15:24:13+00:00",
+     "read_at": "2026-12-31T17:28:35+00:00",
      "no_read": null
     },
     {
@@ -9299,8 +9315,8 @@
    "observed_snow": {
     "snow_24h_in": 0.1,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -9310,11 +9326,11 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Caberfae Peaks: good cover, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
-     "conf": 0.996
+     "conf": 0.992
     },
     "snowmaking": {
      "value": "off",
@@ -9347,7 +9363,7 @@
     {
      "name": "Canaan base lift area",
      "role": "base",
-     "read_at": "2026-12-31T17:18:31+00:00",
+     "read_at": "2026-12-31T17:28:35+00:00",
      "no_read": null
     },
     {
@@ -9446,10 +9462,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 0.1,
+    "snow_24h_in": 0.2,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -9458,16 +9474,20 @@
    "status": "Fair",
    "label": "Fair",
    "verdict": "OK",
-   "line": "Canaan Valley: good cover, snowmaking on, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "line": "Canaan Valley: good cover, snowmaking on, base normal, not snowing.",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
-     "conf": 0.999
+     "conf": 0.998
     },
     "snowmaking": {
      "value": "on",
      "conf": 0.921
+    },
+    "base_busyness": {
+     "value": "normal",
+     "conf": 0.736
     },
     "falling_snow": {
      "value": "no",
@@ -9496,13 +9516,13 @@
     {
      "name": "Crotched chairlift trail",
      "role": "trail",
-     "read_at": "2026-12-31T17:18:31+00:00",
+     "read_at": "2026-12-31T17:28:35+00:00",
      "no_read": null
     },
     {
      "name": "Summit trail junction",
      "role": "summit",
-     "read_at": "2026-12-31T17:18:31+00:00",
+     "read_at": "2026-12-31T17:28:35+00:00",
      "no_read": null
     }
    ],
@@ -9583,10 +9603,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 0.1,
+    "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -9596,23 +9616,23 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Crotched Mountain: good cover, no new snow, snowmaking on, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "fresh_snow": {
      "value": "none",
-     "conf": 0.997
+     "conf": 0.989
     },
     "snow_cover": {
      "value": "good",
-     "conf": 0.971
+     "conf": 0.966
     },
     "snowmaking": {
      "value": "on",
-     "conf": 1.0
+     "conf": 0.999
     },
     "falling_snow": {
      "value": "no",
-     "conf": 0.996
+     "conf": 0.999
     }
    },
    "stake_inches": null,
@@ -9643,7 +9663,7 @@
     {
      "name": "bd7c2439",
      "role": "trail",
-     "read_at": "2026-12-31T17:18:31+00:00",
+     "read_at": "2026-12-31T17:28:35+00:00",
      "no_read": null
     }
    ],
@@ -9749,10 +9769,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 16.1,
+    "snow_24h_in": 11.5,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -9762,7 +9782,7 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Diamond Peak: good cover.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
@@ -9893,10 +9913,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 11.7,
+    "snow_24h_in": 13.6,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -9906,7 +9926,7 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Dodge Ridge: good cover.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
@@ -9939,7 +9959,7 @@
     {
      "name": "Lift base and deck",
      "role": "trail",
-     "read_at": "2026-12-31T17:18:31+00:00",
+     "read_at": "2026-12-31T17:28:35+00:00",
      "no_read": null
     }
    ],
@@ -10045,10 +10065,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 20.5,
+    "snow_24h_in": 20.3,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -10075,7 +10095,7 @@
     {
      "name": "Granby Ranch base area",
      "role": "base",
-     "read_at": "2026-12-31T17:18:31+00:00",
+     "read_at": "2026-12-31T17:28:35+00:00",
      "no_read": null
     }
    ],
@@ -10162,8 +10182,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -10173,19 +10193,19 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Granby Ranch: good cover, no new snow, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "fresh_snow": {
      "value": "none",
-     "conf": 0.973
+     "conf": 0.958
     },
     "snow_cover": {
      "value": "good",
-     "conf": 0.997
+     "conf": 0.998
     },
     "snowmaking": {
      "value": "off",
-     "conf": 0.989
+     "conf": 0.992
     },
     "falling_snow": {
      "value": "no",
@@ -10298,10 +10318,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 2.4,
+    "snow_24h_in": 1.3,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -10414,8 +10434,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -10527,8 +10547,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -10538,7 +10558,7 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Hidden Valley PA: good cover.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
@@ -10571,7 +10591,7 @@
     {
      "name": "Lower trail and lift",
      "role": "trail",
-     "read_at": "2026-12-31T15:17:11+00:00",
+     "read_at": "2026-12-31T17:28:35+00:00",
      "no_read": null
     },
     {
@@ -10667,8 +10687,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -10678,7 +10698,7 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Jack Frost Big Boulder: good cover, no new snow, snowmaking on.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "fresh_snow": {
      "value": "none",
@@ -10686,11 +10706,11 @@
     },
     "snow_cover": {
      "value": "good",
-     "conf": 0.999
+     "conf": 0.998
     },
     "snowmaking": {
      "value": "on",
-     "conf": 0.968
+     "conf": 0.992
     }
    },
    "stake_inches": null,
@@ -10733,7 +10753,7 @@
     {
      "name": "Summit lift top",
      "role": "summit",
-     "read_at": "2026-12-31T15:24:14+00:00",
+     "read_at": "2026-12-31T17:28:36+00:00",
      "no_read": null
     },
     {
@@ -10822,8 +10842,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -10833,7 +10853,7 @@
    "label": "Thin cover",
    "verdict": "Thin cover",
    "line": "Liberty: thin cover, no new snow, base quiet, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "fresh_snow": {
      "value": "none",
@@ -10878,19 +10898,19 @@
     {
      "name": "Summit lift top",
      "role": "summit",
-     "read_at": "2026-12-31T17:18:32+00:00",
+     "read_at": "2026-12-31T17:28:36+00:00",
      "no_read": null
     },
     {
      "name": "Chair 1 base",
      "role": "base",
-     "read_at": "2026-12-31T17:18:32+00:00",
+     "read_at": "2026-12-31T17:28:36+00:00",
      "no_read": null
     },
     {
      "name": "Chair 4 base",
      "role": "base",
-     "read_at": "2026-12-31T17:18:33+00:00",
+     "read_at": "2026-12-31T17:28:36+00:00",
      "no_read": null
     }
    ],
@@ -10983,10 +11003,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 2.7,
+    "snow_24h_in": 3.5,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -10995,8 +11015,8 @@
    "status": "Fair",
    "label": "Fair",
    "verdict": "OK",
-   "line": "Lookout Pass: good cover, base quiet.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "line": "Lookout Pass: good cover.",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
@@ -11004,11 +11024,7 @@
     },
     "snowmaking": {
      "value": "off",
-     "conf": 0.994
-    },
-    "base_busyness": {
-     "value": "quiet",
-     "conf": 0.854
+     "conf": 0.985
     }
    },
    "stake_inches": null,
@@ -11126,8 +11142,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -11154,13 +11170,13 @@
     {
      "name": "yt:wVOqgmbvCrY",
      "role": "trail",
-     "read_at": "2026-12-31T17:18:33+00:00",
+     "read_at": "2026-12-31T17:28:37+00:00",
      "no_read": null
     },
     {
      "name": "yt:m31OIfdFY_c",
      "role": "trail",
-     "read_at": "2026-12-31T17:18:33+00:00",
+     "read_at": "2026-12-31T17:28:37+00:00",
      "no_read": null
     },
     {
@@ -11243,10 +11259,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 1.8,
+    "snow_24h_in": 1.4,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -11256,7 +11272,7 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Mad River Glen: good cover, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
@@ -11295,7 +11311,7 @@
     {
      "name": "Mad River base area",
      "role": "base",
-     "read_at": "2026-12-31T17:18:33+00:00",
+     "read_at": "2026-12-31T17:28:37+00:00",
      "no_read": null
     }
    ],
@@ -11384,8 +11400,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -11394,24 +11410,20 @@
    "status": "Fair",
    "label": "Fair",
    "verdict": "OK",
-   "line": "Mad River Mountain: good cover, no new snow, base quiet.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "line": "Mad River Mountain: no new snow, base quiet.",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "fresh_snow": {
      "value": "none",
-     "conf": 0.941
-    },
-    "snow_cover": {
-     "value": "good",
-     "conf": 0.989
+     "conf": 0.981
     },
     "snowmaking": {
      "value": "off",
-     "conf": 0.959
+     "conf": 0.901
     },
     "base_busyness": {
      "value": "quiet",
-     "conf": 0.997
+     "conf": 0.996
     }
    },
    "stake_inches": null,
@@ -11448,7 +11460,7 @@
     {
      "name": "Base area from deck",
      "role": "base",
-     "read_at": "2026-12-31T17:18:34+00:00",
+     "read_at": "2026-12-31T17:28:37+00:00",
      "no_read": null
     },
     {
@@ -11552,8 +11564,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -11563,11 +11575,11 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Monarch: good cover, no new snow, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "fresh_snow": {
      "value": "none",
-     "conf": 0.992
+     "conf": 0.993
     },
     "snow_cover": {
      "value": "good",
@@ -11575,7 +11587,7 @@
     },
     "snowmaking": {
      "value": "off",
-     "conf": 0.99
+     "conf": 0.993
     },
     "falling_snow": {
      "value": "no",
@@ -11604,7 +11616,7 @@
     {
      "name": "sunapeesprucelodge",
      "role": "trail",
-     "read_at": "2026-12-31T17:18:34+00:00",
+     "read_at": "2026-12-31T17:28:37+00:00",
      "no_read": null
     },
     {
@@ -11616,7 +11628,7 @@
     {
      "name": "sunapeesummit",
      "role": "trail",
-     "read_at": "2026-12-31T17:18:34+00:00",
+     "read_at": "2026-12-31T17:28:37+00:00",
      "no_read": null
     }
    ],
@@ -11697,10 +11709,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 0.4,
+    "snow_24h_in": 0.5,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -11710,7 +11722,7 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Mount Sunapee: good cover, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
@@ -11718,7 +11730,7 @@
     },
     "snowmaking": {
      "value": "off",
-     "conf": 0.934
+     "conf": 0.975
     },
     "falling_snow": {
      "value": "no",
@@ -11855,10 +11867,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 11.2,
+    "snow_24h_in": 6.2,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -11885,7 +11897,7 @@
     {
      "name": "brightonlodge",
      "role": "trail",
-     "read_at": "2026-12-31T15:24:16+00:00",
+     "read_at": "2026-12-31T17:28:38+00:00",
      "no_read": null
     }
    ],
@@ -11975,8 +11987,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -11985,24 +11997,24 @@
    "status": "Fair",
    "label": "Fair",
    "verdict": "OK",
-   "line": "Mt Brighton: good cover, no new snow, snowmaking on, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "line": "Mt Brighton: good cover, no new snow, not snowing.",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "fresh_snow": {
      "value": "none",
-     "conf": 0.972
+     "conf": 0.994
     },
     "snow_cover": {
      "value": "good",
-     "conf": 0.986
+     "conf": 0.999
     },
     "snowmaking": {
-     "value": "on",
-     "conf": 1.0
+     "value": "off",
+     "conf": 0.713
     },
     "falling_snow": {
      "value": "no",
-     "conf": 0.998
+     "conf": 1.0
     }
    },
    "stake_inches": null,
@@ -12126,10 +12138,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 10.2,
+    "snow_24h_in": 10.1,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -12168,7 +12180,7 @@
     {
      "name": "prism113 Timberline",
      "role": "trail",
-     "read_at": "2026-12-31T17:18:35+00:00",
+     "read_at": "2026-12-31T17:28:38+00:00",
      "no_read": null
     }
    ],
@@ -12265,10 +12277,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 1.0,
+    "snow_24h_in": 0.9,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -12295,7 +12307,7 @@
     {
      "name": "Flat Top Fever base",
      "role": "base",
-     "read_at": "2026-12-31T17:18:35+00:00",
+     "read_at": "2026-12-31T17:28:38+00:00",
      "no_read": null
     },
     {
@@ -12398,8 +12410,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -12409,11 +12421,11 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Powderhorn: good cover, no new snow, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "fresh_snow": {
      "value": "none",
-     "conf": 0.989
+     "conf": 0.999
     },
     "snow_cover": {
      "value": "good",
@@ -12450,13 +12462,13 @@
     {
      "name": "Sipapu lift base",
      "role": "base",
-     "read_at": "2026-12-31T17:18:36+00:00",
+     "read_at": "2026-12-31T17:28:38+00:00",
      "no_read": null
     },
     {
      "name": "Sipapu base cabin",
      "role": "base",
-     "read_at": "2026-12-31T17:18:36+00:00",
+     "read_at": "2026-12-31T17:28:38+00:00",
      "no_read": null
     }
    ],
@@ -12542,8 +12554,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -12553,19 +12565,19 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Sipapu: good cover, base normal, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
-     "conf": 0.999
+     "conf": 0.998
     },
     "snowmaking": {
      "value": "off",
-     "conf": 0.995
+     "conf": 0.998
     },
     "base_busyness": {
      "value": "normal",
-     "conf": 0.944
+     "conf": 0.935
     },
     "falling_snow": {
      "value": "no",
@@ -12687,8 +12699,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -12698,7 +12710,7 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Ski Santa Fe: good cover, no new snow, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "fresh_snow": {
      "value": "none",
@@ -12749,7 +12761,7 @@
     {
      "name": "doublehut",
      "role": "trail",
-     "read_at": "2026-12-31T15:24:17+00:00",
+     "read_at": "2026-12-31T17:28:39+00:00",
      "no_read": null
     },
     {
@@ -12761,7 +12773,7 @@
     {
      "name": "woods2",
      "role": "trail",
-     "read_at": "2026-12-31T17:18:37+00:00",
+     "read_at": "2026-12-31T17:28:39+00:00",
      "no_read": null
     }
    ],
@@ -12849,8 +12861,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -12860,15 +12872,15 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Snow Trails: good cover, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
-     "conf": 1.0
+     "conf": 0.998
     },
     "visibility": {
      "value": "clear",
-     "conf": 0.991
+     "conf": 0.993
     },
     "snowmaking": {
      "value": "off",
@@ -12901,7 +12913,7 @@
     {
      "name": "Base lodge plaza",
      "role": "base",
-     "read_at": "2026-12-31T17:18:37+00:00",
+     "read_at": "2026-12-31T17:28:39+00:00",
      "no_read": null
     }
    ],
@@ -12997,8 +13009,8 @@
    "observed_snow": {
     "snow_24h_in": 1.2,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -13031,7 +13043,7 @@
     {
      "name": "Base village plaza",
      "role": "base",
-     "read_at": "2026-12-31T17:18:37+00:00",
+     "read_at": "2026-12-31T17:28:39+00:00",
      "no_read": null
     }
    ],
@@ -13122,10 +13134,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 0.5,
+    "snow_24h_in": 1.6,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -13134,8 +13146,8 @@
    "status": "Looks good",
    "label": "Looks good",
    "verdict": "Go",
-   "line": "Summit at Snoqualmie: good cover, fresh snow.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "line": "Summit at Snoqualmie: good cover, fresh snow, base normal.",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "fresh_snow": {
      "value": "light",
@@ -13148,6 +13160,10 @@
     "snowmaking": {
      "value": "off",
      "conf": 0.995
+    },
+    "base_busyness": {
+     "value": "normal",
+     "conf": 0.917
     }
    },
    "stake_inches": null,
@@ -13273,8 +13289,8 @@
    "observed_snow": {
     "snow_24h_in": 0.1,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -13301,13 +13317,13 @@
     {
      "name": "Tamarack summit ridge",
      "role": "summit",
-     "read_at": "2026-12-31T17:18:38+00:00",
+     "read_at": "2026-12-31T17:28:39+00:00",
      "no_read": null
     },
     {
      "name": "Summit Express top",
      "role": "summit",
-     "read_at": "2026-12-31T17:18:38+00:00",
+     "read_at": "2026-12-31T17:28:40+00:00",
      "no_read": null
     },
     {
@@ -13319,7 +13335,7 @@
     {
      "name": "Mountain Base weather view",
      "role": "base",
-     "read_at": "2026-12-31T17:18:38+00:00",
+     "read_at": "2026-12-31T17:28:40+00:00",
      "no_read": null
     }
    ],
@@ -13418,10 +13434,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 4.5,
+    "snow_24h_in": 7.6,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -13431,7 +13447,7 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Tamarack: good cover, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
@@ -13553,8 +13569,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -13575,7 +13591,7 @@
    "lon": -121.39,
    "tz": "America/Los_Angeles",
    "cam_page": "https://skiwhitepass.com/mountain-cams",
-   "cams_used": 1,
+   "cams_used": 2,
    "cams_total": 4,
    "cams": [
     {
@@ -13593,8 +13609,8 @@
     {
      "name": "White Pass summit view",
      "role": "summit",
-     "read_at": null,
-     "no_read": "fogged in"
+     "read_at": "2026-12-31T17:28:40+00:00",
+     "no_read": null
     },
     {
      "name": "Yurt area",
@@ -13694,10 +13710,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 3.6,
+    "snow_24h_in": 3.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -13807,8 +13823,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -13818,7 +13834,7 @@
    "label": "Thin cover",
    "verdict": "Thin cover",
    "line": "Whitetail: thin cover, no new snow, base quiet, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "fresh_snow": {
      "value": "none",
@@ -13863,7 +13879,7 @@
     {
      "name": "Wildcat base lodge",
      "role": "base",
-     "read_at": "2026-12-31T17:18:39+00:00",
+     "read_at": "2026-12-31T17:28:40+00:00",
      "no_read": null
     },
     {
@@ -13875,7 +13891,7 @@
     {
      "name": "wildcat2",
      "role": "trail",
-     "read_at": "2026-12-31T17:18:39+00:00",
+     "read_at": "2026-12-31T17:28:40+00:00",
      "no_read": null
     }
    ],
@@ -13954,32 +13970,32 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 0.2,
+    "snow_24h_in": 0.1,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
     "basis": "estimate from observers' reports and radar for a cell 2 to 3 miles across at the resort's map point, for the 24 hours up to period_end; not the resort's own report, and the summit can get more"
    },
-   "status": "Looks good",
-   "label": "Looks good",
-   "verdict": "Go",
-   "line": "Wildcat: fresh snow, snowmaking on, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "status": "Fair",
+   "label": "Fair",
+   "verdict": "OK",
+   "line": "Wildcat: snowmaking on, base normal, not snowing.",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
-    "fresh_snow": {
-     "value": "light",
-     "conf": 0.737
-    },
     "snowmaking": {
      "value": "on",
-     "conf": 0.992
+     "conf": 0.983
+    },
+    "base_busyness": {
+     "value": "normal",
+     "conf": 0.896
     },
     "falling_snow": {
      "value": "no",
-     "conf": 0.998
+     "conf": 0.997
     }
    },
    "stake_inches": null,
@@ -14004,13 +14020,13 @@
     {
      "name": "Covered carpet lift slope",
      "role": "trail",
-     "read_at": "2026-12-31T15:24:19+00:00",
+     "read_at": "2026-12-31T17:28:40+00:00",
      "no_read": null
     },
     {
      "name": "Wilmot main slope",
      "role": "trail",
-     "read_at": "2026-12-31T15:24:19+00:00",
+     "read_at": "2026-12-31T17:28:41+00:00",
      "no_read": null
     }
    ],
@@ -14099,8 +14115,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -14110,23 +14126,27 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Wilmot: good cover, no new snow, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "fresh_snow": {
      "value": "none",
-     "conf": 0.843
+     "conf": 0.996
     },
     "snow_cover": {
      "value": "good",
-     "conf": 1.0
+     "conf": 0.994
+    },
+    "visibility": {
+     "value": "clear",
+     "conf": 0.983
     },
     "snowmaking": {
      "value": "off",
-     "conf": 0.997
+     "conf": 0.988
     },
     "falling_snow": {
      "value": "no",
-     "conf": 0.989
+     "conf": 1.0
     }
    },
    "stake_inches": null,
@@ -14157,13 +14177,13 @@
     {
      "name": "Wintergreen lift loading area",
      "role": "base",
-     "read_at": "2026-12-31T17:18:39+00:00",
+     "read_at": "2026-12-31T17:28:41+00:00",
      "no_read": null
     },
     {
      "name": "Wintergreen base lodge",
      "role": "base",
-     "read_at": "2026-12-31T17:18:39+00:00",
+     "read_at": "2026-12-31T17:28:41+00:00",
      "no_read": null
     }
    ],
@@ -14250,8 +14270,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -14261,15 +14281,15 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Wintergreen: good cover, no new snow, base normal, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "fresh_snow": {
      "value": "none",
-     "conf": 0.97
+     "conf": 0.958
     },
     "snow_cover": {
      "value": "good",
-     "conf": 0.997
+     "conf": 0.999
     },
     "visibility": {
      "value": "clear",
@@ -14281,7 +14301,7 @@
     },
     "base_busyness": {
      "value": "normal",
-     "conf": 0.705
+     "conf": 0.856
     },
     "falling_snow": {
      "value": "no",
@@ -14412,8 +14432,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -14423,7 +14443,7 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Winterplace: good cover, no new snow, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "fresh_snow": {
      "value": "none",
@@ -14551,8 +14571,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -14562,7 +14582,7 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Wisp: good cover, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
@@ -14691,8 +14711,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -14702,7 +14722,7 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Appalachian Ski Mtn: good cover, no new snow, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "fresh_snow": {
      "value": "none",
@@ -14841,8 +14861,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -14852,7 +14872,7 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Massanutten: good cover, no new snow, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "fresh_snow": {
      "value": "none",
@@ -14998,8 +15018,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -15009,7 +15029,7 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Ski Cooper: good cover, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
@@ -15144,8 +15164,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -15155,7 +15175,7 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Spirit Mountain: good cover, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "snow_cover": {
      "value": "good",
@@ -15192,7 +15212,7 @@
     {
      "name": "bryceresort",
      "role": "trail",
-     "read_at": "2026-12-31T17:18:41+00:00",
+     "read_at": "2026-12-31T17:28:43+00:00",
      "no_read": null
     }
    ],
@@ -15277,8 +15297,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -15287,16 +15307,20 @@
    "status": "Fair",
    "label": "Fair",
    "verdict": "OK",
-   "line": "Bryce Resort: no new snow, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "line": "Bryce Resort: good cover, no new snow, not snowing.",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "fresh_snow": {
      "value": "none",
-     "conf": 0.995
+     "conf": 0.999
+    },
+    "snow_cover": {
+     "value": "good",
+     "conf": 0.795
     },
     "snowmaking": {
      "value": "off",
-     "conf": 0.979
+     "conf": 0.965
     },
     "falling_snow": {
      "value": "no",
@@ -15416,8 +15440,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -15427,7 +15451,7 @@
    "label": "Fair",
    "verdict": "OK",
    "line": "Cataloochee: no new snow, not snowing.",
-   "read_at": "2026-12-31T17:22:59+00:00",
+   "read_at": "2026-12-31T17:32:11+00:00",
    "fields": {
     "fresh_snow": {
      "value": "none",
@@ -15470,7 +15494,7 @@
     {
      "name": "village",
      "role": "trail",
-     "read_at": "2026-12-31T15:24:25+00:00",
+     "read_at": "2026-12-31T17:28:47+00:00",
      "no_read": null
     }
    ],
@@ -15560,8 +15584,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -15673,8 +15697,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -15787,8 +15811,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -15911,8 +15935,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -16024,8 +16048,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -16052,7 +16076,7 @@
     {
      "name": "ipcam:olycam",
      "role": "trail",
-     "read_at": "2026-12-31T17:18:47+00:00",
+     "read_at": "2026-12-31T17:28:48+00:00",
      "no_read": null
     }
    ],
@@ -16140,10 +16164,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 1.8,
+    "snow_24h_in": 0.9,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -16260,8 +16284,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -16370,8 +16394,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -16495,10 +16519,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 7.6,
+    "snow_24h_in": 13.7,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -16643,10 +16667,10 @@
     "days_basis": "forecast, not measured: temperature, wind chill, wind and precipitation from 9 am to 4 pm local time; snow_in from midnight to midnight, first 3 days only (today includes hours already past); all for a 2.5 km cell at elev_ft, and higher up is usually colder and windier"
    },
    "observed_snow": {
-    "snow_24h_in": 18.5,
+    "snow_24h_in": 18.6,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -16673,7 +16697,7 @@
     {
      "name": "yt:AVmFv1M-mnI",
      "role": "base",
-     "read_at": "2026-12-31T17:18:48+00:00",
+     "read_at": "2026-12-31T17:28:49+00:00",
      "no_read": null
     },
     {
@@ -16760,8 +16784,8 @@
    "observed_snow": {
     "snow_24h_in": 0.3,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -16788,7 +16812,7 @@
     {
      "name": "image2",
      "role": "base",
-     "read_at": "2026-12-31T17:18:48+00:00",
+     "read_at": "2026-12-31T17:28:49+00:00",
      "no_read": null
     }
    ],
@@ -16873,8 +16897,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -16995,8 +17019,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -17107,8 +17131,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
@@ -17141,7 +17165,7 @@
     {
      "name": "hplodge",
      "role": "base",
-     "read_at": "2026-12-31T17:18:48+00:00",
+     "read_at": "2026-12-31T17:28:50+00:00",
      "no_read": null
     },
     {
@@ -17240,8 +17264,8 @@
    "observed_snow": {
     "snow_24h_in": 0.0,
     "period_end": "2026-12-31T12:00:00+00:00",
-    "fetched_at": "2026-12-31T15:25:01+00:00",
-    "issued_at": "2026-12-31T15:20:12+00:00",
+    "fetched_at": "2026-12-31T17:29:33+00:00",
+    "issued_at": "2026-12-31T17:09:48+00:00",
     "settled": false,
     "source": "NOAA National Gridded Snowfall Analysis",
     "source_url": "https://www.nohrsc.noaa.gov/snowfall/",
