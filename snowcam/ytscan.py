@@ -9,7 +9,12 @@ page IDs are not registered. It never edits the registry: the operator retires/a
 12-19: Donner's stream got a new ID for the third time in three weeks, each one a dark resort until someone looked.
 A cam marked `follow: true` in registry.yaml (a page with one stream, same view each time) now follows it by itself:
 see follow(). Other cams stay with the report: a page with several streams can't say which replaced which, and new
-IDs are often promo clips (Solitude 12-19). No model calls."""
+IDs are often promo clips (Solitude 12-19). No model calls.
+
+12-31: Boreal moved both streams to new IDs on 12-30 and the scan saw none: its cam pages are Gatsby sites whose HTML
+carries no players; the IDs are in the page's /page-data/<path>/page-data.json. A Gatsby page without IDs in its HTML is
+now read there too (same host, robots honoured). A cam may name its own `cam_page` (Boreal keeps each stream on its own
+page), and a resort may list `yt_ignore` IDs (promo clips on a cam page) that are never taken as a new stream."""
 from __future__ import annotations
 
 import json
@@ -73,6 +78,38 @@ def robots_ok(url: str, ua: str) -> tuple[bool, str]:
     return rp.can_fetch(ua.split("/")[0], url), "robots.txt"
 
 
+def page_data_url(page: str) -> str:
+    """Gatsby's data file for a page: /explore/webcams/x/ -> /page-data/explore/webcams/x/page-data.json."""
+    p = urllib.parse.urlparse(page)
+    path = p.path.strip("/") or "index"
+    return f"{p.scheme}://{p.netloc}/page-data/{path}/page-data.json"
+
+
+def fetch_ids(page: str, ua: str) -> tuple[list[str], str | None]:
+    """YouTube IDs on a cam page (and in its Gatsby data file when the HTML has none). Returns (ids, error)."""
+    ok, why = robots_ok(page, ua)
+    if not ok:
+        return [], f"robots: {why}"
+    try:
+        r = requests.get(page, headers={"User-Agent": ua}, timeout=20)
+        if r.status_code != 200:
+            return [], f"HTTP {r.status_code}"
+        ids = page_ids(r.text)
+        if not ids and "gatsby" in (r.text or "").lower():
+            data = page_data_url(page)
+            if robots_ok(data, ua)[0]:
+                d = requests.get(data, headers={"User-Agent": ua}, timeout=20)
+                if d.status_code == 200:
+                    ids = page_ids(d.text)
+        return ids, None
+    except requests.RequestException as e:
+        return [], type(e).__name__
+
+
+def _ignored(reg, rid: str) -> set[str]:
+    return set((getattr(reg, "resorts", None) or {}).get(rid, {}).get("yt_ignore") or [])
+
+
 def compare(usable: dict[str, str], on_page: list[str], known: set[str] | None = None) -> dict:
     """usable: cam id -> YouTube id of the resort's usable cams; known: every YouTube id registered for the resort
     (retired or unusable included). Returns gone (usable cams whose stream left the page) and new page IDs. A page
@@ -93,24 +130,25 @@ def scan(reg, con, ua: str, only: list[str] | None = None, now: datetime | None 
     out = []
     for rid in resorts:
         cams = [c for c in reg.cams if c.resort_id == rid and yt_id(c)]
-        page = next((c.cam_page for c in reg.cams if c.resort_id == rid and c.cam_page), None)
-        row = {"resort": rid, "page": page, "stale": [c.id for c in stale if c.resort_id == rid]}
-        if not page:
+        pages = list(dict.fromkeys(c.cam_page for c in reg.cams if c.resort_id == rid and c.cam_page))
+        row = {"resort": rid, "page": pages[0] if len(pages) == 1 else pages or None,
+               "stale": [c.id for c in stale if c.resort_id == rid]}
+        if not pages:
             row["error"] = "no cam_page"
         else:
-            ok, why = robots_ok(page, ua)
-            if not ok:
-                row["error"] = f"robots: {why}"
+            ids, errors = [], []
+            for page in pages:
+                got, err = fetch_ids(page, ua)
+                ids += [i for i in got if i not in ids]
+                if err:
+                    errors.append(err)
+            if errors and not ids:
+                row["error"] = "; ".join(errors)
             else:
-                try:
-                    r = requests.get(page, headers={"User-Agent": ua}, timeout=20)
-                    if r.status_code != 200:
-                        row["error"] = f"HTTP {r.status_code}"
-                    else:
-                        row.update(compare({c.id: yt_id(c) for c in cams if c.usable}, page_ids(r.text),
-                                           {yt_id(c) for c in cams}))
-                except requests.RequestException as e:
-                    row["error"] = type(e).__name__
+                row.update(compare({c.id: yt_id(c) for c in cams if c.usable}, ids,
+                                   {yt_id(c) for c in cams} | _ignored(reg, rid)))
+                if errors:
+                    row["note"] = "; ".join(errors)
         out.append(row)
     return out
 
@@ -142,7 +180,12 @@ def follow(reg, con, ua: str, now: datetime | None = None) -> list[str]:
         seen = con.execute("select checked from yt_follow where cam=?", (cam.id,)).fetchone()
         if seen and datetime.fromisoformat(seen[0]) > now - timedelta(hours=FOLLOW_EVERY_H):
             continue
-        row = next((r for r in scan(reg, con, ua, only=[cam.resort_id], now=now, frozen=False)), {})
+        if cam.cam_page:  # the cam's own page only: other pages of the resort carry other streams (Boreal 12-31)
+            ids, err = fetch_ids(cam.cam_page, ua)
+            known = {yt_id(c) for c in reg.cams if c.resort_id == cam.resort_id} | _ignored(reg, cam.resort_id)
+            row = {"error": err} if err else compare({cam.id: yt_id(cam)}, ids, known)
+        else:
+            row = {"error": "no cam_page"}
         con.execute("insert into yt_follow (cam, checked) values (?,?) on conflict(cam) do update set checked=excluded.checked",
                     (cam.id, now.isoformat()))
         new = row.get("new") or []

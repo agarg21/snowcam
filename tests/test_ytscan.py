@@ -73,3 +73,31 @@ def test_stale_ignores_dark_frames():
     con = _frozen_db(now=now)
     assert [c.id for c in ytscan.stale_yt_cams(_reg(), con, now, last=3)] == ["d"]
     assert ytscan.stale_yt_cams(_reg(), con, now, last=4) == []
+
+
+def test_gatsby_page_ids_come_from_its_page_data(monkeypatch):
+    from types import SimpleNamespace as N
+    pages = {"https://www.rideboreal.com/explore/webcams/snowstake-cam/": '<meta name="generator" content="Gatsby 5.16.1"/>',
+             "https://www.rideboreal.com/page-data/explore/webcams/snowstake-cam/page-data.json":
+                 '{"webcamGuid":"https://www.youtube.com/watch?v=pL_O2jkZxos"}'}
+    monkeypatch.setattr(ytscan, "robots_ok", lambda u, ua: (True, ""))
+    monkeypatch.setattr(ytscan.requests, "get", lambda u, **k: N(status_code=200, text=pages[u]))
+    assert ytscan.page_data_url("https://x.test/") == "https://x.test/page-data/index/page-data.json"
+    assert ytscan.fetch_ids("https://www.rideboreal.com/explore/webcams/snowstake-cam/", "ua") == (["pL_O2jkZxos"], None)
+
+
+def test_follow_reads_the_cams_own_page_and_skips_ignored_promos(monkeypatch):
+    from datetime import datetime, timezone
+    from types import SimpleNamespace as N
+    now = datetime(2026, 12, 19, 17, tzinfo=timezone.utc)
+    hits = []
+    monkeypatch.setattr(ytscan, "robots_ok", lambda u, ua: (True, ""))
+    html = {"https://x.test/base": "youtube.com/embed/lvnuU2RQT5Y youtube.com/embed/2nfHWYFy0O4",
+            "https://x.test/stake": "youtube.com/embed/oWaG8txpW1c"}
+    monkeypatch.setattr(ytscan.requests, "get", lambda u, **k: hits.append(u) or N(status_code=200, text=html[u]))
+    reg = _reg()
+    reg.cams[0].cam_page = "https://x.test/base"
+    reg.cams[1].cam_page = "https://x.test/stake"
+    reg.resorts = {"r": {"yt_ignore": ["2nfHWYFy0O4"]}}
+    lines = ytscan.follow(reg, _frozen_db(now=now), "ua", now)
+    assert hits == ["https://x.test/base"] and "mkJEeiPqZfY -> lvnuU2RQT5Y" in lines[0]

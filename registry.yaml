@@ -1855,6 +1855,10 @@ resorts:
     tz: America/Los_Angeles
     cam_page: "https://www.rideboreal.com/explore/webcams/snowstake-cam/"
     publish: false
+    # 12-31: both streams froze 12-30 10:18Z and left Boreal's (Gatsby) cam pages, which now list Dd2TT1lL36c (base area
+    # cam page, same lift-loading view, live) and pL_O2jkZxos (snowstake page). Each cam follows its own page; the
+    # collector moves it on its next pass and the moved gate judges the view. 2nfHWYFy0O4 is an opening-day promo clip.
+    yt_ignore: [2nfHWYFy0O4]
     cams:
     - id: boreal-yt-vr2d-gahsei
       name: "yt:vr2d_gAhSeI"
@@ -1862,12 +1866,16 @@ resorts:
       url: "https://i.ytimg.com/vi/vr2d_gAhSeI/maxresdefault_live.jpg"
       role: trail
       describe: ''
+      follow: true
+      cam_page: "https://www.rideboreal.com/explore/webcams/boreal-mountain-cam/"
     - id: boreal-yt-ndccsja7vbq
       name: "yt:ndCCsjA7VbQ"
       feed: still
       url: "https://i.ytimg.com/vi/ndCCsjA7VbQ/maxresdefault_live.jpg"
       role: trail
       describe: ''
+      follow: true
+      cam_page: "https://www.rideboreal.com/explore/webcams/snowstake-cam/"
   boston-mills-brandywine:
     name: "Boston Mills Brandywine"
     state: OH
