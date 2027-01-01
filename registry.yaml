@@ -3349,10 +3349,21 @@ resorts:
       url: https://i.ytimg.com/vi/jC99tueUKrc/maxresdefault_live.jpg
       role: trail
       describe: ''
+      usable: false   # 01-01: "Camera error" black frame (phash e1e1e1e1) on every frame since 12-29, no longer on the resort's webcam page; retired
     - id: tahoe-donner-yt-9c9mukn4z58
       name: yt:9c9MUkn4z58
       feed: still
       url: https://i.ytimg.com/vi/9c9MUkn4z58/maxresdefault_live.jpg
+      role: base
+      describe: ''
+      usable: false   # 01-01: one daytime image (phash 9f2f8040) on every frame since 12-29 16Z (3 days), no longer on the resort's webcam page; replaced by m2v7qyJfZ28 (same deck view); retired
+    # Added 2027-01-01 (frozen-cam check): the resort's webcam page (robots.txt allows) now lists this stream as
+    # "Downhill Ski Resort - Deck" in place of 9c9MUkn4z58 (same lodge-deck view, by eye); its frame showed this evening's dusk.
+    # The page's other new streams are Snowplay (sledding, not a ski view) and non-ski views; left out as on 12-22.
+    - id: tahoe-donner-yt-m2v7qyjfz28
+      name: yt:m2v7qyJfZ28
+      feed: still
+      url: https://i.ytimg.com/vi/m2v7qyJfZ28/maxresdefault_live.jpg
       role: base
       describe: ''
   saddleback:
