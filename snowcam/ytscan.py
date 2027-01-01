@@ -14,7 +14,12 @@ IDs are often promo clips (Solitude 12-19). No model calls.
 12-31: Boreal moved both streams to new IDs on 12-30 and the scan saw none: its cam pages are Gatsby sites whose HTML
 carries no players; the IDs are in the page's /page-data/<path>/page-data.json. A Gatsby page without IDs in its HTML is
 now read there too (same host, robots honoured). A cam may name its own `cam_page` (Boreal keeps each stream on its own
-page), and a resort may list `yt_ignore` IDs (promo clips on a cam page) that are never taken as a new stream."""
+page), and a resort may list `yt_ignore` IDs (promo clips on a cam page) that are never taken as a new stream.
+
+01-01: Bear Valley's cam page is a Wix site: its HTML has empty YouTube players and the scan said "no YouTube IDs" while
+one of its two streams sat frozen. Wix keeps each player's video URL in the page's data files on
+siteassets.parastorage.com, whose addresses the HTML lists; a Wix page without IDs in its HTML is now read there too
+(at most WIX_FILES files, robots honoured)."""
 from __future__ import annotations
 
 import json
@@ -27,6 +32,8 @@ import requests
 
 YT_ID = re.compile(r"(?:youtube(?:-nocookie)?\.com/(?:embed/|watch\?v=|live/)|youtu\.be/|i\.ytimg\.com/vi/)"
                    r"([A-Za-z0-9_-]{11})")
+WIX_DATA = re.compile(r"https://siteassets\.parastorage\.com/pages/pages/thunderbolt[^\"'\s<>]+")
+WIX_FILES = 6
 STALE_LAST = 6  # judged frames, all held by stale (about half a day of daylight passes)
 
 
@@ -85,8 +92,14 @@ def page_data_url(page: str) -> str:
     return f"{p.scheme}://{p.netloc}/page-data/{path}/page-data.json"
 
 
+def wix_data_urls(html: str) -> list[str]:
+    """The page-data files a Wix page names (its players' video URLs live there), without duplicates. Only &amp; is
+    undone: a full HTML unescape turns the URL's "&registry..." parameter into "\u00aeistry..." (01-01)."""
+    return list(dict.fromkeys(u.replace("&amp;", "&") for u in WIX_DATA.findall(html or "")))[:WIX_FILES]
+
+
 def fetch_ids(page: str, ua: str) -> tuple[list[str], str | None]:
-    """YouTube IDs on a cam page (and in its Gatsby data file when the HTML has none). Returns (ids, error)."""
+    """YouTube IDs on a cam page (and in its Gatsby or Wix data files when the HTML has none). Returns (ids, error)."""
     ok, why = robots_ok(page, ua)
     if not ok:
         return [], f"robots: {why}"
@@ -101,6 +114,12 @@ def fetch_ids(page: str, ua: str) -> tuple[list[str], str | None]:
                 d = requests.get(data, headers={"User-Agent": ua}, timeout=20)
                 if d.status_code == 200:
                     ids = page_ids(d.text)
+        if not ids:
+            for data in wix_data_urls(r.text):
+                if robots_ok(data, ua)[0]:
+                    d = requests.get(data, headers={"User-Agent": ua}, timeout=20)
+                    if d.status_code == 200:
+                        ids += [i for i in page_ids(d.text) if i not in ids]
         return ids, None
     except requests.RequestException as e:
         return [], type(e).__name__

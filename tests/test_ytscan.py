@@ -86,6 +86,21 @@ def test_gatsby_page_ids_come_from_its_page_data(monkeypatch):
     assert ytscan.fetch_ids("https://www.rideboreal.com/explore/webcams/snowstake-cam/", "ua") == (["pL_O2jkZxos"], None)
 
 
+def test_wix_page_ids_come_from_its_siteassets_files(monkeypatch):
+    from types import SimpleNamespace as N
+    a = "https://siteassets.parastorage.com/pages/pages/thunderbolt?a=1&registryLibraries=2"
+    b = "https://siteassets.parastorage.com/pages/pages/thunderbolt?a=3"
+    pages = {"https://www.bearvalley.com/webcam": f'<div data-player-name="YouTube"></div>"{a.replace("&", "&amp;")}" "{b}" "{a}"',
+             a: '{"videoUrl":"https://www.youtube.com/live/IjopOQByGiY"}',
+             b: '{"videoUrl":"https://www.youtube.com/watch?v=gB2fWpBXbBw","x":"https://www.youtube.com/live/IjopOQByGiY"}'}
+    seen = []
+    monkeypatch.setattr(ytscan, "robots_ok", lambda u, ua: (True, ""))
+    monkeypatch.setattr(ytscan.requests, "get", lambda u, **k: seen.append(u) or N(status_code=200, text=pages[u]))
+    assert ytscan.wix_data_urls(pages["https://www.bearvalley.com/webcam"]) == [a, b]
+    assert ytscan.fetch_ids("https://www.bearvalley.com/webcam", "ua") == (["IjopOQByGiY", "gB2fWpBXbBw"], None)
+    assert seen.count(a) == 1
+
+
 def test_follow_reads_the_cams_own_page_and_skips_ignored_promos(monkeypatch):
     from datetime import datetime, timezone
     from types import SimpleNamespace as N
