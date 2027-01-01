@@ -29,7 +29,6 @@ updated: 2027-01-01T01:25Z (health green; collects 19:47Z..01:13Z green; feed 01
 - 12-30 21Z: SC8 weekly check: Grand Targhee's 3 cams still one image each since 12-09 (84 fetches since 12-27); told the pages side to use 12-30 as check date (family-tripwise d6bd8b1c3). Ski Apache still frozen since 12-28 19Z; Pebble cngg black.
 - 12-31 05Z (8a31f3d, S17): Boreal's 2 frozen streams moved on its Gatsby cam pages; ytscan reads page-data, cams follow their own pages. 17Z: both live, held in a 20 in. storm (closed).
 - 12-31 17Z (7b279c9, DR7): last_read marks values read after local sunset (`after_sunset`); twilight reads kept (as good next morning). Collect 53008283492 green; 22:23Z feed: 6 of 45 values flagged, 45/45 match the sun (S18 closed).
-- 12-31 01Z: S1 crowds hold scored out of sample (147 labels 12-26..28): shown 59/63 right, held 11 (8 right): kept, no change.
 - 12-29 21Z (0322cf4, SC9): NOAA's 24 h snowfall analysis is rerun about hourly; first issues moved 3 in.+ on 103 of 2,345 resort-periods (Hunter 16.1 -> 5.0 on 12-29). Refetched every 2 h, not 6; collect 52615684380: Hunter 4.3, Kirkwood 3.8, Cannon 3.1.
 - 01-01 01Z (88bd08c): Tahoe Donner's deck stream moved to m2v7qyJfZ28 (old 9c9M frozen, jC99 camera error, both off its page): swapped; collect 53067540863 reads it. Hatley hptopofquad down resort-side (same alias on page); 01-04.
 
