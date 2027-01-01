@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2027-01-01T01:12Z (scheduled run)
-updated: 2026-12-31T22:30Z (health green; collects 17:17Z..22:17Z green; feed 22:23Z, 120 resorts, 82 published; API off since 12-04; 7-day recurring $0.00)
+run: none
+updated: 2027-01-01T01:25Z (health green; collects 19:47Z..01:13Z green; feed 01:17Z, 120 resorts, 82 published; API off since 12-04; 7-day recurring $0.00)
 
 ## Now
 - 120 resorts monitored (+7 S6 resorts 12-06, Pebble Creek 12-21, 6 more 12-22, all unpublished); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 85 ski pages (12-20).
@@ -31,6 +31,7 @@ updated: 2026-12-31T22:30Z (health green; collects 17:17Z..22:17Z green; feed 22
 - 12-31 17Z (7b279c9, DR7): last_read marks values read after local sunset (`after_sunset`); twilight reads kept (as good next morning). Collect 53008283492 green; 22:23Z feed: 6 of 45 values flagged, 45/45 match the sun (S18 closed).
 - 12-31 01Z: S1 crowds hold scored out of sample (147 labels 12-26..28): shown 59/63 right, held 11 (8 right): kept, no change.
 - 12-29 21Z (0322cf4, SC9): NOAA's 24 h snowfall analysis is rerun about hourly; first issues moved 3 in.+ on 103 of 2,345 resort-periods (Hunter 16.1 -> 5.0 on 12-29). Refetched every 2 h, not 6; collect 52615684380: Hunter 4.3, Kirkwood 3.8, Cannon 3.1.
+- 01-01 01Z (88bd08c): Tahoe Donner's deck stream moved to m2v7qyJfZ28 (old 9c9M frozen, jC99 camera error, both off its page): swapped; collect 53067540863 reads it. Hatley hptopofquad down resort-side (same alias on page); 01-04.
 
 ## Owner
 - FEED_TOKEN expired 2026-12-15: no longer urgent, it only writes the backup copy of the feed. Renew when convenient. LAB_TOKEN: 2027-11-24.

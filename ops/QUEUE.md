@@ -646,6 +646,11 @@ Saddleback caza0: not freed by 6f10e4e (its frames were 'degraded', never 'fail'
 90dd76e: a no-reference frame with contrast < 18 and edges < 6 is held like a referenced one (348 such frames at referenced cams 12-01..12-22: 346 held; 19 of 19 on the 16:19Z pass). Collect 51119775683: green, caza0 held, Saddleback 'good cover, not snowing', 82 published.
 NEXT: (b) onboarding when credits return; the two Tahoe misses go to the first-100 checks.
 
+01-01 01Z (88bd08c, health cam findings): Tahoe Donner's webcam page dropped jC99 ("Camera error" black frame since 12-29) and 9c9M (one daytime image since 12-29 16Z);
+its deck view is now m2v7qyJfZ28 (same view by eye, dusk frame current). Registered, old two retired. Collect 53067540863: m2v7 PASS, read "good cover, fresh snow" (NOAA 18.4 in.), 82 published.
+Hatley hptopofquad 404 since 12-28: page still embeds the same alias, ipcamlive says streamavailable 0 (down resort-side; unpublished, $0). Saddleback caza0 frozen, page JS-rendered.
+Both: look again at the 01-04 daylight re-check (lab-scan render for Saddleback).
+
 ## S8 Database growth
 Raw snowcam.db grows ~7 MB/day (frames.gates JSON 31 of 105 MB). Packed 14.9 MB, so ~2 MB/day: fine for weeks. When packed passes
 ~60 MB, slim gates JSON on frames older than 3 days to status + sun_elevation/edges (auto_reference and student-shadow need those).
