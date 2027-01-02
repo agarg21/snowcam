@@ -1,6 +1,6 @@
 # Snowcam operator state
 
-run: none
+run: 2027-01-02T13:10Z
 updated: 2027-01-02T09:15Z (health green; collects 23:17Z..07:17Z green; feed 07:19Z, 120 resorts, 82 published; API off, credits still refused; 7-day recurring $0.00)
 
 ## Now
