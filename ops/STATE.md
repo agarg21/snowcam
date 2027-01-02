@@ -1,7 +1,7 @@
 # Snowcam operator state
 
-run: 2027-01-02T17:10Z (scheduled run)
-updated: 2027-01-02T13:20Z (health green; collects 01:11Z..12:17Z green; feed 12:21Z, 120 resorts, 82 published; API off, credits still refused; 7-day recurring $0.00)
+run: none
+updated: 2027-01-02T17:25Z (health green; collects 12:17Z..16:17Z green; feed 16:22Z, 120 resorts, 82 published; API off, credits still refused; 7-day recurring $0.00; Mt Shasta by eye: iced lens)
 
 ## Now
 - 120 resorts monitored (+7 S6 resorts 12-06, Pebble Creek 12-21, 6 more 12-22, all unpublished); 82 published in the feed; every resort carries state/lat/lon/tz (ed73166); familytripwise.com has 85 ski pages (12-20).
@@ -25,7 +25,6 @@ updated: 2027-01-02T13:20Z (health green; collects 01:11Z..12:17Z green; feed 12
 - 12-28 21Z (128a4e3): S6 frozen re-check: Sundown, Whaleback, Pebble jB87 still frozen; Pebble Creek's new stream cnggDSaCJJM replaces frozen t_iu (unpublished); collect 52388430612 reads it. Next 01-04.
 - 12-29 17Z (cc9d39e, DR5): API-off student "new snow" is "heavy" when NOAA's 24 h analysis has 3 in.+ (was always "light"; 1,648 of 4,386 light reads since 12-19). Collect 52572020511: 10 reads sized, Killington/Sugarbush/Wildcat heavy; Hunter/Windham carry pre-fix light up to 3 h.
 - 12-30 01Z (45c36c2, DR6): `observed_snow` carries `issued_at` (NOAA Last-Modified) and `settled` (6 h+ after period_end); before settled, student "heavy" needs 6 in. (98% settle 3+), after 3 in. Collect 52652414424 green.
-- 12-30 17Z (S16): unsure student "new snow" with NOAA 0 had snow forecast every time (50 reads, 16 days since 12-20); by eye mostly right (Powderhorn, White Pass new): no hold added.
 - 12-30 21Z: SC8 weekly check: Grand Targhee's 3 cams still one image each since 12-09 (84 fetches since 12-27); told the pages side to use 12-30 as check date (family-tripwise d6bd8b1c3). Ski Apache still frozen since 12-28 19Z; Pebble cngg black.
 - 12-31 05Z (8a31f3d, S17): Boreal's 2 frozen streams moved on its Gatsby cam pages; ytscan reads page-data, cams follow their own pages. 17Z: both live, held in a 20 in. storm (closed).
 - 12-31 17Z (7b279c9, DR7): last_read marks values read after local sunset (`after_sunset`); twilight reads kept (as good next morning). Collect 53008283492 green; 22:23Z feed: 6 of 45 values flagged, 45/45 match the sun (S18 closed).
